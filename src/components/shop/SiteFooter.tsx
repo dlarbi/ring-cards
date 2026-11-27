@@ -20,13 +20,12 @@ export function SiteFooter() {
         <Divider />
         <Grid columns={{ minWidth: 280, max: 2 }} gap={8} align="start">
           <VStack gap={2} maxWidth={420}>
-            <Text className={styles.brandMark}>Dean Larbi</Text>
+            <Text className={styles.brandMark}>Ring Cards</Text>
             <Text color="secondary">
               Muay Thai fight-card prints · <Thai>โปสเตอร์มวยไทย</Thai>
             </Text>
-            <Text type="supporting" color="secondary" textWrap="pretty">
-              Preview storefront: prices in US dollars, checkout not yet live. Archive reprints show photographs of
-              real stadium cards as samples.
+            <Text type="supporting" color="secondary">
+              Preview storefront · prices in USD · checkout coming soon
             </Text>
           </VStack>
           <VStack gap={2}>
@@ -49,7 +48,7 @@ export function SiteFooter() {
           </VStack>
         </Grid>
         <Text type="supporting" color="secondary">
-          © 2026 Dean Larbi
+          © 2026 Ring Cards
         </Text>
       </VStack>
     </HStack>

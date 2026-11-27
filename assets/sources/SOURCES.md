@@ -11,7 +11,7 @@ Inputs for `npm run posters` (re-encoded as JPEG, max 2400 px). Every file is pu
 | `kalare-poster-2014.jpg` | Archive reprint "Kalare Night" | James Antrobus | CC BY 2.0 | [Flickr](https://www.flickr.com/photos/96862558@N03/12363901595) |
 | `rajadamnern-facade-2014.jpg` | Archive reprint "Rajadamnern" | กสิณธร ราชโอรส | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%E0%B8%A1%E0%B8%A7%E0%B8%A2%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%94%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B4%E0%B8%99%E0%B9%83%E0%B8%99%E0%B8%9B%E0%B8%B5_%E0%B8%9E.%E0%B8%A8_(2).jpg) |
 | `bangla-ring-2016.jpg` | Hero duotone | Mussi Katz | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Thai_boxing_(26250363236).jpg) |
-| `ayutthaya-1907.jpg` | Heritage section | Unknown | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Muay_Thai_at_Sanphet_Maha_Prasat_Throne_Hall_in_Ayutthaya_1907.jpg) |
+| `ayutthaya-1907.jpg` | Unused archive asset | Unknown | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Muay_Thai_at_Sanphet_Maha_Prasat_Throne_Hall_in_Ayutthaya_1907.jpg) |
 
 ## Before selling
 

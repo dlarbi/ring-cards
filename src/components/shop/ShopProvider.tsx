@@ -13,7 +13,7 @@ import {
 import { POSTERS, SIZES, priceFor, type SizeId } from "@/data/posters";
 
 export const MAX_QUANTITY = 10;
-const STORAGE_KEY = "dean-larbi.bag.v1";
+const STORAGE_KEY = "ring-cards.bag.v1";
 
 export type BagLine = { posterId: string; sizeId: SizeId; quantity: number };
 

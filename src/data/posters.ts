@@ -17,7 +17,7 @@ export type PrintSize = {
   price: number;
 };
 
-/** One A-series ratio (1:√2) for every size, so the art is never cropped. */
+/** A-series ratio (1:√2) shared by every print size. */
 export const POSTER_RATIO = 1 / Math.SQRT2;
 
 export const SIZES: readonly PrintSize[] = [
@@ -176,12 +176,6 @@ export const PAGE_CREDITS: readonly Credit[] = [
     author: "Mussi Katz",
     work: "Thai boxing (Bangla Boxing Stadium), 2016 — hero",
     href: "https://commons.wikimedia.org/wiki/File:Thai_boxing_(26250363236).jpg",
-    license: "Public domain",
-  },
-  {
-    author: "Unknown photographer",
-    work: "Muay Thai at Sanphet Maha Prasat Throne Hall, Ayutthaya, 1907",
-    href: "https://commons.wikimedia.org/wiki/File:Muay_Thai_at_Sanphet_Maha_Prasat_Throne_Hall_in_Ayutthaya_1907.jpg",
     license: "Public domain",
   },
 ];

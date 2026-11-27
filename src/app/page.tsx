@@ -1,7 +1,6 @@
 import { VStack } from "@astryxdesign/core/Layout";
 import { BagSheet } from "@/components/shop/BagSheet";
 import { Catalog } from "@/components/shop/Catalog";
-import { Heritage } from "@/components/shop/Heritage";
 import { Hero } from "@/components/shop/Hero";
 import { ShopProvider } from "@/components/shop/ShopProvider";
 import { SiteFooter } from "@/components/shop/SiteFooter";
@@ -15,7 +14,6 @@ export default function Home() {
       <VStack as="main">
         <Hero />
         <Catalog />
-        <Heritage />
       </VStack>
       <SiteFooter />
       <SizeSheet />

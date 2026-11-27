@@ -6,9 +6,8 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dean Larbi — Muay Thai fight-card posters",
-  description:
-    "Classic Thai fight cards — redrawn, restored and printed to order from A4 to A1. Muay Thai posters by Dean Larbi.",
+  title: "Ring Cards — Muay Thai fight-card prints",
+  description: "Muay Thai fight-card prints. A4 to A1.",
 };
 
 export const viewport: Viewport = {

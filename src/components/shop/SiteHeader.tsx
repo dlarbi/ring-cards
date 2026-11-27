@@ -48,8 +48,8 @@ export function SiteHeader() {
         maxWidth={1200}
         height={HEADER_HEIGHT}
         paddingInline={4}>
-        <Link href="#top" label="Dean Larbi, back to top" color="inherit" className={styles.brandMark}>
-          Dean Larbi
+        <Link href="#top" label="Ring Cards, back to top" color="inherit" className={styles.brandMark}>
+          Ring Cards
         </Link>
         <HStack ref={bagRef}>
           <Button

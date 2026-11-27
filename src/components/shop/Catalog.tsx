@@ -71,10 +71,6 @@ export function Catalog() {
           <Heading level={2} id="cards-title" textWrap="balance">
             Six nights in the ring
           </Heading>
-          <Text color="secondary" textWrap="pretty">
-            From an 1865 bout in Siam to a Friday card in Patong. Every print shares one A-series ratio, so the art is
-            never cropped — A4 to A1, printed to order.
-          </Text>
         </VStack>
         <Grid columns={{ minWidth: 152, max: 3 }} columnGap={4} rowGap={8}>
           {POSTERS.map(poster => (

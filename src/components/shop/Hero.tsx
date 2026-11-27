@@ -52,15 +52,15 @@ export function Hero() {
             </Text>
             <Heading level={1} id="hero-title" className={styles.wordmark}>
               <Text as="span" type="inherit" className={styles.wordLine}>
-                Dean
+                Ring
               </Text>
               <Text as="span" type="inherit" className={styles.wordLine}>
-                Larbi
+                Cards
               </Text>
             </Heading>
             <VStack gap={5} maxWidth={440} className={styles.fadeUp}>
               <Text type="large" textWrap="pretty">
-                Classic Thai fight cards — redrawn, restored and printed to order, from A4 to A1.
+                Muay Thai fight-card prints.
               </Text>
               <HStack>
                 <Button
