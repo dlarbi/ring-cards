@@ -1,0 +1,80 @@
+{
+  "name": "fightcard",
+  "like": "neutral",
+  "mode": "dark-only",
+  "settings": [
+    {
+      "thing": "type",
+      "value": "display",
+      "source": "dial"
+    },
+    {
+      "thing": "headings",
+      "value": "heavy",
+      "source": "dial",
+      "axis": "weight"
+    },
+    {
+      "thing": "corners",
+      "value": "square",
+      "source": "dial"
+    },
+    {
+      "thing": "buttons",
+      "value": "caps",
+      "source": "dial"
+    },
+    {
+      "thing": "surfaces",
+      "value": "flat",
+      "source": "dial"
+    },
+    {
+      "thing": "neutral",
+      "value": "#6b645e",
+      "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#d7261e",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#0c0a09",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-text-yellow",
+      "value": "#f2c230",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-text-accent",
+      "value": "#ff5a3d",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "font",
+      "value": "Sarabun, system-ui, sans-serif",
+      "source": "dial",
+      "on": "body"
+    },
+    {
+      "thing": "font",
+      "value": "Kanit, system-ui, sans-serif",
+      "source": "dial",
+      "on": "heading"
+    },
+    {
+      "thing": "text-size",
+      "value": "larger",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "69a934f1a4bf4d169e09856ce62128ec397aee373f2a92f70603aae2e0c76e24"
+}
