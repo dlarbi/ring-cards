@@ -4,6 +4,7 @@ import saensakWichannoi from "../../public/posters/01-boxing-1974.jpg";
 import phetsakJo from "../../public/posters/02-phetsak-jo-1986.jpg";
 import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg";
 import sixFour from "../../public/posters/04-six-four-1993.jpg";
+import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1";
 
@@ -24,37 +25,23 @@ export const SIZES: readonly PrintSize[] = [
 
 export const DEFAULT_SIZE: SizeId = "a3";
 
-export type Credit = {
-  author: string;
-  work: string;
-  href: string;
-  license: string;
-  licenseHref?: string;
-};
-
 export type Poster = {
   id: string;
   number: string;
   series: "Magazine cover" | "Stadium card";
   title: string;
-  /** Thai line shown beside the number; the cover's Buddhist Era year. */
+  /** Thai line shown beside the number: the cover's date in the Thai calendar. */
   thai: string;
   place: string;
-  year: string;
+  /** Short date as printed on the cover; a year where the cover gives one. */
+  date: string;
   blurb: string;
   image: StaticImageData;
   alt: string;
-  credit: Credit;
 };
 
-const COVER_CREDIT = (work: string): Credit => ({
-  author: "Ring Cards collection",
-  work,
-  href: "#credits",
-  license: "All rights reserved",
-});
-
-// Copy names fighters, cities and dates only: no stadium, promotion or magazine brands.
+// Copy names fighters, cities and dates only: no stadium, promotion or magazine brands,
+// even where the artwork prints one.
 export const POSTERS: readonly Poster[] = [
   {
     id: "boxing-1974",
@@ -63,12 +50,11 @@ export const POSTERS: readonly Poster[] = [
     title: "Saensak vs Wichannoi",
     thai: "พ.ศ. 2517",
     place: "Thailand",
-    year: "1974",
+    date: "1974",
     blurb:
       "Weekly fight-magazine cover, issue 91, Thursday 19 September 2517 (1974). Saensak in red trunks and Wichannoi in yellow square up in front of the ropes, with four more fighters from the card around them.",
     image: saensakWichannoi,
     alt: "Fight-magazine cover from September 1974 with Saensak in red trunks and Wichannoi in yellow trunks in front of the ring ropes, four more fighters' portraits around them.",
-    credit: COVER_CREDIT("Saensak vs Wichannoi cover"),
   },
   {
     id: "phetsak-jo-1986",
@@ -77,12 +63,11 @@ export const POSTERS: readonly Poster[] = [
     title: "Phetsak vs Jo Muangchon",
     thai: "พ.ศ. 2529",
     place: "Bangkok, Thailand",
-    year: "1986",
+    date: "1986",
     blurb:
       "Fight-magazine cover for Phetsak against Jo Muangchon, 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
     image: phetsakJo,
     alt: "Fight-magazine cover with Phetsak in blue trunks and Jo Muangchon in red trunks, billed for 25 November 1986.",
-    credit: COVER_CREDIT("Phetsak vs Jo Muangchon cover"),
   },
   {
     id: "saengsak-jaoruean-1993",
@@ -91,12 +76,11 @@ export const POSTERS: readonly Poster[] = [
     title: "Saengsak vs Jaoruean",
     thai: "พ.ศ. 2536",
     place: "Bangkok, Thailand",
-    year: "1993",
+    date: "1993",
     blurb:
       "Issue 416 — the bantamweight title fight between Saengsak and Jaoruean, Sunday 15 August 2536 (1993), with five more fighters from the card along the bottom.",
     image: saengsakJaoruean,
     alt: "Pink fight-magazine cover, issue 416, with Saengsak and Jaoruean in garlands either side of a golden Buddha, for a bantamweight title fight in August 1993.",
-    credit: COVER_CREDIT("Saengsak vs Jaoruean cover"),
   },
   {
     id: "six-four-1993",
@@ -105,12 +89,24 @@ export const POSTERS: readonly Poster[] = [
     title: "Six Champions, Four Legends",
     thai: "พ.ศ. 2536",
     place: "Thailand",
-    year: "1993",
+    date: "1993",
     blurb:
       "Issue 712, 27 September 2536 (1993). Six Muay Thai world champions with their belts across the top, and four Thai medal winners below.",
     image: sixFour,
     alt: "Fight-magazine cover, issue 712, with six belted world champions above and four Thai fighters holding medals below, September 1993.",
-    credit: COVER_CREDIT("Six Champions, Four Legends cover"),
+  },
+  {
+    id: "fighter-195",
+    number: "No. 05",
+    series: "Magazine cover",
+    title: "Saranyod vs Saransak",
+    thai: "ศุกร์ 25 พ.ย.",
+    place: "Bangkok, Thailand",
+    date: "25 November",
+    blurb:
+      "Issue 195, billing Saranyod against Saransak for Friday 25 November in Bangkok. Two fighters in garlands up top, and four more lined up across the main photo.",
+    image: saranyodSaransak,
+    alt: "Fight-magazine cover, issue 195, with two garlanded fighters in blue and pink trunks above four more fighters in garlands, billed for Friday 25 November.",
   },
 ];
 

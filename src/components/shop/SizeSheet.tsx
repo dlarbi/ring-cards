@@ -77,7 +77,7 @@ export function SizeSheet() {
               </HStack>
               <Heading level={2}>{poster.title}</Heading>
               <Text type="supporting" color="secondary">
-                {poster.series} · {poster.place} · {poster.year}
+                {poster.series} · {poster.place} · {poster.date}
               </Text>
               <HStack gap={2} wrap="wrap">
                 <Button
@@ -118,8 +118,7 @@ export function SizeSheet() {
           <Divider />
 
           <Text type="supporting" color="secondary" textWrap="pretty">
-            Printed to order on heavyweight matte stock and shipped rolled. {poster.credit.work} ·{" "}
-            {poster.credit.license}.
+            Printed to order on heavyweight matte stock and shipped rolled.
           </Text>
         </VStack>
       </BottomSheet>
@@ -131,7 +130,7 @@ export function SizeSheet() {
         media={{
           src: poster.image.src,
           alt: poster.alt,
-          caption: `${poster.title} — ${poster.place}, ${poster.year}`,
+          caption: `${poster.title} — ${poster.place}, ${poster.date}`,
         }}
       />
     </>

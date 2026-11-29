@@ -94,15 +94,17 @@
   rotate: -5deg;
 }
 
-/* Narrow enough on phones that the wordmark still shows under the wall. */
+/* Three covers to a row, a short last row centred, so five covers stay two rows
+   high and the wordmark still shows under the wall on phones. */
 .wall {
-  inline-size: min(100%, 80vw, 28rem);
+  inline-size: min(100%, 34rem);
   margin-inline: auto;
   padding: var(--spacing-2);
 }
 
 .wallItem {
   --tilt: -3deg;
+  flex: 0 0 calc((100% - 2 * var(--spacing-3)) / 3);
   rotate: var(--tilt);
   animation: slap var(--duration-medium) var(--ease-entrance) both;
   animation-delay: calc(var(--slot, 0) * var(--duration-fast-min));
@@ -112,6 +114,7 @@
 .wallItem:nth-child(2) { --tilt: 2deg; --slot: 1; }
 .wallItem:nth-child(3) { --tilt: -1.5deg; --slot: 2; }
 .wallItem:nth-child(4) { --tilt: 3.5deg; --slot: 3; }
+.wallItem:nth-child(5) { --tilt: -2deg; --slot: 4; }
 
 @media (hover: hover) {
   .wallItem:hover {

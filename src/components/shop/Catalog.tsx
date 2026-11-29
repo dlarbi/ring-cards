@@ -33,7 +33,7 @@ function PosterTile({ poster }: { poster: Poster }) {
             alt={poster.alt}
             fill
             placeholder="blur"
-            sizes="(min-width: 1080px) 280px, (min-width: 640px) 25vw, 50vw"
+            sizes="(min-width: 1080px) 230px, (min-width: 640px) 25vw, 50vw"
             className={styles.poster}
           />
         </AspectRatio>
@@ -45,7 +45,7 @@ function PosterTile({ poster }: { poster: Poster }) {
             <Heading level={3}>{poster.title}</Heading>
             <HStack gap={2} vAlign="center" wrap="wrap">
               <Text type="supporting" color="secondary">
-                {poster.place} · {poster.year}
+                {poster.place} · {poster.date}
               </Text>
               {poster.series === "Stadium card" ? <Badge label="Stadium" variant="cyan" /> : null}
             </HStack>
@@ -71,10 +71,10 @@ export function Catalog() {
             <Thai>ใบปิดมวย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>The cards</Text>
           </Text>
           <Heading level={2} id="cards-title" textWrap="balance">
-            Four covers
+            Five covers
           </Heading>
         </VStack>
-        <Grid columns={{ minWidth: 152, max: 4 }} columnGap={4} rowGap={6}>
+        <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>
           {POSTERS.map(poster => (
             <PosterTile key={poster.id} poster={poster} />
           ))}

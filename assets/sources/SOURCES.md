@@ -1,6 +1,6 @@
 # Cover sources
 
-The four covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` in the project store) and copied unchanged into `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`.
+The five covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`.
 
 | File | Product | Page | Pixels |
 | --- | --- | --- | --- |
@@ -8,9 +8,12 @@ The four covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` 
 | `02-phetsak-jo-1986.jpg` | Phetsak vs Jo Muangchon | `/poster/phetsak-jo-1986` | 1024 × 1536 |
 | `03-saengsak-jaoruean-1993.jpg` | Saengsak vs Jaoruean | `/poster/saengsak-jaoruean-1993` | 1024 × 1536 |
 | `04-six-four-1993.jpg` | Six Champions, Four Legends | `/poster/six-four-1993` | 1024 × 1536 |
+| `05-fighter-195.jpg` | Saranyod vs Saransak | `/poster/fighter-195` | 851 × 1186 |
+
+Covers 01–04 are copied unchanged. Cover 05 arrived as an 851 × 1847 phone screenshot; it is cropped to the cover itself (rows 310–1495, full width), dropping the black bars above and below. Its art prints no year, so the shop gives its date as printed, Friday 25 November.
 
 ## Before selling
 
-- Shop copy names fighters, cities and dates only, never a stadium, promotion or magazine brand. The artwork itself still carries a magazine masthead and real fighters' names and likenesses; confirm the right to sell it as prints.
-- At about 1000–1100 px wide the covers print at roughly 125 dpi on A4 and soften from A3 up; larger masters are needed for A2/A1.
-- The covers are 3:4 and 2:3 while A-series sizes are 1:√2, so each print needs a margin or a trim; decide which before printing.
+- Shop copy names fighters, cities and dates only, never a stadium, promotion or magazine brand. The artwork itself still carries magazine mastheads, and cover 05 bills a Bangkok stadium and a promotion by name; it also carries real fighters' names and likenesses. Confirm the right to sell it as prints.
+- At about 850–1100 px wide the covers print at roughly 100–125 dpi on A4 and soften from A3 up; larger masters are needed for A2/A1.
+- The covers are 3:4, 2:3 and about 1:1.4 while A-series sizes are 1:√2, so each print needs a margin or a trim; decide which before printing.

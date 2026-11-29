@@ -54,7 +54,7 @@ function MoreCovers({ poster }: { poster: Poster }) {
             <VStack gap={0.5} paddingInline={3} paddingBlock={2}>
               <Text weight="bold">{other.title}</Text>
               <Text type="supporting" color="secondary">
-                {other.place} · {other.year}
+                {other.place} · {other.date}
               </Text>
             </VStack>
           </ClickableCard>
@@ -122,7 +122,7 @@ export function ProductView({ posterId }: { posterId: string }) {
                         {poster.title}
                       </Heading>
                       <Text color="secondary">
-                        {poster.series} · {poster.place} · {poster.year}
+                        {poster.series} · {poster.place} · {poster.date}
                       </Text>
                       <HStack gap={2} vAlign="end">
                         <Text type="large" weight="bold" hasTabularNumbers>
@@ -169,8 +169,7 @@ export function ProductView({ posterId }: { posterId: string }) {
                           <MetadataList>
                             <MetadataListItem label="Series">{poster.series}</MetadataListItem>
                             <MetadataListItem label="Place">{poster.place}</MetadataListItem>
-                            <MetadataListItem label="Year">{poster.year}</MetadataListItem>
-                            <MetadataListItem label="Rights">{poster.credit.license}</MetadataListItem>
+                            <MetadataListItem label="Date">{poster.date}</MetadataListItem>
                           </MetadataList>
                         </VStack>
                       </Collapsible>
@@ -212,7 +211,7 @@ export function ProductView({ posterId }: { posterId: string }) {
         media={{
           src: poster.image.src,
           alt: poster.alt,
-          caption: `${poster.title} — ${poster.place}, ${poster.year}`,
+          caption: `${poster.title} — ${poster.place}, ${poster.date}`,
         }}
       />
     </>

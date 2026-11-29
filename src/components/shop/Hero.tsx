@@ -17,10 +17,10 @@ import styles from "./shop.module.css";
 
 const FROM_PRICE = Math.min(...SIZES.map(size => size.price));
 
-/** The covers pasted up like a newsstand wall; each one opens its product page. */
+/** The covers pasted up like a newsstand wall, three to a row; each one opens its product page. */
 function CoverWall() {
   return (
-    <Grid columns={2} gap={3} align="center" className={styles.wall}>
+    <HStack gap={3} wrap="wrap" justify="center" vAlign="center" className={styles.wall}>
       {POSTERS.map(poster => (
         <ClickableCard
           key={poster.id}
@@ -35,12 +35,12 @@ function CoverWall() {
               fill
               placeholder="blur"
               loading="eager"
-              sizes="(min-width: 640px) 220px, 40vw"
+              sizes="(min-width: 640px) 180px, 30vw"
             />
           </AspectRatio>
         </ClickableCard>
       ))}
-    </Grid>
+    </HStack>
   );
 }
 
