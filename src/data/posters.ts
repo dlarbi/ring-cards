@@ -1,11 +1,13 @@
 import type { StaticImageData } from "next/image";
 
-import pairNo6 from "../../public/posters/pair-no-6.jpg";
-import siameseBoxing from "../../public/posters/siamese-boxing.jpg";
-import siam1865 from "../../public/posters/siam-1865.jpg";
-import banglaNights from "../../public/posters/bangla-nights.jpg";
-import kalareNight from "../../public/posters/kalare-night.jpg";
-import rajadamnern from "../../public/posters/rajadamnern.jpg";
+import muaySiamToday from "../../public/posters/01-muaysiam-today.jpg";
+import fighter195 from "../../public/posters/02-fighter-195.jpg";
+import orangeBelts from "../../public/posters/03-orange-belts.jpg";
+import muaySiam1828 from "../../public/posters/04-muay-siam-1828.jpg";
+import yodNakSu from "../../public/posters/05-yod-nak-su.jpg";
+import tkFighter80 from "../../public/posters/06-tk-fighter-80.jpg";
+import patongMonday from "../../public/posters/07-patong-monday.jpg";
+import theFighter286 from "../../public/posters/08-the-fighter-286.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1";
 
@@ -17,8 +19,8 @@ export type PrintSize = {
   price: number;
 };
 
-/** A-series ratio (1:√2) shared by every print size. */
-export const POSTER_RATIO = 1 / Math.SQRT2;
+/** Native ratio of the cover scans (1320 × 2868). */
+export const POSTER_RATIO = 1320 / 2868;
 
 export const SIZES: readonly PrintSize[] = [
   { id: "a4", label: "A4", metric: "21 × 29.7 cm", imperial: "8.3 × 11.7 in", price: 28 },
@@ -40,7 +42,7 @@ export type Credit = {
 export type Poster = {
   id: string;
   number: string;
-  series: "Fight card" | "Archive reprint";
+  series: "Magazine cover" | "Stadium card";
   title: string;
   thai: string;
   place: string;
@@ -51,123 +53,125 @@ export type Poster = {
   credit: Credit;
 };
 
+const COVER_CREDIT = (work: string): Credit => ({
+  author: "Ring Cards collection",
+  work,
+  href: "#credits",
+  license: "All rights reserved",
+});
+
 export const POSTERS: readonly Poster[] = [
   {
-    id: "pair-no-6",
+    id: "muaysiam-today-339",
     number: "No. 01",
-    series: "Fight card",
-    title: "Pair No. 6",
-    thai: "คู่ที่ ๖",
-    place: "Siam",
-    year: "c. 1915",
-    blurb:
-      "Bang Malikham of Ubon, blue corner, against Tian Hemasidon of Phra Nakhon, red — set as a two-ink letterpress card around the original hand-lettered photograph.",
-    image: pairNo6,
-    alt: "Newsprint fight card headed มวยไทย and MUAY THAI in red, with a 1915 photograph of two boxers and blue and red corner names below.",
-    credit: {
-      author: "Unknown photographer",
-      work: "Muay Thai Boran fighters Bang vs Tian, c. 1915",
-      href: "https://commons.wikimedia.org/wiki/File:Muay_Thai_Boran_Fighters_Bang_vs_Tian_c1915.png",
-      license: "Public domain",
-    },
-  },
-  {
-    id: "kalare-night",
-    number: "Archive",
-    series: "Archive reprint",
-    title: "Kalare Night",
-    thai: "เวทีมวยกาแล",
-    place: "Chiang Mai",
-    year: "2014",
-    blurb:
-      "A street card from the Kalare Night Bazaar stadium, Friday 24 January 2014 — super fights, seven top-class bouts, ringside 400 baht.",
-    image: kalareNight,
-    alt: "Orange Kalare Boxing Stadium fight poster for Friday 24 January 2014, matted on black with an archive caption.",
-    credit: {
-      author: "James Antrobus",
-      work: "Chiang Mai, Thailand 71",
-      href: "https://www.flickr.com/photos/96862558@N03/12363901595",
-      license: "CC BY 2.0",
-      licenseHref: "https://creativecommons.org/licenses/by/2.0/",
-    },
-  },
-  {
-    id: "bangla-nights",
-    number: "No. 04",
-    series: "Fight card",
-    title: "Bangla Nights",
-    thai: "ศึกมวยไทย",
-    place: "Patong, Phuket",
-    year: "2016",
-    blurb:
-      "Yellow stock, red band, blue corner — the modern stadium card, built around a head kick under the Bangla lights.",
-    image: banglaNights,
-    alt: "Yellow fight card with a red ศึกมวยไทย banner, a photograph of a head kick at Bangla Boxing Stadium and the word BANGLA in black.",
-    credit: {
-      author: "Mussi Katz",
-      work: "Bangala Boxing Stadium - Phuket",
-      href: "https://www.flickr.com/photos/52775988@N00/27400485634",
-      license: "Public domain mark",
-      licenseHref: "https://creativecommons.org/publicdomain/mark/1.0/",
-    },
-  },
-  {
-    id: "siamese-boxing",
-    number: "No. 02",
-    series: "Fight card",
-    title: "Siamese Boxing",
-    thai: "มวยไทย พระนคร",
-    place: "Bangkok",
-    year: "1920s",
-    blurb:
-      "A period postcard pulled into gold and black, framed like a royal programme — Phra Nakhon when the ring was still roped in the open air.",
-    image: siameseBoxing,
-    alt: "Black fight card with gold frame reading SIAMESE BOXING above a gold-toned 1920s photograph of two boxers in Bangkok.",
-    credit: {
-      author: "Unknown photographer",
-      work: "Siamese Boxing in Bangkok (Muay Thai Boran), 1920s",
-      href: "https://commons.wikimedia.org/wiki/File:Siamese_Boxing_in_Bangkok_(Muay_Thai_Boran)_1920s.png",
-      license: "Public domain",
-    },
-  },
-  {
-    id: "rajadamnern",
-    number: "Archive",
-    series: "Archive reprint",
-    title: "Rajadamnern",
-    thai: "เวทีมวยราชดำเนิน",
-    place: "Bangkok",
-    year: "2014",
-    blurb:
-      "The grand old stadium front on Ratchadamnoen Avenue, hung with the week's billboard cards, photographed in October 2014.",
-    image: rajadamnern,
-    alt: "Photograph of the Rajadamnern Stadium facade hung with long fight-card billboards, matted on black with an archive caption.",
-    credit: {
-      author: "กสิณธร ราชโอรส",
-      work: "เวทีมวยราชดำเนินในปี พ.ศ. (2)",
-      href: "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%E0%B8%A1%E0%B8%A7%E0%B8%A2%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%94%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B4%E0%B8%99%E0%B9%83%E0%B8%99%E0%B8%9B%E0%B8%B5_%E0%B8%9E.%E0%B8%A8_(2).jpg",
-      license: "CC BY-SA 4.0",
-      licenseHref: "https://creativecommons.org/licenses/by-sa/4.0/",
-    },
-  },
-  {
-    id: "siam-1865",
-    number: "No. 03",
-    series: "Fight card",
-    title: "Siam 1865",
+    series: "Magazine cover",
+    title: "MuaySiam Today 339",
     thai: "มวยสยาม",
-    place: "Siam",
-    year: "1865",
+    place: "Thailand",
+    year: "1992",
     blurb:
-      "A bout in Siam photographed by John Thomson in 1865 — พ.ศ. ๒๔๐๘ — pressed into fight-card red.",
-    image: siam1865,
-    alt: "Red fight card reading มวยสยาม over a black silhouette photograph of boxers in 1865, with 1865 in large black numerals.",
-    credit: {
-      author: "John Thomson",
-      work: "Muay Thai match in Siam, 1865",
-      href: "https://commons.wikimedia.org/wiki/File:Muay_Thai_match_in_Siam_1865_John_Thomson.jpg",
-      license: "Public domain",
-    },
+      "MuaySiam Today issue 339 — Wednesday 16 December 2535 (1992). Cover marks Olympic medallists and world champions.",
+    image: muaySiamToday,
+    alt: "MuaySiam Today magazine cover issue 339, December 1992, with fighters holding belts and Olympic medallists below.",
+    credit: COVER_CREDIT("MuaySiam Today No. 339 cover"),
+  },
+  {
+    id: "fighter-195",
+    number: "No. 02",
+    series: "Magazine cover",
+    title: "Fighter 195",
+    thai: "ไฟเตอร์",
+    place: "Thailand",
+    year: "c. 1990s",
+    blurb:
+      "Fighter magazine issue 195 — Songchai promotion card with Golden Era pairings, including Karuhat, Weerapol, Jaroenthong and Samransak.",
+    image: fighter195,
+    alt: "Fighter magazine cover issue 195 with Songchai logo and four garlanded Muay Thai fighters.",
+    credit: COVER_CREDIT("Fighter No. 195 cover"),
+  },
+  {
+    id: "muay-siam-1974",
+    number: "No. 03",
+    series: "Magazine cover",
+    title: "Muay Siam 22 Aug",
+    thai: "มวยสยาม",
+    place: "Thailand",
+    year: "1974",
+    blurb:
+      "Muay Siam cover dated Thursday 22 August 2517 (1974), year 7 of the magazine — two belted fighters on a red-orange field.",
+    image: orangeBelts,
+    alt: "1974 Muay Siam magazine cover with two championship fighters on a red-orange background, dated 22 August.",
+    credit: COVER_CREDIT("Muay Siam, 22 Aug 2517 cover"),
+  },
+  {
+    id: "muay-siam-1828",
+    number: "No. 04",
+    series: "Magazine cover",
+    title: "Muay Siam 1828",
+    thai: "มวยสยาม",
+    place: "Thailand",
+    year: "2008",
+    blurb:
+      "Muay Siam issue 1828 (BE 2551 / 2008). Two fighters raise arms over a stadium crowd; fight dates listed for Sept–Nov 2551.",
+    image: muaySiam1828,
+    alt: "Muay Siam magazine cover issue 1828 from 2008, two fighters celebrating with arms raised.",
+    credit: COVER_CREDIT("Muay Siam No. 1828 cover"),
+  },
+  {
+    id: "yod-nak-su-740",
+    number: "No. 05",
+    series: "Magazine cover",
+    title: "Yod Nak Su 740",
+    thai: "ยอดนักสู้",
+    place: "Rajadamnern, Bangkok",
+    year: "1994",
+    blurb:
+      "Yod Nak Su issue 740 — Suek Jao Muang Chon at Rajadamnern Stadium, Monday 19 December 2537 (1994). Kaensak Sor.Ploenjit vs Dejnern Sitphutphim.",
+    image: yodNakSu,
+    alt: "Yod Nak Su magazine cover issue 740 with Kaensak and Dejnern on a pink ground for a Rajadamnern card in December 1994.",
+    credit: COVER_CREDIT("Yod Nak Su No. 740 cover"),
+  },
+  {
+    id: "tk-fighter-80",
+    number: "No. 06",
+    series: "Magazine cover",
+    title: "TK Fighter 80",
+    thai: "ไฟเตอร์",
+    place: "Thailand",
+    year: "c. 1990s",
+    blurb:
+      "TK Fighter issue 80 — gym cover with two fighters beside a heavy bag; circular TK FIGHTER badge and ฉบับที่ 80.",
+    image: tkFighter80,
+    alt: "TK Fighter magazine cover issue 80 showing two Muay Thai fighters training outdoors next to a red heavy bag.",
+    credit: COVER_CREDIT("TK Fighter No. 80 cover"),
+  },
+  {
+    id: "patong-monday",
+    number: "No. 07",
+    series: "Stadium card",
+    title: "Patong Monday Night",
+    thai: "มวยไทยซูเปอร์ไฟต์",
+    place: "Patong, Phuket",
+    year: "2026",
+    blurb:
+      "Patong Boxing Stadium Monday Night Muaythai Super Fight card — 26 Oct 2026, Sainamyen Rd, with Topking Boxing branding.",
+    image: patongMonday,
+    alt: "Patong Boxing Stadium Monday Night Muaythai Super Fight poster for 26 October 2026 with fighter portraits on a flame background.",
+    credit: COVER_CREDIT("Patong Boxing Stadium Monday Night card"),
+  },
+  {
+    id: "the-fighter-286",
+    number: "No. 08",
+    series: "Magazine cover",
+    title: "The Fighter 286",
+    thai: "ไฟเตอร์",
+    place: "Thailand",
+    year: "c. 1990",
+    blurb:
+      "The Fighter issue 286 — Suek OneSongchai card billed as top Thai vs top Europe Muay, with Superlek vs Dekkers and Changpuek vs Peter Smit.",
+    image: theFighter286,
+    alt: "The Fighter magazine cover issue 286 for a Songchai Thailand vs Europe card featuring Dekkers, Changpuek and Superlek.",
+    credit: COVER_CREDIT("The Fighter No. 286 cover"),
   },
 ];
 

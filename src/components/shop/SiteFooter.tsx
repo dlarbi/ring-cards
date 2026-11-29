@@ -33,17 +33,24 @@ export function SiteFooter() {
               Image credits
             </Text>
             <List density="compact" edge="flush">
-              {CREDITS.map(credit => (
-                <ListItem
-                  key={credit.href}
-                  label={
-                    <Link href={credit.href} isExternalLink type="inherit">
-                      {credit.work}
-                    </Link>
-                  }
-                  description={`${credit.author} · ${credit.license} · ${credit.usedFor}`}
-                />
-              ))}
+              {CREDITS.map(credit => {
+                const isExternal = credit.href.startsWith("http");
+                return (
+                  <ListItem
+                    key={`${credit.work}-${credit.usedFor}`}
+                    label={
+                      isExternal ? (
+                        <Link href={credit.href} isExternalLink type="inherit">
+                          {credit.work}
+                        </Link>
+                      ) : (
+                        credit.work
+                      )
+                    }
+                    description={`${credit.author} · ${credit.license} · ${credit.usedFor}`}
+                  />
+                );
+              })}
             </List>
           </VStack>
         </Grid>

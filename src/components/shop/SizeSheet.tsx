@@ -9,7 +9,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Link } from "@astryxdesign/core/Link";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
@@ -156,11 +155,8 @@ export function SizeSheet() {
               {poster.blurb}
             </Text>
             <Text type="supporting" color="secondary" textWrap="pretty">
-              Printed to order on heavyweight matte stock and shipped rolled. Source photo:{" "}
-              <Link href={poster.credit.href} isExternalLink type="inherit">
-                {poster.credit.author}
-              </Link>{" "}
-              · {poster.credit.license}.
+              Printed to order on heavyweight matte stock and shipped rolled. {poster.credit.work} ·{" "}
+              {poster.credit.license}.
             </Text>
           </VStack>
         </VStack>

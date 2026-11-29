@@ -46,7 +46,7 @@ function PosterTile({ poster }: { poster: Poster }) {
             <Text type="supporting" color="secondary">
               {poster.place} · {poster.year}
             </Text>
-            {poster.series === "Archive reprint" ? <Badge label="Archive" variant="yellow" /> : null}
+            {poster.series === "Stadium card" ? <Badge label="Stadium" variant="yellow" /> : null}
           </HStack>
         </VStack>
       </VStack>
@@ -69,7 +69,7 @@ export function Catalog() {
             <Thai>ใบปิดมวย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>The cards</Text>
           </Text>
           <Heading level={2} id="cards-title" textWrap="balance">
-            Six nights in the ring
+            Eight covers
           </Heading>
         </VStack>
         <Grid columns={{ minWidth: 152, max: 3 }} columnGap={4} rowGap={8}>
