@@ -1,20 +1,20 @@
-# Source photographs
+# Cover sources
 
-Inputs for `npm run posters` (re-encoded as JPEG, max 2400 px). Every file is public domain or under a Creative Commons licence that allows commercial use with attribution. Credits also live in `src/data/posters.ts` and render in the site footer.
+`uploads/` holds the eight covers as they were supplied: phone screenshots of each magazine cover or stadium card. `npm run posters` (`scripts/posters/crop-covers.mjs`) crops each one to the art, removes the phone's status bar, viewer background and home indicator, paints out the Live Text button drawn over 02–07, and writes `public/posters/`. Edit the script, not the JPEGs.
 
-| File | Used for | Author | Licence | Source |
-| --- | --- | --- | --- | --- |
-| `bang-vs-tian-1915.jpg` | Poster "Pair No. 6" | Unknown | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Muay_Thai_Boran_Fighters_Bang_vs_Tian_c1915.png) |
-| `bangkok-1920s.jpg` | Poster "Siamese Boxing" | Unknown | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Siamese_Boxing_in_Bangkok_(Muay_Thai_Boran)_1920s.png) |
-| `siam-1865.jpg` | Poster "Siam 1865" | John Thomson | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Muay_Thai_match_in_Siam_1865_John_Thomson.jpg) |
-| `bangla-phuket-2016.jpg` | Poster "Bangla Nights" | Mussi Katz | Public domain mark | [Flickr](https://www.flickr.com/photos/52775988@N00/27400485634) |
-| `kalare-poster-2014.jpg` | Archive reprint "Kalare Night" | James Antrobus | CC BY 2.0 | [Flickr](https://www.flickr.com/photos/96862558@N03/12363901595) |
-| `rajadamnern-facade-2014.jpg` | Archive reprint "Rajadamnern" | กสิณธร ราชโอรส | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%A7%E0%B8%97%E0%B8%B5%E0%B8%A1%E0%B8%A7%E0%B8%A2%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%94%E0%B8%B3%E0%B9%80%E0%B8%99%E0%B8%B4%E0%B8%99%E0%B9%83%E0%B8%99%E0%B8%9B%E0%B8%B5_%E0%B8%9E.%E0%B8%A8_(2).jpg) |
-| `bangla-ring-2016.jpg` | Hero duotone | Mussi Katz | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Thai_boxing_(26250363236).jpg) |
-| `ayutthaya-1907.jpg` | Unused archive asset | Unknown | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Muay_Thai_at_Sanphet_Maha_Prasat_Throne_Hall_in_Ayutthaya_1907.jpg) |
+| Upload | Product |
+| --- | --- |
+| `01-muaysiam-today.jpg` | MuaySiam Today 339 |
+| `02-fighter-195.jpg` | Fighter 195 |
+| `03-orange-belts.jpg` | Muay Siam 22 Aug |
+| `04-muay-siam-1828.jpg` | Muay Siam 1828 |
+| `05-yod-nak-su.jpg` | Yod Nak Su 740 |
+| `06-tk-fighter-80.jpg` | TK Fighter 80 |
+| `07-patong-monday.jpg` | Patong Monday Night |
+| `08-the-fighter-286.jpg` | The Fighter 286 |
 
 ## Before selling
 
-- The two archive reprints are photographs of real promoters' posters: they carry identifiable fighters, a sponsor mark (Chang) and a promoter phone number. They are storefront samples only; clear rights with the promoter or replace them before taking orders.
-- CC BY-SA 4.0 (Rajadamnern) requires derivative prints to be shared under the same licence with credit.
-- The four designed cards are compositions over public-domain photographs; living fighters remain identifiable in "Bangla Nights".
+- The covers are reproductions of published Thai magazines and a stadium fight card, with identifiable fighters, logos and sponsor marks. Clear rights with the publishers and promoter before taking real orders.
+- The screenshots are about 1320 px wide: enough for A4, soft at A3, and too small for A2/A1. Original photos or scans would replace them one for one.
+- Where the Live Text button was painted out (02–07, bottom-right corner), close inspection shows retouching, most visibly on 04 and 06.
