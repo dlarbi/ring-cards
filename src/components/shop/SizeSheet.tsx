@@ -14,7 +14,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowRightIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
-import { DEFAULT_SIZE, POSTER_RATIO, formatPrice, posterFor, priceFor, type Poster, type SizeId } from "@/data/posters";
+import { DEFAULT_SIZE, formatPrice, posterFor, posterRatio, priceFor, type Poster, type SizeId } from "@/data/posters";
 import { SizePicker } from "./SizePicker";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
@@ -63,7 +63,7 @@ export function SizeSheet() {
           <HStack gap={4} vAlign="start">
             <VStack width={104}>
               <ClickableCard label={`View ${poster.title} full screen`} padding={0} onClick={() => setLightboxOpen(true)}>
-                <AspectRatio ratio={POSTER_RATIO} fit="cover">
+                <AspectRatio ratio={posterRatio(poster)} fit="cover">
                   <Image src={poster.image} alt="" fill sizes="104px" placeholder="blur" />
                 </AspectRatio>
               </ClickableCard>

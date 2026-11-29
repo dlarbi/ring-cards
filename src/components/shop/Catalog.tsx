@@ -9,7 +9,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Badge } from "@astryxdesign/core/Badge";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
-import { POSTER_RATIO, POSTERS, SIZES, formatPrice, type Poster } from "@/data/posters";
+import { POSTERS, SIZES, formatPrice, posterRatio, type Poster } from "@/data/posters";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
@@ -27,13 +27,13 @@ function PosterTile({ poster }: { poster: Poster }) {
       height="100%"
       className={styles.tile}>
       <VStack height="100%" justify="between">
-        <AspectRatio ratio={POSTER_RATIO} fit="cover">
+        <AspectRatio ratio={posterRatio(poster)} fit="cover">
           <Image
             src={poster.image}
             alt={poster.alt}
             fill
             placeholder="blur"
-            sizes="(min-width: 1080px) 360px, (min-width: 640px) 45vw, 50vw"
+            sizes="(min-width: 1080px) 280px, (min-width: 640px) 25vw, 50vw"
             className={styles.poster}
           />
         </AspectRatio>
@@ -71,10 +71,10 @@ export function Catalog() {
             <Thai>ใบปิดมวย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>The cards</Text>
           </Text>
           <Heading level={2} id="cards-title" textWrap="balance">
-            Eight covers
+            Four covers
           </Heading>
         </VStack>
-        <Grid columns={{ minWidth: 152, max: 3 }} columnGap={4} rowGap={6}>
+        <Grid columns={{ minWidth: 152, max: 4 }} columnGap={4} rowGap={6}>
           {POSTERS.map(poster => (
             <PosterTile key={poster.id} poster={poster} />
           ))}

@@ -11,16 +11,16 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { ArrowDownIcon } from "@heroicons/react/20/solid";
-import { POSTER_RATIO, POSTERS, SIZES, formatPrice } from "@/data/posters";
+import { POSTERS, SIZES, formatPrice, posterRatio } from "@/data/posters";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
 const FROM_PRICE = Math.min(...SIZES.map(size => size.price));
 
-/** Eight covers pasted up like a newsstand wall; each one opens its product page. */
+/** The covers pasted up like a newsstand wall; each one opens its product page. */
 function CoverWall() {
   return (
-    <Grid columns={4} gap={2} className={styles.wall}>
+    <Grid columns={2} gap={3} align="center" className={styles.wall}>
       {POSTERS.map(poster => (
         <ClickableCard
           key={poster.id}
@@ -28,14 +28,14 @@ function CoverWall() {
           href={`/poster/${poster.id}`}
           padding={0}
           className={styles.wallItem}>
-          <AspectRatio ratio={POSTER_RATIO} fit="cover">
+          <AspectRatio ratio={posterRatio(poster)} fit="cover">
             <Image
               src={poster.image}
               alt=""
               fill
               placeholder="blur"
               loading="eager"
-              sizes="(min-width: 1080px) 130px, (min-width: 640px) 12vw, 22vw"
+              sizes="(min-width: 640px) 220px, 40vw"
             />
           </AspectRatio>
         </ClickableCard>
@@ -64,7 +64,7 @@ export function Hero() {
             </Heading>
             <VStack gap={5} maxWidth={440} className={styles.fadeUp}>
               <Text type="large" weight="semibold" textWrap="pretty">
-                Thai fight magazines and stadium cards, printed A4 to A1.
+                Thai fight-magazine covers, printed A4 to A1.
               </Text>
               <HStack gap={4} vAlign="center" wrap="wrap">
                 <Button

@@ -14,7 +14,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
-import { POSTER_RATIO, formatPrice, posterFor, sizeFor } from "@/data/posters";
+import { formatPrice, posterFor, posterRatio, sizeFor } from "@/data/posters";
 import { QuantityStepper } from "./QuantityStepper";
 import { useShop } from "./ShopProvider";
 
@@ -51,7 +51,7 @@ export function BagSheet() {
                     align="start"
                     startContent={
                       <VStack width={56}>
-                        <AspectRatio ratio={POSTER_RATIO} fit="cover">
+                        <AspectRatio ratio={posterRatio(poster)} fit="cover">
                           <Image src={poster.image} alt="" fill sizes="56px" />
                         </AspectRatio>
                       </VStack>

@@ -1,13 +1,9 @@
 import type { StaticImageData } from "next/image";
 
-import muaySiamToday from "../../public/posters/01-muaysiam-today.jpg";
-import fighter195 from "../../public/posters/02-fighter-195.jpg";
-import orangeBelts from "../../public/posters/03-orange-belts.jpg";
-import muaySiam1828 from "../../public/posters/04-muay-siam-1828.jpg";
-import yodNakSu from "../../public/posters/05-yod-nak-su.jpg";
-import tkFighter80 from "../../public/posters/06-tk-fighter-80.jpg";
-import patongMonday from "../../public/posters/07-patong-monday.jpg";
-import theFighter286 from "../../public/posters/08-the-fighter-286.jpg";
+import rajadamnern1986 from "../../public/posters/01-muay-siam-rajadamnern-1986.jpg";
+import sixFourLegends from "../../public/posters/02-six-four-legends-1993.jpg";
+import saengsakJaoruean from "../../public/posters/03-saengsak-jao-ruean-1993.jpg";
+import lumpiniClassic from "../../public/posters/04-lumpini-classic-2026.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1";
 
@@ -18,9 +14,6 @@ export type PrintSize = {
   imperial: string;
   price: number;
 };
-
-/** Tile ratio of the cropped covers (about 1320 × 1760). */
-export const POSTER_RATIO = 3 / 4;
 
 export const SIZES: readonly PrintSize[] = [
   { id: "a4", label: "A4", metric: "21 × 29.7 cm", imperial: "8.3 × 11.7 in", price: 28 },
@@ -62,118 +55,65 @@ const COVER_CREDIT = (work: string): Credit => ({
 
 export const POSTERS: readonly Poster[] = [
   {
-    id: "muaysiam-today-339",
+    id: "muay-siam-rajadamnern-1986",
     number: "No. 01",
     series: "Magazine cover",
-    title: "MuaySiam Today 339",
+    title: "Phetsak vs Jo Muangchon",
     thai: "มวยสยาม",
-    place: "Thailand",
-    year: "1992",
+    place: "Rajadamnern, Bangkok",
+    year: "1986",
     blurb:
-      "MuaySiam Today issue 339 — Wednesday 16 December 2535 (1992). Cover marks Olympic medallists and world champions.",
-    image: muaySiamToday,
-    alt: "MuaySiam Today magazine cover issue 339, December 1992, with fighters holding belts and Olympic medallists below.",
-    credit: COVER_CREDIT("MuaySiam Today No. 339 cover"),
+      "Muay Siam cover for Phetsak against Jo Muangchon at Rajadamnern Stadium, 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
+    image: rajadamnern1986,
+    alt: "Muay Siam magazine cover with Phetsak in blue trunks and Jo Muangchon in red trunks, billed for Rajadamnern Stadium on 25 November 1986.",
+    credit: COVER_CREDIT("Phetsak vs Jo Muangchon cover"),
   },
   {
-    id: "fighter-195",
+    id: "six-four-legends-1993",
     number: "No. 02",
     series: "Magazine cover",
-    title: "Fighter 195",
-    thai: "ไฟเตอร์",
+    title: "Six Champions, Four Legends",
+    thai: "มวยสยาม",
     place: "Thailand",
-    year: "c. 1990s",
+    year: "1993",
     blurb:
-      "Fighter magazine issue 195 — Songchai promotion card with Golden Era pairings, including Karuhat, Weerapol, Jaroenthong and Samransak.",
-    image: fighter195,
-    alt: "Fighter magazine cover issue 195 with Songchai logo and four garlanded Muay Thai fighters.",
-    credit: COVER_CREDIT("Fighter No. 195 cover"),
+      "Muay Siam issue 712, 27 September 2536 (1993). Six Muay Thai world champions with their belts across the top, and four Thai medal winners below.",
+    image: sixFourLegends,
+    alt: "Muay Siam magazine cover issue 712 with six belted world champions above and four Thai fighters holding medals below, September 1993.",
+    credit: COVER_CREDIT("Six Champions, Four Legends cover"),
   },
   {
-    id: "muay-siam-1974",
+    id: "saengsak-jao-ruean-1993",
     number: "No. 03",
     series: "Magazine cover",
-    title: "Muay Siam 22 Aug",
+    title: "Saengsak vs Jaoruean",
     thai: "มวยสยาม",
-    place: "Thailand",
-    year: "1974",
+    place: "Rajadamnern, Bangkok",
+    year: "1993",
     blurb:
-      "Muay Siam cover dated Thursday 22 August 2517 (1974), year 7 of the magazine — two belted fighters on a red-orange field.",
-    image: orangeBelts,
-    alt: "1974 Muay Siam magazine cover with two championship fighters on a red-orange background, dated 22 August.",
-    credit: COVER_CREDIT("Muay Siam, 22 Aug 2517 cover"),
+      "Muay Siam issue 416 — the bantamweight title fight between Saengsak and Jaoruean at Rajadamnern Stadium, Sunday 15 August 2536 (1993), with five more fighters from the card along the bottom.",
+    image: saengsakJaoruean,
+    alt: "Pink Muay Siam magazine cover issue 416 with Saengsak and Jaoruean in garlands either side of a golden Buddha, for a Rajadamnern bantamweight title fight in August 1993.",
+    credit: COVER_CREDIT("Saengsak vs Jaoruean cover"),
   },
   {
-    id: "muay-siam-1828",
+    id: "lumpini-classic-2026",
     number: "No. 04",
     series: "Magazine cover",
-    title: "Muay Siam 1828",
-    thai: "มวยสยาม",
-    place: "Thailand",
-    year: "2008",
-    blurb:
-      "Muay Siam issue 1828 (BE 2551 / 2008). Two fighters raise arms over a stadium crowd; fight dates listed for Sept–Nov 2551.",
-    image: muaySiam1828,
-    alt: "Muay Siam magazine cover issue 1828 from 2008, two fighters celebrating with arms raised.",
-    credit: COVER_CREDIT("Muay Siam No. 1828 cover"),
-  },
-  {
-    id: "yod-nak-su-740",
-    number: "No. 05",
-    series: "Magazine cover",
-    title: "Yod Nak Su 740",
-    thai: "ยอดนักสู้",
-    place: "Rajadamnern, Bangkok",
-    year: "1994",
-    blurb:
-      "Yod Nak Su issue 740 — Suek Jao Muang Chon at Rajadamnern Stadium, Monday 19 December 2537 (1994). Kaensak Sor.Ploenjit vs Dejnern Sitphutphim.",
-    image: yodNakSu,
-    alt: "Yod Nak Su magazine cover issue 740 with Kaensak and Dejnern on a pink ground for a Rajadamnern card in December 1994.",
-    credit: COVER_CREDIT("Yod Nak Su No. 740 cover"),
-  },
-  {
-    id: "tk-fighter-80",
-    number: "No. 06",
-    series: "Magazine cover",
-    title: "TK Fighter 80",
-    thai: "ไฟเตอร์",
-    place: "Thailand",
-    year: "c. 1990s",
-    blurb:
-      "TK Fighter issue 80 — gym cover with two fighters beside a heavy bag; circular TK FIGHTER badge and ฉบับที่ 80.",
-    image: tkFighter80,
-    alt: "TK Fighter magazine cover issue 80 showing two Muay Thai fighters training outdoors next to a red heavy bag.",
-    credit: COVER_CREDIT("TK Fighter No. 80 cover"),
-  },
-  {
-    id: "patong-monday",
-    number: "No. 07",
-    series: "Stadium card",
-    title: "Patong Monday Night",
-    thai: "มวยไทยซูเปอร์ไฟต์",
-    place: "Patong, Phuket",
+    title: "Lumpini Classic Night",
+    thai: "มวยไทยสยาม",
+    place: "Lumpini, Bangkok",
     year: "2026",
     blurb:
-      "Patong Boxing Stadium Monday Night Muaythai Super Fight card — 26 Oct 2026, Sainamyen Rd, with Topking Boxing branding.",
-    image: patongMonday,
-    alt: "Patong Boxing Stadium Monday Night Muaythai Super Fight poster for 26 October 2026 with fighter portraits on a flame background.",
-    credit: COVER_CREDIT("Patong Boxing Stadium Monday Night card"),
-  },
-  {
-    id: "the-fighter-286",
-    number: "No. 08",
-    series: "Magazine cover",
-    title: "The Fighter 286",
-    thai: "ไฟเตอร์",
-    place: "Thailand",
-    year: "c. 1990",
-    blurb:
-      "The Fighter issue 286 — Suek OneSongchai card billed as top Thai vs top Europe Muay, with Superlek vs Dekkers and Changpuek vs Peter Smit.",
-    image: theFighter286,
-    alt: "The Fighter magazine cover issue 286 for a Songchai Thailand vs Europe card featuring Dekkers, Changpuek and Superlek.",
-    credit: COVER_CREDIT("The Fighter No. 286 cover"),
+      "Muay Thai Siam special issue for Lumpini Classic Night, Monday 21 December 2026 at Lumpini Boxing Stadium. Phetsiri Jitmuangnon meets Ratchasak Sor. Kiatsiam in the main event, with two more pairs below.",
+    image: lumpiniClassic,
+    alt: "Muay Thai Siam magazine cover for Lumpini Classic Night on 21 December 2026, with Phetsiri and Ratchasak in garlands and belts and two undercard pairs below.",
+    credit: COVER_CREDIT("Lumpini Classic Night cover"),
   },
 ];
+
+/** Width over height of a cover; the covers don't all share one shape. */
+export const posterRatio = (poster: Poster) => poster.image.width / poster.image.height;
 
 export function priceFor(sizeId: SizeId): number {
   return SIZES.find(size => size.id === sizeId)?.price ?? 0;

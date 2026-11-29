@@ -5,7 +5,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import type { OrderTotals } from "@/data/checkout";
-import { POSTER_RATIO, formatPrice, posterFor } from "@/data/posters";
+import { formatPrice, posterFor, posterRatio } from "@/data/posters";
 
 function TotalRow({ label, amount }: { label: string; amount: number }) {
   return (
@@ -30,7 +30,7 @@ export function OrderSummary({ totals, shippingLabel }: { totals: OrderTotals; s
               startContent={
                 poster ? (
                   <VStack width={48}>
-                    <AspectRatio ratio={POSTER_RATIO} fit="cover">
+                    <AspectRatio ratio={posterRatio(poster)} fit="cover">
                       <Image src={poster.image} alt="" fill sizes="48px" />
                     </AspectRatio>
                   </VStack>

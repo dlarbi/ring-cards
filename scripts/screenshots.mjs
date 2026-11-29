@@ -22,10 +22,10 @@ const chrome =
     })
     .find(Boolean);
 
-const PDP_SLUG = 'yod-nak-su-740';
+const PDP_SLUG = 'saengsak-jao-ruean-1993';
 const DEMO_BAG = [
-  { posterId: 'yod-nak-su-740', sizeId: 'a2', quantity: 1 },
-  { posterId: 'fighter-195', sizeId: 'a3', quantity: 2 },
+  { posterId: 'saengsak-jao-ruean-1993', sizeId: 'a2', quantity: 1 },
+  { posterId: 'lumpini-classic-2026', sizeId: 'a3', quantity: 2 },
 ];
 const DEMO_ADDRESS = {
   email: 'buyer@example.com',
@@ -64,13 +64,22 @@ const clickButton = text =>
 await open('/');
 await shot('shop-mobile-hero');
 
-await page.evaluate(() => {
-  document.documentElement.style.scrollBehavior = 'auto';
-  const cards = document.getElementById('cards');
-  window.scrollTo(0, cards.getBoundingClientRect().top + window.scrollY - 64);
-});
+const scrollToCatalog = () =>
+  page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const cards = document.getElementById('cards');
+    window.scrollTo(0, cards.getBoundingClientRect().top + window.scrollY - 64);
+  });
+// The whole catalog in one frame: the viewport grows until every tile fits under the header.
+const mobileViewport = page.viewport();
+const catalogHeight = await page.evaluate(() => Math.ceil(document.getElementById('cards').getBoundingClientRect().height));
+await page.setViewport({ ...mobileViewport, height: Math.max(mobileViewport.height, catalogHeight + 64) });
+await scrollToCatalog();
 await settle(1500);
 await shot('shop-mobile-catalog');
+await page.setViewport(mobileViewport);
+await scrollToCatalog();
+await settle(600);
 
 if (process.env.SHOOT_FLOWS) {
   await clickButton('Choose size');

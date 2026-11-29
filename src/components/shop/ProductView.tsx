@@ -18,10 +18,10 @@ import { ArrowLeftIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid"
 import { SHIPPING_METHODS } from "@/data/checkout";
 import {
   DEFAULT_SIZE,
-  POSTER_RATIO,
   POSTERS,
   formatPrice,
   posterFor,
+  posterRatio,
   sizeFor,
   type Poster,
   type SizeId,
@@ -31,9 +31,9 @@ import { Thai } from "./Thai";
 import { useAddToBag } from "./useAddToBag";
 import styles from "./shop.module.css";
 
-const MORE_COUNT = 4;
+const MORE_COUNT = Math.min(4, POSTERS.length - 1);
 
-/** The next few covers on the wall, wrapping around, so every page links onward. */
+/** The next few covers on the wall, wrapping around and skipping this one, so every page links onward. */
 function nextCovers(current: Poster): Poster[] {
   const start = POSTERS.indexOf(current);
   return Array.from({ length: MORE_COUNT }, (_, offset) => POSTERS[(start + offset + 1) % POSTERS.length]);
@@ -45,10 +45,10 @@ function MoreCovers({ poster }: { poster: Poster }) {
       <Heading level={2} id="more-title">
         More covers
       </Heading>
-      <Grid columns={{ minWidth: 140, max: MORE_COUNT }} gap={4}>
+      <Grid columns={{ minWidth: 140, max: MORE_COUNT }} gap={4} align="start">
         {nextCovers(poster).map(other => (
           <ClickableCard key={other.id} label={`${other.title} — view print`} href={`/poster/${other.id}`} padding={0}>
-            <AspectRatio ratio={POSTER_RATIO} fit="cover">
+            <AspectRatio ratio={posterRatio(other)} fit="cover">
               <Image src={other.image} alt="" fill placeholder="blur" sizes="(min-width: 900px) 260px, 45vw" />
             </AspectRatio>
             <VStack gap={0.5} paddingInline={3} paddingBlock={2}>
