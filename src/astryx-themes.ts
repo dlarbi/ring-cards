@@ -15,5 +15,5 @@ export type ThemeSlug = keyof typeof themes;
 export const defaultThemeSlug: keyof typeof themes = "fightcard";
 
 export const themeModes: Partial<Record<keyof typeof themes, 'light' | 'dark'>> = {
-  "fightcard": "dark",
+  "fightcard": "light",
 };

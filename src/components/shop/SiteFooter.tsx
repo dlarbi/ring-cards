@@ -4,14 +4,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { PAGE_CREDITS, POSTERS } from "@/data/posters";
+import { POSTERS } from "@/data/posters";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
-const CREDITS = [
-  ...POSTERS.map(poster => ({ ...poster.credit, usedFor: poster.title })),
-  ...PAGE_CREDITS.map(credit => ({ ...credit, usedFor: "Page imagery" })),
-];
+const CREDITS = POSTERS.map(poster => ({ ...poster.credit, usedFor: poster.title }));
 
 export function SiteFooter() {
   return (
@@ -25,7 +22,7 @@ export function SiteFooter() {
               Muay Thai fight-card prints · <Thai>โปสเตอร์มวยไทย</Thai>
             </Text>
             <Text type="supporting" color="secondary">
-              Preview storefront · prices in USD · checkout coming soon
+              Preview storefront · prices in USD · Apple Pay checkout is simulated
             </Text>
           </VStack>
           <VStack gap={2}>

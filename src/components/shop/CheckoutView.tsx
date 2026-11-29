@@ -1,0 +1,316 @@
+"use client";
+
+import { useEffect, useState, type CSSProperties, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useRouter } from "next/navigation";
+import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
+import { Stack, StackItem } from "@astryxdesign/core/Stack";
+import { Section } from "@astryxdesign/core/Section";
+import { Center } from "@astryxdesign/core/Center";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { FormLayout } from "@astryxdesign/core/FormLayout";
+import { Icon } from "@astryxdesign/core/Icon";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { useToast } from "@astryxdesign/core/Toast";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { ShoppingBagIcon } from "@heroicons/react/24/outline";
+import {
+  COUNTRIES,
+  EMPTY_ADDRESS,
+  SHIPPING_METHODS,
+  addressProblems,
+  priceOrder,
+  shippingMethodFor,
+  type CountryCode,
+  type OrderTotals,
+  type PaymentResponse,
+  type ShippingAddress,
+  type ShippingField,
+  type ShippingMethodId,
+} from "@/data/checkout";
+import { formatPrice } from "@/data/posters";
+import { ApplePayButton, ApplePaySheet, type PaymentState } from "./ApplePay";
+import { OrderSummary } from "./OrderSummary";
+import { saveLastOrder } from "./lastOrder";
+import { useShop } from "./ShopProvider";
+import { Thai } from "./Thai";
+import styles from "./shop.module.css";
+
+/** Lets the wallet sheet show its "Done" state before the receipt opens. */
+const RECEIPT_DELAY_MS = 700;
+
+// Form and summary share the row on desktop; the summary keeps its place while the form scrolls.
+const formColumn: CSSProperties = { flexBasis: 0, minWidth: "min(100%, 360px)" };
+const summaryColumn: CSSProperties = {
+  flexBasis: 0,
+  minWidth: "min(100%, 320px)",
+  position: "sticky",
+  top: "calc(var(--spacing-8) * 2 + var(--spacing-4))",
+  alignSelf: "flex-start",
+};
+
+type CheckoutFormProps = {
+  address: ShippingAddress;
+  setAddress: Dispatch<SetStateAction<ShippingAddress>>;
+  errors: Partial<Record<ShippingField, string>>;
+  shippingMethod: ShippingMethodId;
+  setShippingMethod: (method: ShippingMethodId) => void;
+  totals: OrderTotals;
+  onSubmit: (event: FormEvent) => void;
+};
+
+function CheckoutForm({ address, setAddress, errors, shippingMethod, setShippingMethod, totals, onSubmit }: CheckoutFormProps) {
+  const isMobile = useMediaQuery("(max-width: 767px)");
+
+  const field = (name: ShippingField) => ({
+    value: address[name],
+    onChange: (value: string) => setAddress(current => ({ ...current, [name]: value })),
+    status: errors[name] ? { type: "error" as const, message: errors[name] } : undefined,
+  });
+
+  const summary = (
+    <Card padding={5}>
+      <VStack gap={4}>
+        <Heading level={2}>Order summary</Heading>
+        <OrderSummary totals={totals} shippingLabel={shippingMethodFor(shippingMethod).label} />
+      </VStack>
+    </Card>
+  );
+
+  return (
+    <Layout
+      height="auto"
+      content={
+        <LayoutContent role="main" padding={0}>
+          <Center axis="horizontal">
+            <Section variant="transparent" maxWidth={1100} width="100%" padding={4}>
+              <VStack gap={6} paddingBlockEnd={6}>
+                <VStack gap={2}>
+                  <Text type="label" weight="semibold" className={styles.kicker}>
+                    <Thai>ชำระเงิน</Thai> · <Text as="span" type="inherit" className={styles.tracked}>Checkout</Text>
+                  </Text>
+                  <Heading level={1} type="display-2">
+                    Checkout
+                  </Heading>
+                  <Text color="secondary">Where should the prints go? Then pay with Apple Pay.</Text>
+                </VStack>
+
+                <Banner
+                  status="info"
+                  title="Demo checkout"
+                  description="Apple Pay here is simulated: no card is charged and nothing ships."
+                />
+
+                <Stack direction={isMobile ? "vertical" : "horizontal"} gap={8} vAlign="start">
+                  {isMobile ? summary : null}
+                  <StackItem size="fill" style={isMobile ? undefined : formColumn}>
+                    <form id="shipping-form" noValidate onSubmit={onSubmit}>
+                      <VStack gap={8}>
+                        <VStack gap={4}>
+                          <Heading level={2}>Contact</Heading>
+                          <FormLayout defaultOptionality="required">
+                            <TextInput
+                              label="Email"
+                              type="email"
+                              autoComplete="email"
+                              inputMode="email"
+                              placeholder="you@example.com"
+                              {...field("email")}
+                            />
+                          </FormLayout>
+                        </VStack>
+
+                        <VStack gap={4}>
+                          <Heading level={2}>Shipping address</Heading>
+                          <FormLayout defaultOptionality="required">
+                            <TextInput label="Full name" autoComplete="name" {...field("name")} />
+                            <TextInput label="Address" autoComplete="address-line1" {...field("line1")} />
+                            <TextInput label="Apartment, suite" autoComplete="address-line2" isOptional {...field("line2")} />
+                            <TextInput label="City" autoComplete="address-level2" {...field("city")} />
+                            <Grid columns={2} gap={3}>
+                              <TextInput label="State / region" autoComplete="address-level1" {...field("region")} />
+                              <TextInput label="Postal code" autoComplete="postal-code" {...field("postalCode")} />
+                            </Grid>
+                            <Selector
+                              label="Country"
+                              options={COUNTRIES.map(country => ({ value: country.value, label: country.label }))}
+                              value={address.country}
+                              onChange={value => {
+                                if (value) setAddress(current => ({ ...current, country: value as CountryCode }));
+                              }}
+                              status={errors.country ? { type: "error", message: errors.country } : undefined}
+                            />
+                          </FormLayout>
+                        </VStack>
+
+                        <VStack gap={4}>
+                          <Heading level={2}>Delivery</Heading>
+                          <RadioList
+                            label="Delivery"
+                            isLabelHidden
+                            value={shippingMethod}
+                            onChange={value => setShippingMethod(value as ShippingMethodId)}>
+                            {SHIPPING_METHODS.map(option => (
+                              <RadioListItem
+                                key={option.id}
+                                value={option.id}
+                                label={option.label}
+                                description={option.description}
+                                endContent={
+                                  <Text weight="semibold" hasTabularNumbers>
+                                    {formatPrice(option.price)}
+                                  </Text>
+                                }
+                              />
+                            ))}
+                          </RadioList>
+                        </VStack>
+
+                        <VStack gap={4}>
+                          <Heading level={2}>Payment</Heading>
+                          <Divider />
+                          <HStack justify="between" vAlign="center">
+                            <Text type="large" weight="bold">
+                              Total
+                            </Text>
+                            <Text type="large" weight="bold" hasTabularNumbers>
+                              {formatPrice(totals.total)}
+                            </Text>
+                          </HStack>
+                          <ApplePayButton
+                            type="submit"
+                            label={`Pay ${formatPrice(totals.total)} with Apple Pay (simulated)`}
+                          />
+                          <Text type="supporting" color="secondary">
+                            Apple Pay is the only way to pay in this preview, and it is simulated.
+                          </Text>
+                        </VStack>
+                      </VStack>
+                    </form>
+                  </StackItem>
+                  {isMobile ? null : (
+                    <StackItem size="fill" style={summaryColumn}>
+                      {summary}
+                    </StackItem>
+                  )}
+                </Stack>
+              </VStack>
+            </Section>
+          </Center>
+        </LayoutContent>
+      }
+    />
+  );
+}
+
+export function CheckoutView() {
+  const router = useRouter();
+  const showToast = useToast();
+  const { isReady, lines, clearBag } = useShop();
+  const [address, setAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>("standard");
+  const [attempts, setAttempts] = useState(0);
+  const [isSheetOpen, setSheetOpen] = useState(false);
+  const [paymentState, setPaymentState] = useState<PaymentState>("idle");
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const totals = priceOrder(lines, shippingMethod);
+  const problems = addressProblems(address);
+
+  useEffect(() => {
+    if (attempts === 0) return;
+    document.querySelector<HTMLElement>('#shipping-form [aria-invalid="true"]')?.focus();
+  }, [attempts]);
+
+  const startApplePay = (event: FormEvent) => {
+    event.preventDefault();
+    setAttempts(count => count + 1);
+    if (Object.keys(problems).length > 0) {
+      showToast({ body: "Add the missing shipping details first.", uniqueID: "checkout-missing" });
+      return;
+    }
+    setPaymentState("idle");
+    setPaymentError(null);
+    setSheetOpen(true);
+  };
+
+  const pay = async () => {
+    setPaymentState("processing");
+    setPaymentError(null);
+    try {
+      const response = await fetch("/api/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines, shippingMethod, address, paymentToken: `demo-apple-pay-${Date.now()}` }),
+      });
+      const result = (await response.json()) as PaymentResponse;
+      if (result.status !== "succeeded") throw new Error(result.message);
+      saveLastOrder(result.order);
+      setPaymentState("succeeded");
+      window.setTimeout(() => {
+        clearBag();
+        router.push("/checkout/confirmation");
+      }, RECEIPT_DELAY_MS);
+    } catch (error) {
+      setPaymentState("failed");
+      setPaymentError(error instanceof Error && error.message ? error.message : "Try again in a moment.");
+    }
+  };
+
+  let body;
+  if (!isReady || paymentState === "succeeded") {
+    body = (
+      <Center axis="both" minHeight="60vh">
+        <Spinner size="lg" label={paymentState === "succeeded" ? "Opening your receipt…" : "Loading your bag…"} />
+      </Center>
+    );
+  } else if (lines.length === 0) {
+    body = (
+      <Center axis="both" minHeight="60vh">
+        <EmptyState
+          icon={<Icon icon={ShoppingBagIcon} size="lg" />}
+          title="Your bag is empty"
+          description="Add a card or two, then come back to check out."
+          actions={<Button label="Browse the cards" variant="primary" href="/#cards" />}
+        />
+      </Center>
+    );
+  } else {
+    body = (
+      <CheckoutForm
+        address={address}
+        setAddress={setAddress}
+        errors={attempts > 0 ? problems : {}}
+        shippingMethod={shippingMethod}
+        setShippingMethod={setShippingMethod}
+        totals={totals}
+        onSubmit={startApplePay}
+      />
+    );
+  }
+
+  return (
+    <>
+      {body}
+      <ApplePaySheet
+        isOpen={isSheetOpen}
+        onOpenChange={setSheetOpen}
+        address={address}
+        shippingMethod={shippingMethod}
+        total={totals.total}
+        state={paymentState}
+        error={paymentError}
+        onPay={pay}
+      />
+    </>
+  );
+}

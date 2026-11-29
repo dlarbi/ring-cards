@@ -1,30 +1,27 @@
-/* Only what component props cannot express: full-bleed media, the wordmark,
-   the fixed header and three motions. Values come from theme tokens. */
+/* Only what component props cannot express: the masthead, the wordmark, the
+   pasted-up tilt of the cover wall, sticky columns and motion. Values come
+   from theme tokens. */
 
-/* ── Header ─────────────────────────────────────────────── */
-.header {
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline: 0;
-  z-index: 20;
-  padding-block-start: env(safe-area-inset-top);
-  transition:
-    background-color var(--duration-medium) var(--ease-standard),
-    box-shadow var(--duration-medium) var(--ease-standard),
-    backdrop-filter var(--duration-medium) var(--ease-standard);
+/* ── Page: only AppShell paints the body color, and the shop has no AppShell ── */
+.page {
+  background-color: var(--color-background-body);
 }
 
-.header[data-solid="true"] {
-  background-color: color-mix(in oklab, var(--color-background-body) 86%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: inset 0 -1px 0 var(--color-border);
+/* ── Masthead ───────────────────────────────────────────── */
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  padding-block-start: env(safe-area-inset-top);
+  background-color: var(--color-background-body);
+  border-block-end: var(--border-width) solid var(--color-text-primary);
 }
 
 .brandMark {
   font-family: var(--font-family-heading);
   font-weight: 900;
   font-style: italic;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -47,37 +44,14 @@
   100% { transform: none; }
 }
 
-/* ── Hero ───────────────────────────────────────────────── */
+/* ── Hero: wordmark beside a wall of covers ─────────────── */
 .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-.heroMedia {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background-color: var(--color-background-body);
-}
-
-.heroImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 50% 35%;
-  animation: settle var(--duration-slow-max) var(--ease-entrance) both;
-}
-
-@keyframes settle {
-  from { transform: scale(1.14); filter: brightness(0.3) saturate(0.5); }
-  to { transform: none; filter: none; }
+  min-height: calc(100svh - var(--spacing-8) * 2 - env(safe-area-inset-top));
+  align-items: center;
 }
 
 .kicker {
-  color: var(--color-text-yellow);
+  color: var(--color-text-pink);
 }
 
 .tracked {
@@ -89,7 +63,7 @@
   font-family: var(--font-family-heading);
   font-weight: 900;
   font-style: italic;
-  font-size: clamp(4.75rem, 25vw, 12.5rem);
+  font-size: clamp(4.5rem, 24vw, 11rem);
   line-height: 0.82;
   letter-spacing: -0.035em;
   text-transform: uppercase;
@@ -106,9 +80,46 @@
   animation-delay: calc(var(--duration-fast-min) + var(--duration-fast));
 }
 
+.wordAccent {
+  color: var(--color-accent);
+  text-shadow: 0.045em 0.045em 0 var(--color-text-primary);
+}
+
 .fadeUp {
   animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
   animation-delay: calc(var(--duration-fast-min) + var(--duration-medium));
+}
+
+.sticker {
+  rotate: -5deg;
+}
+
+.wall {
+  padding: var(--spacing-2);
+}
+
+.wallItem {
+  --tilt: -3deg;
+  rotate: var(--tilt);
+  animation: slap var(--duration-medium) var(--ease-entrance) both;
+  animation-delay: calc(var(--slot, 0) * var(--duration-fast-min));
+  transition: rotate var(--duration-fast) var(--ease-move), scale var(--duration-fast) var(--ease-move);
+}
+
+.wallItem:nth-child(2) { --tilt: 2deg; --slot: 1; }
+.wallItem:nth-child(3) { --tilt: -1.5deg; --slot: 2; }
+.wallItem:nth-child(4) { --tilt: 3.5deg; --slot: 3; }
+.wallItem:nth-child(5) { --tilt: 2.5deg; --slot: 4; }
+.wallItem:nth-child(6) { --tilt: -3.5deg; --slot: 5; }
+.wallItem:nth-child(7) { --tilt: 1.5deg; --slot: 6; }
+.wallItem:nth-child(8) { --tilt: -2deg; --slot: 7; }
+
+@media (hover: hover) {
+  .wallItem:hover {
+    rotate: 0deg;
+    scale: 1.06;
+    z-index: 1;
+  }
 }
 
 @keyframes rise {
@@ -121,9 +132,14 @@
   to { opacity: 1; transform: none; }
 }
 
+@keyframes slap {
+  from { opacity: 0; transform: scale(1.35) rotate(calc(var(--tilt) * -3)); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ── Catalog ────────────────────────────────────────────── */
 .anchor {
-  scroll-margin-block-start: var(--spacing-10);
+  scroll-margin-block-start: calc(var(--spacing-8) * 2);
 }
 
 .poster {
@@ -132,7 +148,7 @@
 
 @media (hover: hover) {
   .tile:hover .poster {
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 }
 
@@ -156,17 +172,36 @@
   to { opacity: 1; transform: none; }
 }
 
+/* ── Product page ───────────────────────────────────────── */
+.productFrame {
+  cursor: zoom-in;
+}
+
+.productImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 700px) {
+  .stickyInfo {
+    position: sticky;
+    inset-block-start: calc(var(--spacing-8) * 2 + var(--spacing-6));
+    align-self: start;
+  }
+}
+
 /* ── Reduced motion: change at once, or cross-fade only ── */
 @media (prefers-reduced-motion: reduce) {
-  .heroImage,
   .wordLine,
   .fadeUp,
+  .wallItem,
   .bump {
     animation: none;
   }
 
   .poster,
-  .header {
+  .wallItem {
     transition: none;
   }
 }

@@ -1,52 +1,56 @@
 "use client";
 
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
-import { MediaTheme } from "@astryxdesign/core/theme";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { ArrowDownIcon } from "@heroicons/react/20/solid";
-import heroPortrait from "../../../public/images/hero-portrait.jpg";
-import heroLandscape from "../../../public/images/hero-landscape.jpg";
+import { POSTER_RATIO, POSTERS, SIZES, formatPrice } from "@/data/posters";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
-const HERO_ALT = "Red and black screenprint of a head kick at Bangla Boxing Stadium, Patong.";
+const FROM_PRICE = Math.min(...SIZES.map(size => size.price));
+
+/** Eight covers pasted up like a newsstand wall; each one opens its product page. */
+function CoverWall() {
+  return (
+    <Grid columns={4} gap={2} className={styles.wall}>
+      {POSTERS.map(poster => (
+        <ClickableCard
+          key={poster.id}
+          label={`${poster.title} — view print`}
+          href={`/poster/${poster.id}`}
+          padding={0}
+          className={styles.wallItem}>
+          <AspectRatio ratio={POSTER_RATIO} fit="cover">
+            <Image
+              src={poster.image}
+              alt=""
+              fill
+              placeholder="blur"
+              loading="eager"
+              sizes="(min-width: 1080px) 130px, (min-width: 640px) 12vw, 22vw"
+            />
+          </AspectRatio>
+        </ClickableCard>
+      ))}
+    </Grid>
+  );
+}
 
 export function Hero() {
-  const common = { alt: HERO_ALT, sizes: "100vw" };
-  const {
-    props: { srcSet: wide },
-  } = getImageProps({ ...common, src: heroLandscape });
-  const {
-    props: { srcSet: tall, ...image },
-  } = getImageProps({ ...common, src: heroPortrait, loading: "eager", fetchPriority: "high" });
-
   return (
-    <VStack
-      as="section"
-      id="top"
-      aria-labelledby="hero-title"
-      className={styles.hero}
-      minHeight="100svh"
-      vAlign="end">
-      <picture className={styles.heroMedia}>
-        <source media="(min-aspect-ratio: 4/5)" srcSet={wide} sizes="100vw" />
-        <source srcSet={tall} sizes="100vw" />
-        {/* eslint-disable-next-line jsx-a11y/alt-text -- alt arrives through getImageProps */}
-        <img {...image} className={styles.heroImage} />
-      </picture>
-      <MediaTheme mode="dark">
-        <HStack justify="center" width="100%">
-          <VStack
-            gap={5}
-            width="100%"
-            maxWidth={1200}
-            paddingInline={5}
-            paddingBlockStart={10}
-            paddingBlockEnd={8}>
+    <HStack as="section" id="top" aria-labelledby="hero-title" justify="center" className={styles.hero}>
+      <VStack width="100%" maxWidth={1200} paddingInline={4} paddingBlockStart={6} paddingBlockEnd={10}>
+        <Grid columns={{ minWidth: 300, max: 2 }} columnGap={10} rowGap={6} align="center">
+          <CoverWall />
+          <VStack gap={5}>
             <Text type="label" weight="semibold" className={`${styles.kicker} ${styles.fadeUp}`}>
               <Thai>โปสเตอร์มวยไทย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>Fight card prints</Text>
             </Text>
@@ -54,15 +58,15 @@ export function Hero() {
               <Text as="span" type="inherit" className={styles.wordLine}>
                 Ring
               </Text>
-              <Text as="span" type="inherit" className={styles.wordLine}>
+              <Text as="span" type="inherit" className={`${styles.wordLine} ${styles.wordAccent}`}>
                 Cards
               </Text>
             </Heading>
             <VStack gap={5} maxWidth={440} className={styles.fadeUp}>
-              <Text type="large" textWrap="pretty">
-                Muay Thai fight-card prints.
+              <Text type="large" weight="semibold" textWrap="pretty">
+                Thai fight magazines and stadium cards, printed A4 to A1.
               </Text>
-              <HStack>
+              <HStack gap={4} vAlign="center" wrap="wrap">
                 <Button
                   label="Shop the cards"
                   variant="primary"
@@ -70,11 +74,16 @@ export function Hero() {
                   href="#cards"
                   endContent={<Icon icon={ArrowDownIcon} color="inherit" />}
                 />
+                <Card variant="pink" padding={2} className={styles.sticker}>
+                  <Text weight="bold" hasTabularNumbers className={styles.tracked}>
+                    From {formatPrice(FROM_PRICE)}
+                  </Text>
+                </Card>
               </HStack>
             </VStack>
           </VStack>
-        </HStack>
-      </MediaTheme>
-    </VStack>
+        </Grid>
+      </VStack>
+    </HStack>
   );
 }

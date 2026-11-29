@@ -19,8 +19,8 @@ export type PrintSize = {
   price: number;
 };
 
-/** Native ratio of the cover scans (1320 × 2868). */
-export const POSTER_RATIO = 1320 / 2868;
+/** Tile ratio of the cropped covers (about 1320 × 1760). */
+export const POSTER_RATIO = 3 / 4;
 
 export const SIZES: readonly PrintSize[] = [
   { id: "a4", label: "A4", metric: "21 × 29.7 cm", imperial: "8.3 × 11.7 in", price: 28 },
@@ -172,15 +172,6 @@ export const POSTERS: readonly Poster[] = [
     image: theFighter286,
     alt: "The Fighter magazine cover issue 286 for a Songchai Thailand vs Europe card featuring Dekkers, Changpuek and Superlek.",
     credit: COVER_CREDIT("The Fighter No. 286 cover"),
-  },
-];
-
-export const PAGE_CREDITS: readonly Credit[] = [
-  {
-    author: "Mussi Katz",
-    work: "Thai boxing (Bangla Boxing Stadium), 2016 — hero",
-    href: "https://commons.wikimedia.org/wiki/File:Thai_boxing_(26250363236).jpg",
-    license: "Public domain",
   },
 ];
 

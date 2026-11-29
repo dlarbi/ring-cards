@@ -18,45 +18,47 @@ const FROM_PRICE = Math.min(...SIZES.map(size => size.price));
 
 function PosterTile({ poster }: { poster: Poster }) {
   const { openPoster } = useShop();
-  const titleId = `${poster.id}-title`;
 
   return (
-    <VStack as="article" gap={3} justify="between" height="100%" aria-labelledby={titleId} className={styles.tile}>
-      <VStack gap={3}>
-        <ClickableCard label={`${poster.title} — choose a size`} padding={0} onClick={() => openPoster(poster.id)}>
-          <AspectRatio ratio={POSTER_RATIO} fit="cover">
-            <Image
-              src={poster.image}
-              alt={poster.alt}
-              fill
-              placeholder="blur"
-              sizes="(min-width: 1080px) 360px, (min-width: 640px) 45vw, 50vw"
-              className={styles.poster}
-            />
-          </AspectRatio>
-        </ClickableCard>
-        <VStack gap={1}>
-          <Text type="supporting" weight="semibold" className={styles.kicker}>
-            <Thai>{poster.thai}</Thai>
-          </Text>
-          <Heading level={3} id={titleId}>
-            {poster.title}
-          </Heading>
-          <HStack gap={2} vAlign="center" wrap="wrap">
-            <Text type="supporting" color="secondary">
-              {poster.place} · {poster.year}
+    <ClickableCard
+      label={`${poster.title} — view print`}
+      href={`/poster/${poster.id}`}
+      padding={0}
+      height="100%"
+      className={styles.tile}>
+      <VStack height="100%" justify="between">
+        <AspectRatio ratio={POSTER_RATIO} fit="cover">
+          <Image
+            src={poster.image}
+            alt={poster.alt}
+            fill
+            placeholder="blur"
+            sizes="(min-width: 1080px) 360px, (min-width: 640px) 45vw, 50vw"
+            className={styles.poster}
+          />
+        </AspectRatio>
+        <VStack gap={3} paddingInline={3} paddingBlock={3} height="100%" justify="between">
+          <VStack gap={1}>
+            <Text type="supporting" weight="semibold" className={styles.kicker}>
+              {poster.number} · <Thai>{poster.thai}</Thai>
             </Text>
-            {poster.series === "Stadium card" ? <Badge label="Stadium" variant="yellow" /> : null}
-          </HStack>
+            <Heading level={3}>{poster.title}</Heading>
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              <Text type="supporting" color="secondary">
+                {poster.place} · {poster.year}
+              </Text>
+              {poster.series === "Stadium card" ? <Badge label="Stadium" variant="cyan" /> : null}
+            </HStack>
+          </VStack>
+          <VStack gap={2}>
+            <Text weight="bold" hasTabularNumbers>
+              From {formatPrice(FROM_PRICE)}
+            </Text>
+            <Button label="Choose size" variant="secondary" width="100%" onClick={() => openPoster(poster.id)} />
+          </VStack>
         </VStack>
       </VStack>
-      <VStack gap={2}>
-        <Text weight="semibold" hasTabularNumbers>
-          From {formatPrice(FROM_PRICE)}
-        </Text>
-        <Button label="Choose size" variant="secondary" width="100%" onClick={() => openPoster(poster.id)} />
-      </VStack>
-    </VStack>
+    </ClickableCard>
   );
 }
 
@@ -72,7 +74,7 @@ export function Catalog() {
             Eight covers
           </Heading>
         </VStack>
-        <Grid columns={{ minWidth: 152, max: 3 }} columnGap={4} rowGap={8}>
+        <Grid columns={{ minWidth: 152, max: 3 }} columnGap={4} rowGap={6}>
           {POSTERS.map(poster => (
             <PosterTile key={poster.id} poster={poster} />
           ))}

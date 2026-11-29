@@ -2,25 +2,42 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/kanit/900.css";
 import "@fontsource/kanit/800-italic.css";
 import "@fontsource/kanit/900-italic.css";
+import { VStack } from "@astryxdesign/core/Layout";
+import { BagSheet } from "@/components/shop/BagSheet";
+import { SiteFooter } from "@/components/shop/SiteFooter";
+import { SiteHeader } from "@/components/shop/SiteHeader";
+import { SizeSheet } from "@/components/shop/SizeSheet";
+import styles from "@/components/shop/shop.module.css";
 import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ring Cards — Muay Thai fight-card prints",
-  description: "Muay Thai fight-card prints. A4 to A1.",
+  title: {
+    default: "Ring Cards — Muay Thai fight-card prints",
+    template: "%s · Ring Cards",
+  },
+  description: "Muay Thai magazine covers and fight cards as prints. A4 to A1.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0a09",
-  colorScheme: "dark",
+  themeColor: "#ffd400",
+  colorScheme: "light",
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme="dark">
+    <html lang="en" data-theme="light">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <VStack minHeight="100svh" className={styles.page}>
+            <SiteHeader />
+            {children}
+            <SiteFooter />
+          </VStack>
+          <SizeSheet />
+          <BagSheet />
+        </Providers>
       </body>
     </html>
   );

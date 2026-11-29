@@ -10,12 +10,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { MAX_QUANTITY, type BagLine } from "@/data/checkout";
 import { POSTERS, SIZES, priceFor, type SizeId } from "@/data/posters";
 
-export const MAX_QUANTITY = 10;
+export { MAX_QUANTITY, type BagLine };
 const STORAGE_KEY = "ring-cards.bag.v1";
-
-export type BagLine = { posterId: string; sizeId: SizeId; quantity: number };
 
 type BagState = { lines: BagLine[]; isLoaded: boolean };
 
@@ -23,7 +22,8 @@ type BagAction =
   | { type: "load"; lines: BagLine[] }
   | { type: "add"; line: BagLine }
   | { type: "set"; posterId: string; sizeId: SizeId; quantity: number }
-  | { type: "remove"; posterId: string; sizeId: SizeId };
+  | { type: "remove"; posterId: string; sizeId: SizeId }
+  | { type: "clear" };
 
 const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(quantity)));
 const sameLine = (line: BagLine, posterId: string, sizeId: SizeId) =>
@@ -45,11 +45,15 @@ function linesReducer(lines: BagLine[], action: Exclude<BagAction, { type: "load
       );
     case "remove":
       return lines.filter(line => !sameLine(line, action.posterId, action.sizeId));
+    case "clear":
+      return [];
   }
 }
 
 function bagReducer(state: BagState, action: BagAction): BagState {
   if (action.type === "load") {
+    // Storage is read once; a second read (Strict Mode re-runs effects) would count every line twice.
+    if (state.isLoaded) return state;
     // Anything added before storage was read stays in the bag.
     const lines = state.lines.reduce(
       (merged, line) => linesReducer(merged, { type: "add", line }),
@@ -86,6 +90,7 @@ type ShopContextValue = {
   addToBag: (line: BagLine) => void;
   setQuantity: (posterId: string, sizeId: SizeId, quantity: number) => void;
   removeFromBag: (posterId: string, sizeId: SizeId) => void;
+  clearBag: () => void;
   activePosterId: string | null;
   openPoster: (posterId: string) => void;
   closePoster: () => void;
@@ -122,6 +127,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     (posterId: string, sizeId: SizeId) => dispatch({ type: "remove", posterId, sizeId }),
     [],
   );
+  const clearBag = useCallback(() => dispatch({ type: "clear" }), []);
   const openPoster = useCallback((posterId: string) => setActivePosterId(posterId), []);
   const closePoster = useCallback(() => setActivePosterId(null), []);
 
@@ -134,13 +140,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       addToBag,
       setQuantity,
       removeFromBag,
+      clearBag,
       activePosterId,
       openPoster,
       closePoster,
       isBagOpen,
       setBagOpen,
     }),
-    [isLoaded, lines, addToBag, setQuantity, removeFromBag, activePosterId, openPoster, closePoster, isBagOpen],
+    [isLoaded, lines, addToBag, setQuantity, removeFromBag, clearBag, activePosterId, openPoster, closePoster, isBagOpen],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

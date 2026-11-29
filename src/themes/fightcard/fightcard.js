@@ -114,51 +114,51 @@ export const fightcardTheme = {
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "light-dark(#ffffff, #292522)",
-    "--color-background-body": "light-dark(#f2f0ef, #0c0a09)",
-    "--color-background-card": "light-dark(#ffffff, #1e1b18)",
-    "--color-background-popover": "light-dark(#ffffff, #1e1b18)",
-    "--color-background-muted": "light-dark(#f2f0ef, #1e1b18)",
-    "--color-accent": "light-dark(#d7261e, #d7261e)",
-    "--color-accent-muted": "light-dark(#edcbc6, #870c09)",
+    "--color-background-surface": "light-dark(#ffffff, #2b2420)",
+    "--color-background-body": "light-dark(#ffd400, #201a17)",
+    "--color-background-card": "light-dark(#ffffff, #201a17)",
+    "--color-background-popover": "light-dark(#ffffff, #201a17)",
+    "--color-background-muted": "light-dark(#f2f0ee, #201a17)",
+    "--color-accent": "light-dark(#e30613, #e30613)",
+    "--color-accent-muted": "light-dark(#f5c8c1, #8b0003)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000d, #ffffff0d)",
     "--color-overlay-pressed": "light-dark(#0000001a, #ffffff1a)",
     "--color-text-primary": "light-dark(#000000, #ffffff)",
-    "--color-text-secondary": "light-dark(#4a433f, #a29c96)",
-    "--color-text-disabled": "light-dark(#958d87, #544e49)",
-    "--color-text-accent": "light-dark(#b40002, #ff5a3d)",
+    "--color-text-secondary": "light-dark(#4e4640, #a69c93)",
+    "--color-text-disabled": "light-dark(#9b8e84, #5b524b)",
+    "--color-text-accent": "light-dark(#b6030c, #ff988b)",
     "--color-on-dark": "light-dark(#ffffff, #ffffff)",
-    "--color-on-light": "light-dark(#13100e, #13100f)",
+    "--color-on-light": "light-dark(#15100d, #14100d)",
     "--color-on-accent": "light-dark(#ffffff, #ffffff)",
     "--color-on-success": "light-dark(#ffffff, #111111)",
-    "--color-on-error": "light-dark(#ffffff, #111111)",
-    "--color-on-warning": "#111111",
-    "--color-info": "light-dark(#0074e2, #6d9cfe)",
-    "--color-info-muted": "light-dark(#b9d7ff, #88bcff3D)",
-    "--color-on-info": "light-dark(#ffffff, #111111)",
-    "--color-text-info": "light-dark(#0067ce, #a1caff)",
+    "--color-on-error": "light-dark(#ffffff, #14100d)",
+    "--color-on-warning": "light-dark(#ffffff, #ffffff)",
+    "--color-info": "light-dark(#0077b6, #0077b6)",
+    "--color-info-muted": "light-dark(#c2d8ea, #73c1fd3d)",
+    "--color-on-info": "light-dark(#ffffff, #ffffff)",
+    "--color-text-info": "light-dark(#005b8e, #73c1fd)",
     "--color-text-success": "light-dark(#2f7d33, #90ca90)",
-    "--color-text-warning": "light-dark(#836700, #eec448)",
-    "--color-text-error": "light-dark(#c0262c, #ffaea7)",
-    "--color-on-info-muted": "light-dark(#003978, #a1caff)",
+    "--color-text-warning": "light-dark(#8d3200, #fbb491)",
+    "--color-text-error": "light-dark(#ae0009, #f9b2a8)",
+    "--color-on-info-muted": "light-dark(#004066, #a0cdf0)",
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
-    "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
-    "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "light-dark(#b40002, #ff998a)",
+    "--color-on-warning-muted": "light-dark(#691f00, #fbb491)",
+    "--color-on-error-muted": "light-dark(#760002, #f9b2a8)",
+    "--color-icon-accent": "light-dark(#b6030c, #ff988b)",
     "--color-icon-primary": "light-dark(#000000, #ffffff)",
-    "--color-icon-secondary": "light-dark(#6b645e, #a29c96)",
-    "--color-icon-disabled": "light-dark(#958d87, #544e49)",
+    "--color-icon-secondary": "light-dark(#736961, #a69c93)",
+    "--color-icon-disabled": "light-dark(#9b8e84, #5b524b)",
     "--color-success": "light-dark(#198100, #64af4c)",
-    "--color-warning": "#ffce2f",
-    "--color-error": "light-dark(#c9303a, #ff705d)",
+    "--color-warning": "light-dark(#c25400, #c25400)",
+    "--color-error": "light-dark(#d6000f, #ff8072)",
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
-    "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
-    "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
+    "--color-error-muted": "light-dark(#f5c8c2, #ff988b3d)",
+    "--color-warning-muted": "light-dark(#efccbb, #ff9c693d)",
     "--color-border": "light-dark(#00000014, #ffffff1a)",
-    "--color-border-emphasized": "light-dark(#d7d4d1, #544e49)",
-    "--color-skeleton": "light-dark(#d7d4d1, #544e49)",
+    "--color-border-emphasized": "light-dark(#d9d3cf, #5b524b)",
+    "--color-skeleton": "light-dark(#e0b400, #5b524b)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
     "--color-background-red": "light-dark(#ffc4be, #5b2b28)",
@@ -172,7 +172,7 @@ export const fightcardTheme = {
     "--color-background-yellow": "light-dark(#fae19e, #453a1c)",
     "--color-border-yellow": "light-dark(#e3c36c, #c29900)",
     "--color-icon-yellow": "light-dark(#4b3900, #e2b623)",
-    "--color-text-yellow": "light-dark(#4b3900, #f2c230)",
+    "--color-text-yellow": "light-dark(#4b3900, #eec448)",
     "--color-background-green": "light-dark(#bce0bb, #2b422b)",
     "--color-border-green": "light-dark(#aad4a9, #6ab26b)",
     "--color-icon-green": "light-dark(#00490b, #90ca90)",
@@ -181,7 +181,7 @@ export const fightcardTheme = {
     "--color-border-teal": "light-dark(#90d7c8, #4fb1a0)",
     "--color-icon-teal": "light-dark(#00463d, #81c9bb)",
     "--color-text-teal": "light-dark(#00463d, #90d7c8)",
-    "--color-background-cyan": "light-dark(#9ae2f4, #274046)",
+    "--color-background-cyan": "light-dark(#00b4e6, #274046)",
     "--color-border-cyan": "light-dark(#85d5e9, #49adc4)",
     "--color-icon-cyan": "light-dark(#004351, #71c7dd)",
     "--color-text-cyan": "light-dark(#004351, #85d5e9)",
@@ -193,10 +193,10 @@ export const fightcardTheme = {
     "--color-border-purple": "light-dark(#f3bfff, #d885eb)",
     "--color-icon-purple": "light-dark(#5c0e6c, #e496f6)",
     "--color-text-purple": "light-dark(#5c0e6c, #eaacf8)",
-    "--color-background-pink": "light-dark(#ffc0d7, #572b3d)",
+    "--color-background-pink": "light-dark(#ff2e93, #572b3d)",
     "--color-border-pink": "light-dark(#ffc0d7, #fc78b1)",
     "--color-icon-pink": "light-dark(#70003f, #fd92bd)",
-    "--color-text-pink": "light-dark(#70003f, #ffa9ca)",
+    "--color-text-pink": "light-dark(#b0005e, #ffa9ca)",
     "--color-background-gray": "light-dark(#e2e2e2, #303030)",
     "--color-border-gray": "light-dark(#d4d4d4, #262626)",
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
@@ -216,8 +216,15 @@ export const fightcardTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
-    "--color-background-inverted": "light-dark(#1f1b18, #f2f0ef)",
-    "--focus-outline-color": "light-dark(#d7261e, #d7261e)",
+    "--color-background-inverted": "light-dark(#211a16, #f2f0ef)",
+    "--focus-outline-color": "light-dark(#e30613, #e30613)",
+    "--color-icon-warning": "light-dark(#8d3200, #fbb491)",
+    "--color-border-warning": "light-dark(#efb99e, #f57421)",
+    "--color-icon-error": "light-dark(#ae0009, #f9b2a8)",
+    "--color-border-error": "light-dark(#f2b5ad, #ff6356)",
+    "--color-icon-info": "light-dark(#005b8e, #73c1fd)",
+    "--color-border-info": "light-dark(#adcbe3, #00a8fe)",
+    "--border-width": "2px",
     "--ease-entrance": "cubic-bezier(0.3, 1.2, 0.5, 1)",
     "--ease-move": "cubic-bezier(0.3, 1.2, 0.5, 1)"
   },
@@ -282,7 +289,9 @@ export const fightcardTheme = {
         "lineHeight": "var(--text-display-3-leading)"
       },
       "base": {
-        "letterSpacing": "-0.035em"
+        "letterSpacing": "-0.035em",
+        "fontStyle": "italic",
+        "textTransform": "uppercase"
       }
     },
     "text": {
@@ -329,36 +338,56 @@ export const fightcardTheme = {
     },
     "item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#4a433f, #c9c6c3)"
+        "--color-text-secondary": "light-dark(#4e4640, #cbc5c0)"
       }
     },
     "tree-list-item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#4a433f, #c9c6c3)"
+        "--color-text-secondary": "light-dark(#4e4640, #cbc5c0)"
       }
     },
     "file-input": {
       "mode:dropzone": {
-        "--color-text-secondary": "light-dark(#4a433f, #c9c6c3)"
+        "--color-text-secondary": "light-dark(#4e4640, #cbc5c0)"
       }
     },
     "citation": {
       "variant:number": {
-        "--color-text-secondary": "light-dark(#4a433f, #c9c6c3)"
+        "--color-text-secondary": "light-dark(#4e4640, #cbc5c0)"
       }
     },
     "button": {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
-        "color": "var(--color-on-error-muted)"
+        "color": "var(--color-on-error-muted)",
+        "border": "2px solid #111111"
       },
       "base": {
         "textTransform": "uppercase",
         "letterSpacing": "0.06em",
         "fontWeight": "700",
-        "flexShrink": "0"
+        "flexShrink": "0",
+        "boxShadow": "4px 4px 0 0 #111111",
+        ":active": {
+          "boxShadow": "1px 1px 0 0 #111111",
+          "transform": "translate(3px, 3px)"
+        }
       },
-      "variant:primary": {}
+      "variant:primary": {
+        "border": "2px solid #111111"
+      },
+      "variant:secondary": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:ghost": {
+        "boxShadow": "none",
+        ":active": {
+          "boxShadow": "1px 1px 0 0 #111111"
+        }
+      }
     },
     "badge": {
       "variant:neutral": {
@@ -387,7 +416,10 @@ export const fightcardTheme = {
       },
       "variant:cyan": {
         "backgroundColor": "var(--color-background-cyan)",
-        "color": "var(--color-text-cyan)"
+        "color": "var(--color-text-cyan)",
+        "@light": {
+          "color": "#000000"
+        }
       },
       "variant:blue": {
         "backgroundColor": "var(--color-background-blue)",
@@ -399,11 +431,17 @@ export const fightcardTheme = {
       },
       "variant:pink": {
         "backgroundColor": "var(--color-background-pink)",
-        "color": "var(--color-text-pink)"
+        "color": "var(--color-text-pink)",
+        "@light": {
+          "color": "#000000"
+        }
       },
       "variant:gray": {
         "backgroundColor": "var(--color-background-gray)",
         "color": "var(--color-text-gray)"
+      },
+      "base": {
+        "borderRadius": "var(--radius-element)"
       }
     },
     "segmented-control": {
@@ -413,7 +451,7 @@ export const fightcardTheme = {
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#4a433f, #c9c6c3)"
+        "--color-text-secondary": "light-dark(#4e4640, #cbc5c0)"
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -451,37 +489,47 @@ export const fightcardTheme = {
         "padding": "var(--spacing-3)",
         "borderStyle": "none",
         "boxShadow": "none",
-        "backgroundColor": "light-dark(#f2f0ef, #1e1b18)",
-        "--color-background-muted": "var(--color-background-card)",
-        "--color-background-gray": "light-dark(var(--color-background-card), #303030)",
-        "--color-border-emphasized": "light-dark(#cac7c4, #544e49)"
+        "backgroundColor": "light-dark(#f2f0ee, #201a17)",
+        "border": "2px solid #111111"
       },
       "variant:blue": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
       },
       "variant:cyan": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#382f29, #bfb7b1)",
+        "backgroundColor": "var(--color-background-cyan)"
       },
       "variant:green": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
       },
       "variant:orange": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
       },
       "variant:pink": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#211a16, #bfb7b1)",
+        "backgroundColor": "var(--color-background-pink)"
       },
       "variant:purple": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
       },
       "variant:red": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
       },
       "variant:teal": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
       },
       "variant:yellow": {
-        "--color-text-secondary": "light-dark(#4a433f, #bcb8b4)"
+        "--color-text-secondary": "light-dark(#4e4640, #bfb7b1)"
+      },
+      "variant:default": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:muted": {
+        "@light": {
+          "backgroundColor": "#fff4bf"
+        }
       }
     },
     "section": {
@@ -540,12 +588,474 @@ export const fightcardTheme = {
     "banner": {
       "base": {
         "borderStyle": "none",
-        "boxShadow": "none"
+        "boxShadow": "none",
+        "border": "2px solid #111111"
       }
     },
     "banner-frame": {
       "base": {
         "backgroundColor": "var(--color-background-muted)"
+      }
+    },
+    "token": {
+      "color:pink": {
+        "@light": {
+          "color": "#000000"
+        }
+      }
+    },
+    "text-input": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "text-area": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "number-input": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "date-input": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "time-input": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "date-time-input-date-segment": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "date-time-input-time-segment": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "date-range-input": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "selector": {
+      "base": {
+        "border": "2px solid #111111",
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "variant:input": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:secondary": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:ghost": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "multi-selector": {
+      "base": {
+        "border": "2px solid #111111",
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "variant:input": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:secondary": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:ghost": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "complex-selector": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "typeahead": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "tokenizer": {
+      "base": {
+        "border": "2px solid #111111",
+        "@light": {
+          "backgroundColor": "#ffffff"
+        },
+        ":focus-within": {
+          "borderColor": "var(--color-accent)"
+        }
+      },
+      "status:error": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-error)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-error)"
+        }
+      },
+      "status:warning": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-warning)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-warning)"
+        }
+      },
+      "status:success": {
+        "border": "2px solid #111111",
+        "borderColor": "var(--color-border-success)",
+        ":focus-within": {
+          "borderColor": "var(--color-border-success)"
+        }
+      }
+    },
+    "clickable-card": {
+      "base": {
+        "border": "2px solid #111111",
+        "boxShadow": "var(--_card-ring,0 0 transparent), var(--_card-elevation,0 0 transparent), 4px 4px 0 0 #111111",
+        ":hover": {
+          "boxShadow": "var(--_card-ring,0 0 transparent), var(--_card-elevation,0 0 transparent), 6px 6px 0 0 #e30613"
+        }
+      },
+      "variant:default": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
       }
     }
   },
@@ -653,4 +1163,4 @@ export const fightcardTheme = {
 };
 
 export { themeIcons };
-export const colorModes = ["dark"];
+export const colorModes = ["light"];

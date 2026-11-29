@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { HStack } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
 import { Badge } from "@astryxdesign/core/Badge";
@@ -14,19 +14,8 @@ const HEADER_HEIGHT = 64;
 
 export function SiteHeader() {
   const { isReady, itemCount, setBagOpen } = useShop();
-  const [isSolid, setSolid] = useState(false);
   const bagRef = useRef<HTMLElement>(null);
   const lastCount = useRef<number | null>(null);
-
-  useEffect(() => {
-    const hero = document.getElementById("top");
-    if (!hero) return;
-    const observer = new IntersectionObserver(([entry]) => setSolid(!entry.isIntersecting), {
-      rootMargin: `-${HEADER_HEIGHT}px 0px 0px 0px`,
-    });
-    observer.observe(hero);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     if (!isReady) return;
@@ -40,7 +29,7 @@ export function SiteHeader() {
   }, [isReady, itemCount]);
 
   return (
-    <HStack as="header" justify="center" className={styles.header} data-solid={String(isSolid)}>
+    <HStack as="header" justify="center" className={styles.header}>
       <HStack
         justify="between"
         vAlign="center"
@@ -48,7 +37,7 @@ export function SiteHeader() {
         maxWidth={1200}
         height={HEADER_HEIGHT}
         paddingInline={4}>
-        <Link href="#top" label="Ring Cards, back to top" color="inherit" className={styles.brandMark}>
+        <Link href="/" label="Ring Cards, home" color="inherit" className={styles.brandMark}>
           Ring Cards
         </Link>
         <HStack ref={bagRef}>

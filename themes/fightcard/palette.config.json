@@ -5,18 +5,18 @@
     {
       "id": "accent",
       "name": "Accent",
-      "seed": "#d7261e",
+      "seed": "#e30613",
       "anchors": [
         {
           "mode": "light",
           "stop": 50,
-          "color": "#d7261e",
+          "color": "#e30613",
           "policy": "exact"
         },
         {
           "mode": "dark",
           "stop": 50,
-          "color": "#d7261e",
+          "color": "#e30613",
           "policy": "exact"
         }
       ]
@@ -24,22 +24,74 @@
     {
       "id": "neutral",
       "name": "Neutral",
-      "seed": "#6b645e",
+      "seed": "#5b524b",
       "kind": "neutral",
       "anchors": [
         {
           "mode": "light",
+          "stop": 35,
+          "color": "#5b524b",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 35,
+          "color": "#5b524b",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "warning",
+      "name": "Warning",
+      "seed": "#c25400",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 50,
+          "color": "#c25400",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 50,
+          "color": "#c25400",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "danger",
+      "name": "Danger",
+      "seed": "#d6000f",
+      "anchors": [
+        {
+          "mode": "light",
+          "stop": 50,
+          "color": "#d6000f",
+          "policy": "exact"
+        }
+      ]
+    },
+    {
+      "id": "info",
+      "name": "Info",
+      "seed": "#0077b6",
+      "anchors": [
+        {
+          "mode": "light",
           "stop": 45,
-          "color": "#6b645e",
+          "color": "#0077b6",
           "policy": "exact"
         },
         {
           "mode": "dark",
           "stop": 45,
-          "color": "#6b645e",
+          "color": "#0077b6",
           "policy": "exact"
         }
       ]
     }
-  ]
+  ],
+  "vibrancy": 80
 }

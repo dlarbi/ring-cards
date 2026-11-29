@@ -12,29 +12,19 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
-import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
-import { useToast } from "@astryxdesign/core/Toast";
-import { ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
-import {
-  DEFAULT_SIZE,
-  POSTER_RATIO,
-  SIZES,
-  formatPrice,
-  posterFor,
-  priceFor,
-  sizeFor,
-  type Poster,
-  type SizeId,
-} from "@/data/posters";
-import { QuantityStepper } from "./QuantityStepper";
+import { ArrowRightIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
+import { DEFAULT_SIZE, POSTER_RATIO, formatPrice, posterFor, priceFor, type Poster, type SizeId } from "@/data/posters";
+import { SizePicker } from "./SizePicker";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
+import { useAddToBag } from "./useAddToBag";
 import styles from "./shop.module.css";
 
+/** Quick add from the catalog: size and quantity without leaving the wall. */
 export function SizeSheet() {
-  const { activePosterId, closePoster, addToBag, setBagOpen } = useShop();
-  const showToast = useToast();
+  const { activePosterId, closePoster } = useShop();
+  const addToBag = useAddToBag();
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE);
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
@@ -55,27 +45,9 @@ export function SizeSheet() {
 
   if (!poster) return null;
 
-  const size = sizeFor(sizeId);
-  const total = priceFor(sizeId) * quantity;
-
   const handleAdd = () => {
     addToBag({ posterId: poster.id, sizeId, quantity });
     closePoster();
-    const dismiss = showToast({
-      body: `${poster.title} · ${size.label}${quantity > 1 ? ` × ${quantity}` : ""} is in your bag`,
-      uniqueID: "bag-add",
-      endContent: (
-        <Button
-          label="View bag"
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            dismiss();
-            setBagOpen(true);
-          }}
-        />
-      ),
-    });
   };
 
   return (
@@ -107,41 +79,36 @@ export function SizeSheet() {
               <Text type="supporting" color="secondary">
                 {poster.series} · {poster.place} · {poster.year}
               </Text>
-              <HStack>
+              <HStack gap={2} wrap="wrap">
                 <Button
-                  label="View full poster"
+                  label="Zoom"
                   variant="ghost"
                   size="sm"
                   icon={<Icon icon={ArrowsPointingOutIcon} />}
                   onClick={() => setLightboxOpen(true)}
                 />
+                <Button
+                  label="Details"
+                  variant="ghost"
+                  size="sm"
+                  icon={<Icon icon={ArrowRightIcon} />}
+                  href={`/poster/${poster.id}`}
+                  onClick={closePoster}
+                />
               </HStack>
             </VStack>
           </HStack>
 
-          <RadioList label="Size" value={sizeId} onChange={value => setSizeId(value as SizeId)}>
-            {SIZES.map(option => (
-              <RadioListItem
-                key={option.id}
-                value={option.id}
-                label={option.label}
-                description={`${option.metric} · ${option.imperial}`}
-                endContent={
-                  <Text weight="semibold" hasTabularNumbers>
-                    {formatPrice(option.price)}
-                  </Text>
-                }
-              />
-            ))}
-          </RadioList>
-
-          <HStack justify="between" vAlign="center">
-            <Text weight="semibold">Quantity</Text>
-            <QuantityStepper value={quantity} onChange={setQuantity} label={`Quantity of ${poster.title}`} />
-          </HStack>
+          <SizePicker
+            posterTitle={poster.title}
+            sizeId={sizeId}
+            onSizeChange={setSizeId}
+            quantity={quantity}
+            onQuantityChange={setQuantity}
+          />
 
           <Button
-            label={`Add to bag — ${formatPrice(total)}`}
+            label={`Add to bag — ${formatPrice(priceFor(sizeId) * quantity)}`}
             variant="primary"
             size="lg"
             width="100%"
@@ -150,15 +117,10 @@ export function SizeSheet() {
 
           <Divider />
 
-          <VStack gap={2}>
-            <Text color="secondary" textWrap="pretty">
-              {poster.blurb}
-            </Text>
-            <Text type="supporting" color="secondary" textWrap="pretty">
-              Printed to order on heavyweight matte stock and shipped rolled. {poster.credit.work} ·{" "}
-              {poster.credit.license}.
-            </Text>
-          </VStack>
+          <Text type="supporting" color="secondary" textWrap="pretty">
+            Printed to order on heavyweight matte stock and shipped rolled. {poster.credit.work} ·{" "}
+            {poster.credit.license}.
+          </Text>
         </VStack>
       </BottomSheet>
 

@@ -1,0 +1,220 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Lightbox } from "@astryxdesign/core/Lightbox";
+import { ArrowLeftIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
+import { SHIPPING_METHODS } from "@/data/checkout";
+import {
+  DEFAULT_SIZE,
+  POSTER_RATIO,
+  POSTERS,
+  formatPrice,
+  posterFor,
+  sizeFor,
+  type Poster,
+  type SizeId,
+} from "@/data/posters";
+import { SizePicker } from "./SizePicker";
+import { Thai } from "./Thai";
+import { useAddToBag } from "./useAddToBag";
+import styles from "./shop.module.css";
+
+const MORE_COUNT = 4;
+
+/** The next few covers on the wall, wrapping around, so every page links onward. */
+function nextCovers(current: Poster): Poster[] {
+  const start = POSTERS.indexOf(current);
+  return Array.from({ length: MORE_COUNT }, (_, offset) => POSTERS[(start + offset + 1) % POSTERS.length]);
+}
+
+function MoreCovers({ poster }: { poster: Poster }) {
+  return (
+    <VStack as="section" gap={4} aria-labelledby="more-title">
+      <Heading level={2} id="more-title">
+        More covers
+      </Heading>
+      <Grid columns={{ minWidth: 140, max: MORE_COUNT }} gap={4}>
+        {nextCovers(poster).map(other => (
+          <ClickableCard key={other.id} label={`${other.title} — view print`} href={`/poster/${other.id}`} padding={0}>
+            <AspectRatio ratio={POSTER_RATIO} fit="cover">
+              <Image src={other.image} alt="" fill placeholder="blur" sizes="(min-width: 900px) 260px, 45vw" />
+            </AspectRatio>
+            <VStack gap={0.5} paddingInline={3} paddingBlock={2}>
+              <Text weight="bold">{other.title}</Text>
+              <Text type="supporting" color="secondary">
+                {other.place} · {other.year}
+              </Text>
+            </VStack>
+          </ClickableCard>
+        ))}
+      </Grid>
+    </VStack>
+  );
+}
+
+export function ProductView({ posterId }: { posterId: string }) {
+  const poster = posterFor(posterId) ?? POSTERS[0];
+  const addToBag = useAddToBag();
+  const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE);
+  const [quantity, setQuantity] = useState(1);
+  const [isLightboxOpen, setLightboxOpen] = useState(false);
+  const size = sizeFor(sizeId);
+
+  return (
+    <>
+      <Layout
+        height="auto"
+        contentWidth={1200}
+        content={
+          <LayoutContent role="main" padding={4}>
+            <VStack gap={10} paddingBlockEnd={6}>
+              <VStack gap={5}>
+                <HStack>
+                  <Button label="All cards" variant="ghost" size="sm" icon={<Icon icon={ArrowLeftIcon} />} href="/#cards" />
+                </HStack>
+                <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} columnGap={10} rowGap={6}>
+                  <VStack gap={3}>
+                    <ClickableCard
+                      label={`Zoom into ${poster.title}`}
+                      padding={0}
+                      onClick={() => setLightboxOpen(true)}
+                      className={styles.productFrame}>
+                      <Image
+                        src={poster.image}
+                        alt={poster.alt}
+                        placeholder="blur"
+                        quality={90}
+                        loading="eager"
+                        fetchPriority="high"
+                        sizes="(min-width: 1080px) 560px, (min-width: 700px) 50vw, 100vw"
+                        className={styles.productImage}
+                      />
+                    </ClickableCard>
+                    <HStack justify="center">
+                      <Button
+                        label="Tap to zoom"
+                        variant="ghost"
+                        size="sm"
+                        icon={<Icon icon={ArrowsPointingOutIcon} />}
+                        onClick={() => setLightboxOpen(true)}
+                      />
+                    </HStack>
+                  </VStack>
+
+                  <VStack gap={6} className={styles.stickyInfo}>
+                    <VStack gap={2}>
+                      <Text type="label" weight="semibold" className={styles.kicker}>
+                        {poster.number} · <Thai>{poster.thai}</Thai>
+                      </Text>
+                      <Heading level={1} type="display-2" textWrap="balance">
+                        {poster.title}
+                      </Heading>
+                      <Text color="secondary">
+                        {poster.series} · {poster.place} · {poster.year}
+                      </Text>
+                      <HStack gap={2} vAlign="end">
+                        <Text type="large" weight="bold" hasTabularNumbers>
+                          {formatPrice(size.price)}
+                        </Text>
+                        <Text color="secondary">
+                          {size.label} · {size.metric}
+                        </Text>
+                      </HStack>
+                    </VStack>
+
+                    <SizePicker
+                      posterTitle={poster.title}
+                      sizeId={sizeId}
+                      onSizeChange={setSizeId}
+                      quantity={quantity}
+                      onQuantityChange={setQuantity}
+                    />
+
+                    <VStack gap={2}>
+                      <Button
+                        label={`Add to bag — ${formatPrice(size.price * quantity)}`}
+                        variant="primary"
+                        size="lg"
+                        width="100%"
+                        onClick={() => addToBag({ posterId: poster.id, sizeId, quantity })}
+                      />
+                      <Text type="supporting" color="secondary" textWrap="pretty">
+                        Printed to order on heavyweight matte stock and shipped rolled.
+                      </Text>
+                    </VStack>
+
+                    <CollapsibleGroup type="multiple" defaultValue={["about"]}>
+                      <Divider />
+                      <Collapsible
+                        value="about"
+                        trigger={
+                          <Heading level={3} accessibilityLevel={2}>
+                            About this cover
+                          </Heading>
+                        }>
+                        <VStack gap={4}>
+                          <Text textWrap="pretty">{poster.blurb}</Text>
+                          <MetadataList>
+                            <MetadataListItem label="Series">{poster.series}</MetadataListItem>
+                            <MetadataListItem label="Place">{poster.place}</MetadataListItem>
+                            <MetadataListItem label="Year">{poster.year}</MetadataListItem>
+                            <MetadataListItem label="Rights">{poster.credit.license}</MetadataListItem>
+                          </MetadataList>
+                        </VStack>
+                      </Collapsible>
+                      <Divider />
+                      <Collapsible
+                        value="shipping"
+                        defaultIsOpen={false}
+                        trigger={
+                          <Heading level={3} accessibilityLevel={2}>
+                            Print &amp; shipping
+                          </Heading>
+                        }>
+                        <VStack gap={2}>
+                          <Text textWrap="pretty">
+                            Printed edge to edge on heavyweight matte stock, then rolled in a tube.
+                          </Text>
+                          <Text color="secondary">
+                            {SHIPPING_METHODS.map(method => `${method.label} ${formatPrice(method.price)}`).join(" · ")}{" "}
+                            — choose at checkout.
+                          </Text>
+                        </VStack>
+                      </Collapsible>
+                      <Divider />
+                    </CollapsibleGroup>
+                  </VStack>
+                </Grid>
+              </VStack>
+
+              <MoreCovers poster={poster} />
+            </VStack>
+          </LayoutContent>
+        }
+      />
+
+      <Lightbox
+        isOpen={isLightboxOpen}
+        onOpenChange={setLightboxOpen}
+        hasZoom
+        media={{
+          src: poster.image.src,
+          alt: poster.alt,
+          caption: `${poster.title} — ${poster.place}, ${poster.year}`,
+        }}
+      />
+    </>
+  );
+}

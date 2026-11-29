@@ -1,7 +1,7 @@
 {
   "name": "fightcard",
   "like": "neutral",
-  "mode": "dark-only",
+  "mode": "light-only",
   "settings": [
     {
       "thing": "type",
@@ -30,34 +30,6 @@
       "source": "dial"
     },
     {
-      "thing": "neutral",
-      "value": "#6b645e",
-      "source": "dial"
-    },
-    {
-      "thing": "accent",
-      "value": "#d7261e",
-      "source": "dial"
-    },
-    {
-      "thing": "--color-background-body",
-      "value": "#0c0a09",
-      "source": "token",
-      "mode": "dark"
-    },
-    {
-      "thing": "--color-text-yellow",
-      "value": "#f2c230",
-      "source": "token",
-      "mode": "dark"
-    },
-    {
-      "thing": "--color-text-accent",
-      "value": "#ff5a3d",
-      "source": "token",
-      "mode": "dark"
-    },
-    {
       "thing": "font",
       "value": "Sarabun, system-ui, sans-serif",
       "source": "dial",
@@ -73,8 +45,346 @@
       "thing": "text-size",
       "value": "larger",
       "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#e30613",
+      "source": "dial"
+    },
+    {
+      "thing": "danger",
+      "value": "#d6000f",
+      "source": "dial"
+    },
+    {
+      "thing": "neutral",
+      "value": "#5b524b",
+      "source": "dial"
+    },
+    {
+      "thing": "vibrancy",
+      "value": "80",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#ffd400",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-pink",
+      "value": "#b0005e",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-pink",
+      "value": "#ff2e93",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-cyan",
+      "value": "#00b4e6",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "info",
+      "value": "#0077b6",
+      "source": "dial"
+    },
+    {
+      "thing": "warning",
+      "value": "#c25400",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-skeleton",
+      "value": "#e0b400",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "color",
+      "value": "#000000",
+      "source": "property",
+      "on": "badge",
+      "when": "variant:pink",
+      "mode": "light"
+    },
+    {
+      "thing": "color",
+      "value": "#000000",
+      "source": "property",
+      "on": "badge",
+      "when": "variant:cyan",
+      "mode": "light"
+    },
+    {
+      "thing": "border-radius",
+      "value": "var(--radius-element)",
+      "source": "property",
+      "on": "badge"
+    },
+    {
+      "thing": "font-style",
+      "value": "italic",
+      "source": "property",
+      "on": "heading"
+    },
+    {
+      "thing": "text-transform",
+      "value": "uppercase",
+      "source": "property",
+      "on": "heading"
+    },
+    {
+      "thing": "--border-width",
+      "value": "2px",
+      "source": "token"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "4px 4px 0 0 #111111",
+      "source": "property",
+      "on": "button"
+    },
+    {
+      "thing": "color",
+      "value": "#000000",
+      "source": "property",
+      "on": "token",
+      "when": "color:pink",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "card",
+      "when": "variant:default",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#fff4bf",
+      "source": "property",
+      "on": "card",
+      "when": "variant:muted",
+      "mode": "light"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "card"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "button",
+      "when": "variant:primary"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "button",
+      "when": "variant:destructive"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary",
+      "mode": "light"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "none",
+      "source": "property",
+      "on": "button",
+      "when": "variant:ghost"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "1px 1px 0 0 #111111",
+      "source": "property",
+      "on": "button",
+      "state": "active"
+    },
+    {
+      "thing": "transform",
+      "value": "translate(3px, 3px)",
+      "source": "property",
+      "on": "button",
+      "state": "active"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "inputs"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-accent)",
+      "source": "property",
+      "on": "inputs",
+      "state": "focus-within"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-border-error)",
+      "source": "property",
+      "on": "inputs",
+      "when": "status:error"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-border-error)",
+      "source": "property",
+      "on": "inputs",
+      "when": "status:error",
+      "state": "focus-within"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-border-warning)",
+      "source": "property",
+      "on": "inputs",
+      "when": "status:warning"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-border-warning)",
+      "source": "property",
+      "on": "inputs",
+      "when": "status:warning",
+      "state": "focus-within"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-border-success)",
+      "source": "property",
+      "on": "inputs",
+      "when": "status:success"
+    },
+    {
+      "thing": "border-color",
+      "value": "var(--color-border-success)",
+      "source": "property",
+      "on": "inputs",
+      "when": "status:success",
+      "state": "focus-within"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "inputs",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "var(--color-background-cyan)",
+      "source": "property",
+      "on": "card",
+      "when": "variant:cyan"
+    },
+    {
+      "thing": "background-color",
+      "value": "var(--color-background-pink)",
+      "source": "property",
+      "on": "card",
+      "when": "variant:pink"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "banner"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "clickable-card",
+      "when": "variant:default",
+      "mode": "light"
+    },
+    {
+      "thing": "border",
+      "value": "2px solid #111111",
+      "source": "property",
+      "on": "clickable-card"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "4px 4px 0 0 #111111",
+      "source": "property",
+      "on": "clickable-card"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "6px 6px 0 0 #e30613",
+      "source": "property",
+      "on": "clickable-card",
+      "state": "hover"
     }
   ],
-  "lifted": [],
-  "palette": "69a934f1a4bf4d169e09856ce62128ec397aee373f2a92f70603aae2e0c76e24"
+  "lifted": [
+    "text-input status:error border",
+    "text-input status:warning border",
+    "text-input status:success border",
+    "text-area status:error border",
+    "text-area status:warning border",
+    "text-area status:success border",
+    "number-input status:error border",
+    "number-input status:warning border",
+    "number-input status:success border",
+    "date-input status:error border",
+    "date-input status:warning border",
+    "date-input status:success border",
+    "time-input status:error border",
+    "time-input status:warning border",
+    "time-input status:success border",
+    "date-time-input-date-segment status:error border",
+    "date-time-input-date-segment status:warning border",
+    "date-time-input-date-segment status:success border",
+    "date-time-input-time-segment status:error border",
+    "date-time-input-time-segment status:warning border",
+    "date-time-input-time-segment status:success border",
+    "date-range-input status:error border",
+    "date-range-input status:warning border",
+    "date-range-input status:success border",
+    "selector status:error border",
+    "selector status:warning border",
+    "selector status:success border",
+    "multi-selector status:error border",
+    "multi-selector status:warning border",
+    "multi-selector status:success border",
+    "complex-selector status:error border",
+    "complex-selector status:warning border",
+    "complex-selector status:success border",
+    "typeahead status:error border",
+    "typeahead status:warning border",
+    "typeahead status:success border",
+    "tokenizer status:error border",
+    "tokenizer status:warning border",
+    "tokenizer status:success border",
+    "button variant:ghost:active box-shadow"
+  ],
+  "palette": "a9fc9cffbeaf07fba311bee87a47b97e4d196647d0007c860b33926847244ad6"
 }
