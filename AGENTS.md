@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Theme: `fightcard` (light-only 90s fight-magazine look, built on neutral: yellow page, red accent, black rules and hard shadows). Change it with the theme editor (`themes/fightcard/`), never with page-level colors; `src/themes/` and `src/astryx-themes.ts` are generated.
 - Cover art in `public/posters/` is supplied finished and copied in unchanged; the catalog is `src/data/posters.ts`. Covers keep their own shape (`posterRatio`), so never force them into one crop. Notes: `assets/sources/SOURCES.md`.
-- Shop copy sells the covers as fight-card prints with plain titles (fighters, venue, year); never describe them as recreations, homages or "inspired by".
+- Shop copy sells the covers as fight-card prints with plain titles (fighters, city or country, year); never describe them as recreations, homages or "inspired by", and never name a stadium, promotion or magazine brand.
 - Custom CSS is limited to `src/components/shop/shop.module.css` (page paint, masthead, wordmark, cover-wall tilt, sticky columns, motion) and uses theme tokens.
 - Checkout is a demo: `src/app/api/pay/route.ts` is a payment stub that approves "Apple Pay" without contacting Apple or a card network.
 

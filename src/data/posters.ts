@@ -1,9 +1,9 @@
 import type { StaticImageData } from "next/image";
 
-import rajadamnern1986 from "../../public/posters/01-muay-siam-rajadamnern-1986.jpg";
-import sixFourLegends from "../../public/posters/02-six-four-legends-1993.jpg";
-import saengsakJaoruean from "../../public/posters/03-saengsak-jao-ruean-1993.jpg";
-import lumpiniClassic from "../../public/posters/04-lumpini-classic-2026.jpg";
+import saensakWichannoi from "../../public/posters/01-boxing-1974.jpg";
+import phetsakJo from "../../public/posters/02-phetsak-jo-1986.jpg";
+import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg";
+import sixFour from "../../public/posters/04-six-four-1993.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1";
 
@@ -37,6 +37,7 @@ export type Poster = {
   number: string;
   series: "Magazine cover" | "Stadium card";
   title: string;
+  /** Thai line shown beside the number; the cover's Buddhist Era year. */
   thai: string;
   place: string;
   year: string;
@@ -53,62 +54,63 @@ const COVER_CREDIT = (work: string): Credit => ({
   license: "All rights reserved",
 });
 
+// Copy names fighters, cities and dates only: no stadium, promotion or magazine brands.
 export const POSTERS: readonly Poster[] = [
   {
-    id: "muay-siam-rajadamnern-1986",
+    id: "boxing-1974",
     number: "No. 01",
     series: "Magazine cover",
+    title: "Saensak vs Wichannoi",
+    thai: "พ.ศ. 2517",
+    place: "Thailand",
+    year: "1974",
+    blurb:
+      "Weekly fight-magazine cover, issue 91, Thursday 19 September 2517 (1974). Saensak in red trunks and Wichannoi in yellow square up in front of the ropes, with four more fighters from the card around them.",
+    image: saensakWichannoi,
+    alt: "Fight-magazine cover from September 1974 with Saensak in red trunks and Wichannoi in yellow trunks in front of the ring ropes, four more fighters' portraits around them.",
+    credit: COVER_CREDIT("Saensak vs Wichannoi cover"),
+  },
+  {
+    id: "phetsak-jo-1986",
+    number: "No. 02",
+    series: "Magazine cover",
     title: "Phetsak vs Jo Muangchon",
-    thai: "มวยสยาม",
-    place: "Rajadamnern, Bangkok",
+    thai: "พ.ศ. 2529",
+    place: "Bangkok, Thailand",
     year: "1986",
     blurb:
-      "Muay Siam cover for Phetsak against Jo Muangchon at Rajadamnern Stadium, 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
-    image: rajadamnern1986,
-    alt: "Muay Siam magazine cover with Phetsak in blue trunks and Jo Muangchon in red trunks, billed for Rajadamnern Stadium on 25 November 1986.",
+      "Fight-magazine cover for Phetsak against Jo Muangchon, 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
+    image: phetsakJo,
+    alt: "Fight-magazine cover with Phetsak in blue trunks and Jo Muangchon in red trunks, billed for 25 November 1986.",
     credit: COVER_CREDIT("Phetsak vs Jo Muangchon cover"),
   },
   {
-    id: "six-four-legends-1993",
-    number: "No. 02",
-    series: "Magazine cover",
-    title: "Six Champions, Four Legends",
-    thai: "มวยสยาม",
-    place: "Thailand",
-    year: "1993",
-    blurb:
-      "Muay Siam issue 712, 27 September 2536 (1993). Six Muay Thai world champions with their belts across the top, and four Thai medal winners below.",
-    image: sixFourLegends,
-    alt: "Muay Siam magazine cover issue 712 with six belted world champions above and four Thai fighters holding medals below, September 1993.",
-    credit: COVER_CREDIT("Six Champions, Four Legends cover"),
-  },
-  {
-    id: "saengsak-jao-ruean-1993",
+    id: "saengsak-jaoruean-1993",
     number: "No. 03",
     series: "Magazine cover",
     title: "Saengsak vs Jaoruean",
-    thai: "มวยสยาม",
-    place: "Rajadamnern, Bangkok",
+    thai: "พ.ศ. 2536",
+    place: "Bangkok, Thailand",
     year: "1993",
     blurb:
-      "Muay Siam issue 416 — the bantamweight title fight between Saengsak and Jaoruean at Rajadamnern Stadium, Sunday 15 August 2536 (1993), with five more fighters from the card along the bottom.",
+      "Issue 416 — the bantamweight title fight between Saengsak and Jaoruean, Sunday 15 August 2536 (1993), with five more fighters from the card along the bottom.",
     image: saengsakJaoruean,
-    alt: "Pink Muay Siam magazine cover issue 416 with Saengsak and Jaoruean in garlands either side of a golden Buddha, for a Rajadamnern bantamweight title fight in August 1993.",
+    alt: "Pink fight-magazine cover, issue 416, with Saengsak and Jaoruean in garlands either side of a golden Buddha, for a bantamweight title fight in August 1993.",
     credit: COVER_CREDIT("Saengsak vs Jaoruean cover"),
   },
   {
-    id: "lumpini-classic-2026",
+    id: "six-four-1993",
     number: "No. 04",
     series: "Magazine cover",
-    title: "Lumpini Classic Night",
-    thai: "มวยไทยสยาม",
-    place: "Lumpini, Bangkok",
-    year: "2026",
+    title: "Six Champions, Four Legends",
+    thai: "พ.ศ. 2536",
+    place: "Thailand",
+    year: "1993",
     blurb:
-      "Muay Thai Siam special issue for Lumpini Classic Night, Monday 21 December 2026 at Lumpini Boxing Stadium. Phetsiri Jitmuangnon meets Ratchasak Sor. Kiatsiam in the main event, with two more pairs below.",
-    image: lumpiniClassic,
-    alt: "Muay Thai Siam magazine cover for Lumpini Classic Night on 21 December 2026, with Phetsiri and Ratchasak in garlands and belts and two undercard pairs below.",
-    credit: COVER_CREDIT("Lumpini Classic Night cover"),
+      "Issue 712, 27 September 2536 (1993). Six Muay Thai world champions with their belts across the top, and four Thai medal winners below.",
+    image: sixFour,
+    alt: "Fight-magazine cover, issue 712, with six belted world champions above and four Thai fighters holding medals below, September 1993.",
+    credit: COVER_CREDIT("Six Champions, Four Legends cover"),
   },
 ];
 

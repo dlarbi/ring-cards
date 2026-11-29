@@ -1,16 +1,16 @@
 # Cover sources
 
-The four covers are supplied as finished artwork (Dean, `media/dean-covers-v2/` in the project store) and copied unchanged into `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`.
+The four covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` in the project store) and copied unchanged into `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`.
 
-| File | Product | Pixels |
-| --- | --- | --- |
-| `01-muay-siam-rajadamnern-1986.jpg` | Phetsak vs Jo Muangchon | 1024 × 1536 |
-| `02-six-four-legends-1993.jpg` | Six Champions, Four Legends | 1024 × 1536 |
-| `03-saengsak-jao-ruean-1993.jpg` | Saengsak vs Jaoruean | 1024 × 1536 |
-| `04-lumpini-classic-2026.jpg` | Lumpini Classic Night | 1122 × 1402 |
+| File | Product | Page | Pixels |
+| --- | --- | --- | --- |
+| `01-boxing-1974.jpg` | Saensak vs Wichannoi | `/poster/boxing-1974` | 1086 × 1448 |
+| `02-phetsak-jo-1986.jpg` | Phetsak vs Jo Muangchon | `/poster/phetsak-jo-1986` | 1024 × 1536 |
+| `03-saengsak-jaoruean-1993.jpg` | Saengsak vs Jaoruean | `/poster/saengsak-jaoruean-1993` | 1024 × 1536 |
+| `04-six-four-1993.jpg` | Six Champions, Four Legends | `/poster/six-four-1993` | 1024 × 1536 |
 
 ## Before selling
 
-- The covers carry real magazine mastheads (Muay Siam) and fighters' names and likenesses. Confirm the right to sell them as prints.
-- At about 1000–1100 px wide they print at roughly 125 dpi on A4 and soften from A3 up; larger masters are needed for A2/A1.
-- Three covers are 2:3 and one is 4:5, and the A-series sizes are 1:√2, so each print needs a margin or a trim; decide which before printing.
+- Shop copy names fighters, cities and dates only, never a stadium, promotion or magazine brand. The artwork itself still carries a magazine masthead and real fighters' names and likenesses; confirm the right to sell it as prints.
+- At about 1000–1100 px wide the covers print at roughly 125 dpi on A4 and soften from A3 up; larger masters are needed for A2/A1.
+- The covers are 3:4 and 2:3 while A-series sizes are 1:√2, so each print needs a margin or a trim; decide which before printing.

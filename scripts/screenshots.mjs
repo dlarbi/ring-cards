@@ -22,10 +22,10 @@ const chrome =
     })
     .find(Boolean);
 
-const PDP_SLUG = 'saengsak-jao-ruean-1993';
+const PDP_SLUG = 'boxing-1974';
 const DEMO_BAG = [
-  { posterId: 'saengsak-jao-ruean-1993', sizeId: 'a2', quantity: 1 },
-  { posterId: 'lumpini-classic-2026', sizeId: 'a3', quantity: 2 },
+  { posterId: 'boxing-1974', sizeId: 'a2', quantity: 1 },
+  { posterId: 'saengsak-jaoruean-1993', sizeId: 'a3', quantity: 2 },
 ];
 const DEMO_ADDRESS = {
   email: 'buyer@example.com',
