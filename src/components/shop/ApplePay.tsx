@@ -15,8 +15,6 @@ import { CheckCircleIcon } from "@heroicons/react/24/solid";
 import { countryLabel, shippingMethodFor, type ShippingAddress, type ShippingMethodId } from "@/data/checkout";
 import { formatPrice } from "@/data/posters";
 
-export const DEMO_CARD = "Demo card •••• 4242";
-
 export function AppleLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -83,7 +81,7 @@ export function ApplePaySheet({ isOpen, onOpenChange, address, shippingMethod, t
       onOpenChange={next => {
         if (!isBusy) onOpenChange(next);
       }}
-      label="Apple Pay (demo)"
+      label="Apple Pay"
       padding={5}>
       {state === "succeeded" ? (
         <Center axis="both" minHeight={280}>
@@ -103,9 +101,6 @@ export function ApplePaySheet({ isOpen, onOpenChange, address, shippingMethod, t
               <Text type="large" weight="bold">
                 Pay
               </Text>
-              <Text type="supporting" color="secondary">
-                · demo wallet
-              </Text>
             </HStack>
             <IconButton
               label="Cancel Apple Pay"
@@ -117,7 +112,6 @@ export function ApplePaySheet({ isOpen, onOpenChange, address, shippingMethod, t
           </HStack>
 
           <MetadataList>
-            <MetadataListItem label="Card">{DEMO_CARD}</MetadataListItem>
             <MetadataListItem label="Ship to">
               {address.name}, {address.line1}
               {address.line2 ? `, ${address.line2}` : ""}, {address.city} {address.postalCode}, {countryLabel(address.country)}
@@ -141,17 +135,12 @@ export function ApplePaySheet({ isOpen, onOpenChange, address, shippingMethod, t
             <Banner status="error" title="Payment didn't go through" description={error} />
           ) : null}
 
-          <VStack gap={2}>
-            <ApplePayButton
-              label={`Confirm ${formatPrice(total)} with Apple Pay (simulated)`}
-              text={`Pay ${formatPrice(total)}`}
-              isLoading={state === "processing"}
-              onClick={onPay}
-            />
-            <Text type="supporting" color="secondary">
-              Simulated — no card is charged and nothing ships.
-            </Text>
-          </VStack>
+          <ApplePayButton
+            label={`Confirm ${formatPrice(total)} with Apple Pay`}
+            text={`Pay ${formatPrice(total)}`}
+            isLoading={state === "processing"}
+            onClick={onPay}
+          />
         </VStack>
       )}
     </BottomSheet>

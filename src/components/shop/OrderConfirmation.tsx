@@ -67,9 +67,6 @@ export function OrderConfirmation() {
               <Text type="large" textWrap="pretty">
                 Thanks, {firstName}. Apple Pay approved {formatPrice(order.total)}.
               </Text>
-              <Text color="secondary" textWrap="pretty">
-                This is a demo store: the payment was simulated, no card was charged and no prints will ship.
-              </Text>
             </VStack>
 
             <Card padding={5}>
@@ -89,8 +86,8 @@ export function OrderConfirmation() {
                 <MetadataListItem label="Delivery">
                   {method.label} · {method.description}
                 </MetadataListItem>
-                <MetadataListItem label="Receipt to">{address.email}</MetadataListItem>
-                <MetadataListItem label="Paid with">Apple Pay · {order.payment.card} (simulated)</MetadataListItem>
+                <MetadataListItem label="Contact">{address.email}</MetadataListItem>
+                <MetadataListItem label="Paid with">Apple Pay</MetadataListItem>
               </MetadataList>
             </Card>
 

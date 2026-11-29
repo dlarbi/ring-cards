@@ -4,13 +4,15 @@ The five covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` 
 
 | File | Product | Page | Pixels |
 | --- | --- | --- | --- |
-| `01-boxing-1974.jpg` | Saensak vs Wichannoi | `/poster/boxing-1974` | 1086 × 1448 |
+| `01-boxing-1974.jpg` | Rungrit vs Thongnoi | `/poster/boxing-1974` | 1086 × 1448 |
 | `02-phetsak-jo-1986.jpg` | Phetsak vs Jo Muangchon | `/poster/phetsak-jo-1986` | 1024 × 1536 |
 | `03-saengsak-jaoruean-1993.jpg` | Saengsak vs Jaoruean | `/poster/saengsak-jaoruean-1993` | 1024 × 1536 |
 | `04-six-four-1993.jpg` | Six Champions, Four Legends | `/poster/six-four-1993` | 1024 × 1536 |
 | `05-fighter-195.jpg` | Saranyod vs Saransak | `/poster/fighter-195` | 851 × 1186 |
 
 Covers 01–04 are copied unchanged. Cover 05 arrived as an 851 × 1847 phone screenshot; it is cropped to the cover itself (rows 310–1495, full width), dropping the black bars above and below. Its art prints no year, so the shop gives its date as printed, Friday 25 November.
+
+Cover 01 is sold as "Rungrit vs Thongnoi". Those are shop names, not the fighters' own names: the art still prints the fighters' original names in Thai (a caption under the red trunks and lettering on the yellow trunks), and the image alt text names no fighters so it never contradicts the art.
 
 ## Before selling
 

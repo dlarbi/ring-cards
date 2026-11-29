@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 
-import saensakWichannoi from "../../public/posters/01-boxing-1974.jpg";
+import rungritThongnoi from "../../public/posters/01-boxing-1974.jpg";
 import phetsakJo from "../../public/posters/02-phetsak-jo-1986.jpg";
 import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg";
 import sixFour from "../../public/posters/04-six-four-1993.jpg";
@@ -47,14 +47,14 @@ export const POSTERS: readonly Poster[] = [
     id: "boxing-1974",
     number: "No. 01",
     series: "Magazine cover",
-    title: "Saensak vs Wichannoi",
+    title: "Rungrit vs Thongnoi",
     thai: "พ.ศ. 2517",
     place: "Thailand",
     date: "1974",
     blurb:
-      "Weekly fight-magazine cover, issue 91, Thursday 19 September 2517 (1974). Saensak in red trunks and Wichannoi in yellow square up in front of the ropes, with four more fighters from the card around them.",
-    image: saensakWichannoi,
-    alt: "Fight-magazine cover from September 1974 with Saensak in red trunks and Wichannoi in yellow trunks in front of the ring ropes, four more fighters' portraits around them.",
+      "Weekly fight-magazine cover, issue 91, Thursday 19 September 2517 (1974). Rungrit in red trunks and Thongnoi in yellow square up in front of the ropes, with four more fighters from the card around them.",
+    image: rungritThongnoi,
+    alt: "Fight-magazine cover from September 1974: two fighters in red and yellow trunks in front of the ring ropes, with four more fighters' portraits around them.",
   },
   {
     id: "phetsak-jo-1986",

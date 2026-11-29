@@ -9,7 +9,6 @@ import { Center } from "@astryxdesign/core/Center";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -104,12 +103,6 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
                   <Text color="secondary">Where should the prints go? Then pay with Apple Pay.</Text>
                 </VStack>
 
-                <Banner
-                  status="info"
-                  title="Demo checkout"
-                  description="Apple Pay here is simulated: no card is charged and nothing ships."
-                />
-
                 <Stack direction={isMobile ? "vertical" : "horizontal"} gap={8} vAlign="start">
                   {isMobile ? summary : null}
                   <StackItem size="fill" style={isMobile ? undefined : formColumn}>
@@ -186,13 +179,7 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
                               {formatPrice(totals.total)}
                             </Text>
                           </HStack>
-                          <ApplePayButton
-                            type="submit"
-                            label={`Pay ${formatPrice(totals.total)} with Apple Pay (simulated)`}
-                          />
-                          <Text type="supporting" color="secondary">
-                            Apple Pay is the only way to pay in this preview, and it is simulated.
-                          </Text>
+                          <ApplePayButton type="submit" label={`Pay ${formatPrice(totals.total)} with Apple Pay`} />
                         </VStack>
                       </VStack>
                     </form>

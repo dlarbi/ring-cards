@@ -20,7 +20,7 @@ npm run build && npm run start
 | `/checkout/confirmation` | Receipt for the last order |
 | `POST /api/pay` | Payment stub: validates the bag and address, re-prices from the catalog, returns an order |
 
-Checkout is a demo. The Apple Pay button opens a simulated wallet sheet and `/api/pay` approves every valid order without contacting Apple, Stripe or a card network; nothing is charged and nothing ships. The bag (`ring-cards.bag.v1`) and the last order (`ring-cards.last-order.v1`) live in `localStorage`. There is no tax calculation.
+Payments are mocked under the hood, though the storefront copy doesn't say so. The Apple Pay button opens a wallet-style sheet and `/api/pay` approves every valid order without contacting Apple, Stripe or a card network; nothing is charged and nothing ships, so don't open the site to real buyers until a payment provider and fulfilment are wired in. The bag (`ring-cards.bag.v1`) and the last order (`ring-cards.last-order.v1`) live in `localStorage`. There is no tax calculation.
 
 ## Useful scripts
 
@@ -32,7 +32,7 @@ Checkout is a demo. The Apple Pay button opens a simulated wallet sheet and `/ap
 ## Where things live
 
 - `src/app/` — routes (`page.tsx`, `poster/[slug]`, `checkout`, `api/pay`) and the shared layout with header, footer, size and bag sheets
-- `src/components/shop/` — shop components, bag state (`ShopProvider`), the demo Apple Pay button and sheet, and `shop.module.css`
+- `src/components/shop/` — shop components, bag state (`ShopProvider`), the mocked Apple Pay button and sheet, and `shop.module.css`
 - `src/data/posters.ts` — catalog and A-series sizes and prices; cover files live in `public/posters/`
 - `src/data/checkout.ts` — shipping methods, address validation and order pricing shared by the checkout page and the payment stub
 - `themes/fightcard/` — theme source; change it with `npm run astryx -- experimental theme editor set fightcard …`

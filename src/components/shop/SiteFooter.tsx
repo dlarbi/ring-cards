@@ -15,7 +15,7 @@ export function SiteFooter() {
             Muay Thai fight-card prints · <Thai>โปสเตอร์มวยไทย</Thai>
           </Text>
           <Text type="supporting" color="secondary">
-            Preview storefront · prices in USD · Apple Pay checkout is simulated
+            Printed to order and shipped rolled · prices in USD · Apple Pay
           </Text>
         </VStack>
         <Text type="supporting" color="secondary">
