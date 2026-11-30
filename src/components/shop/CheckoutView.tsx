@@ -103,7 +103,9 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
                   <Heading level={1} type="display-2">
                     Checkout
                   </Heading>
-                  <Text color="secondary">Where should the prints go? Then pay with Apple Pay.</Text>
+                  <Text color="secondary">
+                    Where should the prints go? We email your order confirmation to the address below.
+                  </Text>
                 </VStack>
 
                 <Stack direction={isMobile ? "vertical" : "horizontal"} gap={8} vAlign="start">

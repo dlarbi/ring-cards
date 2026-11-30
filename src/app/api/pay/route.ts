@@ -6,6 +6,7 @@ import {
   type FinalizeResponse,
   type Order,
 } from "@/data/checkout";
+import { sendOrderConfirmation } from "@/lib/orderEmail";
 import { getStripe, hasStripeSecret } from "@/lib/stripe";
 
 const fail = (message: string, status = 400) =>
@@ -87,5 +88,26 @@ export async function POST(request: Request) {
     },
   };
 
-  return Response.json({ status: "succeeded", order } satisfies FinalizeResponse);
+  // Branded confirmation (Resend). Stripe also has receipt_email on the intent —
+  // that only auto-emails in *live* mode; test mode never sends Stripe receipts.
+  let emailSent = false;
+  if (intent.metadata?.confirmation_email_sent !== "1") {
+    const mail = await sendOrderConfirmation(order);
+    if (mail.ok) {
+      emailSent = true;
+      try {
+        await getStripe().paymentIntents.update(intent.id, {
+          metadata: { ...intent.metadata, confirmation_email_sent: "1" },
+        });
+      } catch {
+        // Email already went out; a duplicate on rare metadata failure is preferable to blocking the receipt page.
+      }
+    } else {
+      console.error("[pay] confirmation email failed:", mail.message);
+    }
+  } else {
+    emailSent = true;
+  }
+
+  return Response.json({ status: "succeeded", order, emailSent } satisfies FinalizeResponse);
 }
