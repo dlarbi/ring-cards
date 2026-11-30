@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true, qualities: [75, 90] },
       }
     : {
+        // Self-hosted (Lightsail): compact Node server with API routes.
+        output: "standalone" as const,
         cacheComponents: true,
         partialPrefetching: true,
         images: { qualities: [75, 90] },
