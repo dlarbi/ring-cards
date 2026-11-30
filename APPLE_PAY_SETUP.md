@@ -14,12 +14,15 @@ Restart `npm run dev` after editing. Never commit real keys.
 
 ## 2. Register the **exact** HTTPS host (or Apple Pay stays empty)
 
+Production (test-mode keys OK): **`muaythairingcards.com`** and **`www.muaythairingcards.com`**
+are already registered as Stripe payment-method domains for this shop.
+
 1. Test mode → [Payment method domains](https://dashboard.stripe.com/test/settings/payment_method_domains)
-2. **Add a new domain** → host only, e.g. `equity-soma-struct-wilderness.trycloudflare.com`
-3. Each new Cloudflare quick-tunnel name needs its **own** row. Register what is in the Safari address bar.
-4. Hard-refresh Safari (clear cache if the old Carte/Banque/Klarna UI sticks).
+2. Host only — no `https://`. Dev tunnels still need their own row if you use them.
+3. Hard-refresh Safari (clear cache if an old payment UI sticks).
 
 ## 3. Test
 
+- Live pay URL: https://muaythairingcards.com/checkout
 - Apple Pay: Safari + Wallet + registered domain.
 - Card: card fields + **Pay** only (no Banque / Klarna / Link).
