@@ -16,8 +16,9 @@ export const metadata: Metadata = {
     default: "Ring Cards — Muay Thai fight-card prints",
     template: "%s · Ring Cards",
   },
-  description: "Muay Thai magazine covers and fight cards as prints. A4 to A1.",
+  description: "Original vintage-inspired Muay Thai magazine-cover prints. A4 to A1.",
 };
+
 
 export const viewport: Viewport = {
   themeColor: "#ffd400",

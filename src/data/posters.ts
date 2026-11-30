@@ -88,8 +88,8 @@ export type Poster = {
   alt: string;
 };
 
-// Copy names fighters, cities and dates only: no stadium, promotion or magazine brands,
-// even where the artwork prints one.
+// Copy frames each piece as original vintage-inspired artwork (not a real bout or
+// issue). Names fighters, cities and dates only — no stadium, promotion or magazine brands.
 export const POSTERS: readonly Poster[] = [
   {
     id: "boxing-1974",
@@ -100,9 +100,9 @@ export const POSTERS: readonly Poster[] = [
     place: "Thailand",
     date: "1974",
     blurb:
-      "Weekly fight-magazine cover, issue 91, Thursday 19 September 2517 (1974). Rungrit in red trunks and Thongnoi in yellow square up in front of the ropes, with four more fighters from the card around them.",
+      "Original vintage-inspired artwork styled as a weekly fight-magazine cover — issue 91, Thursday 19 September 2517 (1974). Rungrit in red trunks and Thongnoi in yellow square up in front of the ropes, with four more fighters around them.",
     image: rungritThongnoi,
-    alt: "Fight-magazine cover from September 1974: two fighters in red and yellow trunks in front of the ring ropes, with four more fighters' portraits around them.",
+    alt: "Original vintage-inspired fight-magazine artwork: two fighters in red and yellow trunks in front of the ring ropes, with four more fighters' portraits around them.",
   },
   {
     id: "phetsak-jo-1986",
@@ -113,9 +113,9 @@ export const POSTERS: readonly Poster[] = [
     place: "Bangkok, Thailand",
     date: "1986",
     blurb:
-      "Fight-magazine cover for Phetsak against Jo Muangchon, 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
+      "Original vintage-inspired artwork styled as a fight-magazine cover for Phetsak and Jo Muangchon, dated 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
     image: phetsakJo,
-    alt: "Fight-magazine cover with Phetsak in blue trunks and Jo Muangchon in red trunks, billed for 25 November 1986.",
+    alt: "Original vintage-inspired fight-magazine artwork with Phetsak in blue trunks and Jo Muangchon in red trunks.",
   },
   {
     id: "saengsak-jaoruean-1993",
@@ -126,9 +126,9 @@ export const POSTERS: readonly Poster[] = [
     place: "Bangkok, Thailand",
     date: "1993",
     blurb:
-      "Issue 416 — the bantamweight title fight between Saengsak and Jaoruean, Sunday 15 August 2536 (1993), with five more fighters from the card along the bottom.",
+      "Original vintage-inspired artwork styled as issue 416 — Saengsak and Jaoruean as a bantamweight title bout, Sunday 15 August 2536 (1993), with five more fighters along the bottom.",
     image: saengsakJaoruean,
-    alt: "Pink fight-magazine cover, issue 416, with Saengsak and Jaoruean in garlands either side of a golden Buddha, for a bantamweight title fight in August 1993.",
+    alt: "Original vintage-inspired pink fight-magazine artwork with Saengsak and Jaoruean in garlands either side of a golden Buddha.",
   },
   {
     id: "six-four-1993",
@@ -139,9 +139,9 @@ export const POSTERS: readonly Poster[] = [
     place: "Thailand",
     date: "1993",
     blurb:
-      "Issue 712, 27 September 2536 (1993). Six Muay Thai world champions with their belts across the top, and four Thai medal winners below.",
+      "Original vintage-inspired artwork styled as issue 712, 27 September 2536 (1993): six belted champions across the top and four Thai medalists below.",
     image: sixFour,
-    alt: "Fight-magazine cover, issue 712, with six belted world champions above and four Thai fighters holding medals below, September 1993.",
+    alt: "Original vintage-inspired fight-magazine artwork with six belted champions above and four Thai fighters holding medals below.",
   },
   {
     id: "fighter-195",
@@ -152,9 +152,9 @@ export const POSTERS: readonly Poster[] = [
     place: "Bangkok, Thailand",
     date: "25 November",
     blurb:
-      "Issue 195, billing Saranyod against Saransak for Friday 25 November in Bangkok. Two fighters in garlands up top, and four more lined up across the main photo.",
+      "Original vintage-inspired artwork styled as issue 195, with Saranyod and Saransak for Friday 25 November in Bangkok. Two fighters in garlands up top, and four more lined up across the main photo.",
     image: saranyodSaransak,
-    alt: "Fight-magazine cover, issue 195, with two garlanded fighters in blue and pink trunks above four more fighters in garlands, billed for Friday 25 November.",
+    alt: "Original vintage-inspired fight-magazine artwork with two garlanded fighters in blue and pink trunks above four more fighters in garlands.",
   },
 ];
 

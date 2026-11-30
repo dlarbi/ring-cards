@@ -84,6 +84,9 @@ export function Catalog() {
           <Heading level={2} id="cards-title" textWrap="balance">
             Five covers
           </Heading>
+          <Text color="secondary" textWrap="pretty">
+            Original vintage-inspired designs.
+          </Text>
         </VStack>
         <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>
           {POSTERS.map(poster => (

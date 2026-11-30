@@ -12,8 +12,9 @@ export function SiteFooter() {
         <VStack gap={2} maxWidth={420}>
           <Text className={styles.brandMark}>Ring Cards</Text>
           <Text color="secondary">
-            Muay Thai fight-card prints · <Thai>โปสเตอร์มวยไทย</Thai>
+            Original Muay Thai fight-card artwork · <Thai>โปสเตอร์มวยไทย</Thai>
           </Text>
+
           <Text type="supporting" color="secondary">
             Printed to order and shipped rolled · prices in USD · Apple Pay
           </Text>
