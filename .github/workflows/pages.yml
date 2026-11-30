@@ -35,7 +35,8 @@ jobs:
         run: npm run build
         env:
           STATIC_EXPORT: "1"
-          NEXT_PUBLIC_BASE_PATH: /ring-cards
+          # Served at the root of the muaythairingcards.com custom domain, so
+          # no base path. (Was /ring-cards for the dlarbi.github.io project site.)
 
       - uses: actions/upload-pages-artifact@v3
         with:
