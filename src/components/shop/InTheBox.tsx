@@ -47,9 +47,6 @@ export function InTheBox({ variant = "band" }: InTheBoxProps) {
                   In the box
                 </Text>
               </Heading>
-              <Text type="large" weight="semibold" textWrap="pretty" className={styles.boxLead}>
-                Black wood and plexiglass, ready to hang — or rolled in a tube. Printed to order either way.
-              </Text>
             </VStack>
 
             <List hasDividers edge="flush" density="compact" className={styles.boxFeatures}>

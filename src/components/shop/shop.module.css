@@ -261,12 +261,6 @@
   animation: slap var(--duration-medium) var(--ease-entrance) both;
 }
 
-.boxLead {
-  max-width: 28rem;
-  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
-  animation-delay: var(--duration-fast-min);
-}
-
 .boxFeatures {
   max-width: 22rem;
   animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
@@ -419,7 +413,6 @@
   .wallItem,
   .bump,
   .boxSlab,
-  .boxLead,
   .boxFeatures,
   .boxStamp,
   .boxStage,
