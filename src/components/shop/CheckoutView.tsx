@@ -104,7 +104,7 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
                     Checkout
                   </Heading>
                   <Text color="secondary">
-                    Where should the prints go? We email your order confirmation to the address below.
+                    Where should the prints go? Your receipt goes to the email below.
                   </Text>
                 </VStack>
 

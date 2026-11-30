@@ -179,7 +179,7 @@ export type CreateIntentResponse =
   | { status: "failed"; message: string };
 
 export type FinalizeResponse =
-  | { status: "succeeded"; order: Order; emailSent?: boolean }
+  | { status: "succeeded"; order: Order }
   | { status: "failed"; message: string };
 
 export type Order = OrderTotals & {

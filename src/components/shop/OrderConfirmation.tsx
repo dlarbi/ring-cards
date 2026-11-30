@@ -123,7 +123,7 @@ export function OrderConfirmation() {
                 <MetadataListItem label="Delivery">
                   {method.label} · {method.description}
                 </MetadataListItem>
-                <MetadataListItem label="Confirmation">{address.email}</MetadataListItem>
+                <MetadataListItem label="Receipt">{address.email}</MetadataListItem>
                 <MetadataListItem label="Paid with">
                   {order.payment.wallet}
                   {order.payment.last4 ? ` · ${order.payment.brand} •••• ${order.payment.last4}` : ""}
