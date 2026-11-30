@@ -14,7 +14,19 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowRightIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
-import { DEFAULT_SIZE, formatPrice, posterFor, posterRatio, priceFor, type Poster, type SizeId } from "@/data/posters";
+import {
+  DEFAULT_FINISH,
+  DEFAULT_FRAME,
+  DEFAULT_SIZE,
+  formatPrice,
+  posterFor,
+  posterRatio,
+  priceFor,
+  type FinishId,
+  type FrameId,
+  type Poster,
+  type SizeId,
+} from "@/data/posters";
 import { SizePicker } from "./SizePicker";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
@@ -26,6 +38,8 @@ export function SizeSheet() {
   const { activePosterId, closePoster } = useShop();
   const addToBag = useAddToBag();
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE);
+  const [finishId, setFinishId] = useState<FinishId>(DEFAULT_FINISH);
+  const [frameId, setFrameId] = useState<FrameId>(DEFAULT_FRAME);
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
   const [openedFor, setOpenedFor] = useState<string | null>(null);
@@ -38,6 +52,8 @@ export function SizeSheet() {
     if (activePoster) {
       setLastPoster(activePoster);
       setSizeId(DEFAULT_SIZE);
+      setFinishId(DEFAULT_FINISH);
+      setFrameId(DEFAULT_FRAME);
       setQuantity(1);
     }
   }
@@ -46,7 +62,7 @@ export function SizeSheet() {
   if (!poster) return null;
 
   const handleAdd = () => {
-    addToBag({ posterId: poster.id, sizeId, quantity });
+    addToBag({ posterId: poster.id, sizeId, finishId, frameId, quantity });
     closePoster();
   };
 
@@ -103,12 +119,16 @@ export function SizeSheet() {
             posterTitle={poster.title}
             sizeId={sizeId}
             onSizeChange={setSizeId}
+            finishId={finishId}
+            onFinishChange={setFinishId}
+            frameId={frameId}
+            onFrameChange={setFrameId}
             quantity={quantity}
             onQuantityChange={setQuantity}
           />
 
           <Button
-            label={`Add to bag — ${formatPrice(priceFor(sizeId) * quantity)}`}
+            label={`Add to bag — ${formatPrice(priceFor(sizeId, finishId, frameId) * quantity)}`}
             variant="primary"
             size="lg"
             width="100%"
@@ -118,7 +138,9 @@ export function SizeSheet() {
           <Divider />
 
           <Text type="supporting" color="secondary" textWrap="pretty">
-            Printed to order on heavyweight matte stock and shipped rolled.
+            {frameId === "framed"
+              ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
+              : "Printed to order on heavyweight matte stock and shipped rolled."}
           </Text>
         </VStack>
       </BottomSheet>

@@ -8,26 +8,20 @@ import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Link } from "@astryxdesign/core/Link";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { ArrowDownIcon } from "@heroicons/react/20/solid";
-import { POSTERS, SIZES, formatPrice, posterRatio } from "@/data/posters";
+import { FROM_PRICE, POSTERS, formatPrice, posterRatio } from "@/data/posters";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
-
-const FROM_PRICE = Math.min(...SIZES.map(size => size.price));
 
 /** The covers pasted up like a newsstand wall, three to a row; each one opens its product page. */
 function CoverWall() {
   return (
     <HStack gap={3} wrap="wrap" justify="center" vAlign="center" className={styles.wall}>
       {POSTERS.map(poster => (
-        <ClickableCard
-          key={poster.id}
-          label={`${poster.title} — view print`}
-          href={`/poster/${poster.id}`}
-          padding={0}
-          className={styles.wallItem}>
+        <Card key={poster.id} padding={0} className={`${styles.wallItem} ${styles.coverFrame}`}>
           <AspectRatio ratio={posterRatio(poster)} fit="cover">
             <Image
               src={poster.image}
@@ -37,8 +31,11 @@ function CoverWall() {
               loading="eager"
               sizes="(min-width: 640px) 180px, 30vw"
             />
+            <Link href={`/poster/${poster.id}`} color="inherit" display="block" className={styles.stretchedLink}>
+              <VisuallyHidden>{poster.title} — view print</VisuallyHidden>
+            </Link>
           </AspectRatio>
-        </ClickableCard>
+        </Card>
       ))}
     </HStack>
   );
@@ -64,7 +61,7 @@ export function Hero() {
             </Heading>
             <VStack gap={5} maxWidth={440} className={styles.fadeUp}>
               <Text type="large" weight="semibold" textWrap="pretty">
-                Thai fight-magazine covers, printed A4 to A1.
+                Thai fight-magazine covers, printed A4 to 30 × 40″, framed or unframed.
               </Text>
               <HStack gap={4} vAlign="center" wrap="wrap">
                 <Button

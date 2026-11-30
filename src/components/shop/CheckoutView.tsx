@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useEffect, useState, type CSSProperties, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Stack, StackItem } from "@astryxdesign/core/Stack";
@@ -10,6 +10,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -30,14 +31,14 @@ import {
   priceOrder,
   shippingMethodFor,
   type CountryCode,
+  type Order,
   type OrderTotals,
-  type PaymentResponse,
   type ShippingAddress,
   type ShippingField,
   type ShippingMethodId,
 } from "@/data/checkout";
 import { formatPrice } from "@/data/posters";
-import { ApplePayButton, ApplePaySheet, type PaymentState } from "./ApplePay";
+import { ApplePayCheckout } from "./ApplePay";
 import { OrderSummary } from "./OrderSummary";
 import { saveLastOrder } from "./lastOrder";
 import { useShop } from "./ShopProvider";
@@ -65,9 +66,11 @@ type CheckoutFormProps = {
   setShippingMethod: (method: ShippingMethodId) => void;
   totals: OrderTotals;
   onSubmit: (event: FormEvent) => void;
+  payment: ReactNode;
+  paymentError: string | null;
 };
 
-function CheckoutForm({ address, setAddress, errors, shippingMethod, setShippingMethod, totals, onSubmit }: CheckoutFormProps) {
+function CheckoutForm({ address, setAddress, errors, shippingMethod, setShippingMethod, totals, onSubmit, payment, paymentError }: CheckoutFormProps) {
   const isMobile = useMediaQuery("(max-width: 767px)");
 
   const field = (name: ShippingField) => ({
@@ -179,7 +182,10 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
                               {formatPrice(totals.total)}
                             </Text>
                           </HStack>
-                          <ApplePayButton type="submit" label={`Pay ${formatPrice(totals.total)} with Apple Pay`} />
+                          {paymentError ? (
+                            <Banner status="error" title="Payment didn't go through" description={paymentError} />
+                          ) : null}
+                          {payment}
                         </VStack>
                       </VStack>
                     </form>
@@ -199,6 +205,8 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
   );
 }
 
+type PaymentState = "idle" | "processing" | "succeeded" | "failed";
+
 export function CheckoutView() {
   const router = useRouter();
   const showToast = useToast();
@@ -206,7 +214,6 @@ export function CheckoutView() {
   const [address, setAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>("standard");
   const [attempts, setAttempts] = useState(0);
-  const [isSheetOpen, setSheetOpen] = useState(false);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
@@ -218,40 +225,46 @@ export function CheckoutView() {
     document.querySelector<HTMLElement>('#shipping-form [aria-invalid="true"]')?.focus();
   }, [attempts]);
 
-  const startApplePay = (event: FormEvent) => {
-    event.preventDefault();
+  // The wallet sheet only opens once the shipping form is complete.
+  const canPay = () => {
     setAttempts(count => count + 1);
     if (Object.keys(problems).length > 0) {
       showToast({ body: "Add the missing shipping details first.", uniqueID: "checkout-missing" });
-      return;
+      return false;
     }
-    setPaymentState("idle");
     setPaymentError(null);
-    setSheetOpen(true);
+    return true;
   };
 
-  const pay = async () => {
-    setPaymentState("processing");
-    setPaymentError(null);
-    try {
-      const response = await fetch("/api/pay", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines, shippingMethod, address, paymentToken: `demo-apple-pay-${Date.now()}` }),
-      });
-      const result = (await response.json()) as PaymentResponse;
-      if (result.status !== "succeeded") throw new Error(result.message);
-      saveLastOrder(result.order);
-      setPaymentState("succeeded");
-      window.setTimeout(() => {
-        clearBag();
-        router.push("/checkout/confirmation");
-      }, RECEIPT_DELAY_MS);
-    } catch (error) {
-      setPaymentState("failed");
-      setPaymentError(error instanceof Error && error.message ? error.message : "Try again in a moment.");
-    }
+  const revealErrors = (event: FormEvent) => {
+    event.preventDefault();
+    setAttempts(count => count + 1);
   };
+
+  const handlePaid = (order: Order) => {
+    saveLastOrder(order);
+    setPaymentState("succeeded");
+    window.setTimeout(() => {
+      clearBag();
+      router.push("/checkout/confirmation");
+    }, RECEIPT_DELAY_MS);
+  };
+
+  const handleError = (message: string) => {
+    setPaymentState("failed");
+    setPaymentError(message);
+  };
+
+  const payment = (
+    <ApplePayCheckout
+      payload={{ lines, shippingMethod, address }}
+      totals={totals}
+      canPay={canPay}
+      onPaid={handlePaid}
+      onError={handleError}
+      onProcessingChange={isProcessing => setPaymentState(isProcessing ? "processing" : "idle")}
+    />
+  );
 
   let body;
   if (!isReady || paymentState === "succeeded") {
@@ -280,24 +293,12 @@ export function CheckoutView() {
         shippingMethod={shippingMethod}
         setShippingMethod={setShippingMethod}
         totals={totals}
-        onSubmit={startApplePay}
+        onSubmit={revealErrors}
+        payment={payment}
+        paymentError={paymentError}
       />
     );
   }
 
-  return (
-    <>
-      {body}
-      <ApplePaySheet
-        isOpen={isSheetOpen}
-        onOpenChange={setSheetOpen}
-        address={address}
-        shippingMethod={shippingMethod}
-        total={totals.total}
-        state={paymentState}
-        error={paymentError}
-        onPay={pay}
-      />
-    </>
-  );
+  return body;
 }

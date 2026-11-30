@@ -7,42 +7,43 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Badge } from "@astryxdesign/core/Badge";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Card } from "@astryxdesign/core/Card";
+import { Link } from "@astryxdesign/core/Link";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
-import { POSTERS, SIZES, formatPrice, posterRatio, type Poster } from "@/data/posters";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { FROM_PRICE, POSTERS, formatPrice, posterRatio, type Poster } from "@/data/posters";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
-const FROM_PRICE = Math.min(...SIZES.map(size => size.price));
-
 function PosterTile({ poster }: { poster: Poster }) {
   const { openPoster } = useShop();
+  const href = `/poster/${poster.id}`;
 
   return (
-    <ClickableCard
-      label={`${poster.title} — view print`}
-      href={`/poster/${poster.id}`}
-      padding={0}
-      height="100%"
-      className={styles.tile}>
+    <Card padding={0} height="100%" className={styles.tile}>
       <VStack height="100%" justify="between">
-        <AspectRatio ratio={posterRatio(poster)} fit="cover">
+        <AspectRatio ratio={posterRatio(poster)} fit="cover" className={styles.coverFrame}>
           <Image
             src={poster.image}
-            alt={poster.alt}
+            alt=""
             fill
             placeholder="blur"
             sizes="(min-width: 1080px) 230px, (min-width: 640px) 25vw, 50vw"
             className={styles.poster}
           />
+          <Link href={href} color="inherit" display="block" className={styles.stretchedLink}>
+            <VisuallyHidden>{poster.title} — view print</VisuallyHidden>
+          </Link>
         </AspectRatio>
         <VStack gap={3} paddingInline={3} paddingBlock={3} height="100%" justify="between">
           <VStack gap={1}>
             <Text type="supporting" weight="semibold" className={styles.kicker}>
               {poster.number} · <Thai>{poster.thai}</Thai>
             </Text>
-            <Heading level={3}>{poster.title}</Heading>
+            <Link href={href} color="inherit" type="inherit" className={styles.coverLink}>
+              <Heading level={3}>{poster.title}</Heading>
+            </Link>
             <HStack gap={2} vAlign="center" wrap="wrap">
               <Text type="supporting" color="secondary">
                 {poster.place} · {poster.date}
@@ -54,11 +55,21 @@ function PosterTile({ poster }: { poster: Poster }) {
             <Text weight="bold" hasTabularNumbers>
               From {formatPrice(FROM_PRICE)}
             </Text>
-            <Button label="Choose size" variant="secondary" width="100%" onClick={() => openPoster(poster.id)} />
+            {/* href keeps the control useful if client JS hasn't hydrated; onClick opens the size sheet when it has. */}
+            <Button
+              label="Choose size"
+              variant="secondary"
+              width="100%"
+              href={href}
+              onClick={event => {
+                event.preventDefault();
+                openPoster(poster.id);
+              }}
+            />
           </VStack>
         </VStack>
       </VStack>
-    </ClickableCard>
+    </Card>
   );
 }
 

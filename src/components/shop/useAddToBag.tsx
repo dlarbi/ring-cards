@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
-import { posterFor, sizeFor } from "@/data/posters";
+import { finishFor, frameFor, posterFor, sizeFor } from "@/data/posters";
 import { useShop, type BagLine } from "./ShopProvider";
 
 /** Adds a line and confirms it with a toast that opens the bag. */
@@ -16,8 +16,10 @@ export function useAddToBag() {
       addToBag(line);
       const poster = posterFor(line.posterId);
       const size = sizeFor(line.sizeId);
+      const finish = finishFor(line.finishId);
+      const frame = frameFor(line.frameId);
       const dismiss = showToast({
-        body: `${poster?.title ?? "Print"} · ${size.label}${line.quantity > 1 ? ` × ${line.quantity}` : ""} is in your bag`,
+        body: `${poster?.title ?? "Print"} · ${size.label} · ${finish.label} · ${frame.label}${line.quantity > 1 ? ` × ${line.quantity}` : ""} is in your bag`,
         uniqueID: "bag-add",
         endContent: (
           <Button

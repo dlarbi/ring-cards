@@ -6,24 +6,72 @@ import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg
 import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
 
-export type SizeId = "a4" | "a3" | "a2" | "a1";
+export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
 
 export type PrintSize = {
   id: SizeId;
   label: string;
   metric: string;
   imperial: string;
-  price: number;
 };
 
 export const SIZES: readonly PrintSize[] = [
-  { id: "a4", label: "A4", metric: "21 × 29.7 cm", imperial: "8.3 × 11.7 in", price: 28 },
-  { id: "a3", label: "A3", metric: "29.7 × 42 cm", imperial: "11.7 × 16.5 in", price: 42 },
-  { id: "a2", label: "A2", metric: "42 × 59.4 cm", imperial: "16.5 × 23.4 in", price: 64 },
-  { id: "a1", label: "A1", metric: "59.4 × 84.1 cm", imperial: "23.4 × 33.1 in", price: 96 },
+  { id: "a4", label: "A4", metric: "21 × 29.7 cm", imperial: "8.3 × 11.7 in" },
+  { id: "a3", label: "A3", metric: "29.7 × 42 cm", imperial: "11.7 × 16.5 in" },
+  { id: "a2", label: "A2", metric: "42 × 59.4 cm", imperial: "16.5 × 23.4 in" },
+  { id: "a1", label: "A1", metric: "59.4 × 84.1 cm", imperial: "23.4 × 33.1 in" },
+  { id: "s30x40", label: '30 × 40″', metric: "76.2 × 101.6 cm", imperial: "30 × 40 in" },
 ];
 
 export const DEFAULT_SIZE: SizeId = "a3";
+
+export type FinishId = "classic" | "premium";
+
+export type Finish = {
+  id: FinishId;
+  label: string;
+  description: string;
+};
+
+export const FINISHES: readonly Finish[] = [
+  { id: "classic", label: "Classic", description: "Heavyweight matte poster stock" },
+  { id: "premium", label: "Premium Matte", description: "Museum-weight matte, heavier and smoother" },
+];
+
+export const DEFAULT_FINISH: FinishId = "classic";
+
+export type FrameId = "unframed" | "framed";
+
+export type FrameOption = {
+  id: FrameId;
+  label: string;
+  description: string;
+};
+
+export const FRAMES: readonly FrameOption[] = [
+  { id: "unframed", label: "Unframed", description: "Rolled in a tube" },
+  { id: "framed", label: "Framed", description: "Black wood frame, ready to hang" },
+];
+
+export const DEFAULT_FRAME: FrameId = "unframed";
+
+// Prices in USD by frame → size → finish, matching the published price list.
+const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
+  unframed: {
+    a4: { classic: 19.99, premium: 24.99 },
+    a3: { classic: 29.99, premium: 39.99 },
+    a2: { classic: 39.99, premium: 64.99 },
+    a1: { classic: 54.99, premium: 84.99 },
+    s30x40: { classic: 69.99, premium: 109.99 },
+  },
+  framed: {
+    a4: { classic: 39.99, premium: 44.99 },
+    a3: { classic: 54.99, premium: 64.99 },
+    a2: { classic: 89.99, premium: 114.99 },
+    a1: { classic: 129.99, premium: 159.99 },
+    s30x40: { classic: 159.99, premium: 199.99 },
+  },
+};
 
 export type Poster = {
   id: string;
@@ -113,16 +161,31 @@ export const POSTERS: readonly Poster[] = [
 /** Width over height of a cover; the covers don't all share one shape. */
 export const posterRatio = (poster: Poster) => poster.image.width / poster.image.height;
 
-export function priceFor(sizeId: SizeId): number {
-  return SIZES.find(size => size.id === sizeId)?.price ?? 0;
+export function priceFor(sizeId: SizeId, finishId: FinishId, frameId: FrameId): number {
+  return PRICES[frameId]?.[sizeId]?.[finishId] ?? 0;
 }
 
 export function sizeFor(sizeId: SizeId): PrintSize {
   return SIZES.find(size => size.id === sizeId) ?? SIZES[0];
 }
 
+export function finishFor(finishId: FinishId): Finish {
+  return FINISHES.find(finish => finish.id === finishId) ?? FINISHES[0];
+}
+
+export function frameFor(frameId: FrameId): FrameOption {
+  return FRAMES.find(frame => frame.id === frameId) ?? FRAMES[0];
+}
+
 export function posterFor(posterId: string): Poster | undefined {
   return POSTERS.find(poster => poster.id === posterId);
 }
 
-export const formatPrice = (amount: number) => `$${amount.toFixed(0)}`;
+/** The cheapest print across every size, finish and frame — the catalog's "From" price. */
+export const FROM_PRICE = Math.min(
+  ...SIZES.flatMap(size =>
+    FRAMES.flatMap(frame => FINISHES.map(finish => priceFor(size.id, finish.id, frame.id))),
+  ),
+);
+
+export const formatPrice = (amount: number) => `$${amount.toFixed(2)}`;

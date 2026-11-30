@@ -22,10 +22,11 @@ export function OrderSummary({ totals, shippingLabel }: { totals: OrderTotals; s
       <List hasDividers edge="flush">
         {totals.lines.map(line => {
           const poster = posterFor(line.posterId);
+          const rowKey = `${line.posterId}-${line.sizeId}-${line.finishId}-${line.frameId}`;
           return (
             <ListItem
-              key={`${line.posterId}-${line.sizeId}`}
-              itemKey={`${line.posterId}-${line.sizeId}`}
+              key={rowKey}
+              itemKey={rowKey}
               align="start"
               startContent={
                 poster ? (
@@ -39,7 +40,8 @@ export function OrderSummary({ totals, shippingLabel }: { totals: OrderTotals; s
               label={line.title}
               description={
                 <Text type="supporting" color="secondary">
-                  {line.sizeLabel} · {line.quantity} × {formatPrice(line.unitPrice)}
+                  {line.sizeLabel} · {line.finishLabel} · {line.frameLabel} · {line.quantity} ×{" "}
+                  {formatPrice(line.unitPrice)}
                 </Text>
               }
               endContent={
@@ -58,6 +60,7 @@ export function OrderSummary({ totals, shippingLabel }: { totals: OrderTotals; s
           amount={totals.subtotal}
         />
         <TotalRow label={`Shipping · ${shippingLabel}`} amount={totals.shipping} />
+        {totals.handling > 0 ? <TotalRow label="Framing & handling" amount={totals.handling} /> : null}
       </VStack>
       <Divider />
       <HStack justify="between" vAlign="center">

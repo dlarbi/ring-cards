@@ -14,7 +14,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
-import { formatPrice, posterFor, posterRatio, sizeFor } from "@/data/posters";
+import { finishFor, formatPrice, frameFor, posterFor, posterRatio, priceFor, sizeFor } from "@/data/posters";
 import { QuantityStepper } from "./QuantityStepper";
 import { useShop } from "./ShopProvider";
 
@@ -44,10 +44,18 @@ export function BagSheet() {
                 const poster = posterFor(line.posterId);
                 if (!poster) return null;
                 const size = sizeFor(line.sizeId);
+                const unitPrice = priceFor(line.sizeId, line.finishId, line.frameId);
+                const lineKey = {
+                  posterId: line.posterId,
+                  sizeId: line.sizeId,
+                  finishId: line.finishId,
+                  frameId: line.frameId,
+                };
+                const rowKey = `${line.posterId}-${line.sizeId}-${line.finishId}-${line.frameId}`;
                 return (
                   <ListItem
-                    key={`${line.posterId}-${line.sizeId}`}
-                    itemKey={`${line.posterId}-${line.sizeId}`}
+                    key={rowKey}
+                    itemKey={rowKey}
                     align="start"
                     startContent={
                       <VStack width={56}>
@@ -64,27 +72,28 @@ export function BagSheet() {
                     description={
                       <VStack gap={2}>
                         <Text type="supporting" color="secondary">
-                          {size.label} · {size.metric} · {formatPrice(size.price)} each
+                          {size.label} · {finishFor(line.finishId).label} · {frameFor(line.frameId).label} ·{" "}
+                          {formatPrice(unitPrice)} each
                         </Text>
                         <HStack gap={2} vAlign="center" wrap="wrap">
                           <QuantityStepper
                             size="sm"
                             value={line.quantity}
-                            onChange={quantity => setQuantity(line.posterId, line.sizeId, quantity)}
+                            onChange={quantity => setQuantity(lineKey, quantity)}
                             label={`Quantity of ${poster.title}, ${size.label}`}
                           />
                           <Button
                             label="Remove"
                             variant="ghost"
                             size="sm"
-                            onClick={() => removeFromBag(line.posterId, line.sizeId)}
+                            onClick={() => removeFromBag(lineKey)}
                           />
                         </HStack>
                       </VStack>
                     }
                     endContent={
                       <Text weight="semibold" hasTabularNumbers>
-                        {formatPrice(size.price * line.quantity)}
+                        {formatPrice(unitPrice * line.quantity)}
                       </Text>
                     }
                   />

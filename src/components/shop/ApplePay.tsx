@@ -1,19 +1,30 @@
 "use client";
 
-import type { CSSProperties, SVGProps } from "react";
-import { HStack, VStack } from "@astryxdesign/core/Layout";
-import { BottomSheet } from "@astryxdesign/core/BottomSheet";
+import { useEffect, useState, type SVGProps } from "react";
+import {
+  Elements,
+  ExpressCheckoutElement,
+  PaymentElement,
+  useElements,
+  useStripe,
+} from "@stripe/react-stripe-js";
+import { VStack } from "@astryxdesign/core/Layout";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Center } from "@astryxdesign/core/Center";
-import { Divider } from "@astryxdesign/core/Divider";
-import { Icon } from "@astryxdesign/core/Icon";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { countryLabel, shippingMethodFor, type ShippingAddress, type ShippingMethodId } from "@/data/checkout";
-import { formatPrice } from "@/data/posters";
+import {
+  CURRENCY,
+  shippingMethodFor,
+  toMinorUnits,
+  type CheckoutPayload,
+  type CreateIntentResponse,
+  type Order,
+  type OrderTotals,
+} from "@/data/checkout";
+import { getStripePromise, hasStripePublishableKey } from "@/lib/stripeClient";
+import { clearPendingCheckout, finalizeOrder, savePendingCheckout } from "./pay";
+import styles from "./shop.module.css";
 
 export function AppleLogo(props: SVGProps<SVGSVGElement>) {
   return (
@@ -23,126 +34,243 @@ export function AppleLogo(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-// Apple Pay's brand button is black with a white mark in sentence case, whatever the theme's buttons do.
-const applePayStyle: CSSProperties = {
-  backgroundColor: "var(--color-background-inverted)",
-  borderColor: "var(--color-background-inverted)",
-  color: "var(--color-on-dark)",
-  textTransform: "none",
-  letterSpacing: "normal",
+const stripePromise = getStripePromise();
+
+function hasWalletButtons(methods: unknown): boolean {
+  if (!methods || typeof methods !== "object") return false;
+  return Object.values(methods as Record<string, unknown>).some(Boolean);
+}
+
+type ApplePayCheckoutProps = {
+  payload: CheckoutPayload;
+  totals: OrderTotals;
+  canPay: () => boolean;
+  onPaid: (order: Order) => void;
+  onError: (message: string) => void;
+  onProcessingChange?: (isProcessing: boolean) => void;
+  onWalletUnavailable?: () => void;
 };
 
-type ApplePayButtonProps = {
-  label: string;
-  text?: string;
-  type?: "button" | "submit";
-  onClick?: () => void;
-  isLoading?: boolean;
-};
+async function createAndConfirm(
+  stripe: NonNullable<ReturnType<typeof useStripe>>,
+  elements: NonNullable<ReturnType<typeof useElements>>,
+  payload: CheckoutPayload,
+): Promise<Order> {
+  const { error: submitError } = await elements.submit();
+  if (submitError) throw new Error(submitError.message ?? "Check your payment details and try again.");
 
-export function ApplePayButton({ label, text = "Pay", type = "button", onClick, isLoading }: ApplePayButtonProps) {
+  const response = await fetch("/api/pay/intent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const intent = (await response.json()) as CreateIntentResponse;
+  if (intent.status !== "ready") throw new Error(intent.message);
+
+  savePendingCheckout(payload);
+
+  const { error } = await stripe.confirmPayment({
+    elements,
+    clientSecret: intent.clientSecret,
+    confirmParams: {
+      return_url: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/checkout/confirmation`,
+    },
+    redirect: "if_required",
+  });
+  if (error) throw new Error(error.message ?? "Payment didn't go through.");
+
+  const order = await finalizeOrder(intent.paymentIntentId, payload);
+  clearPendingCheckout();
+  return order;
+}
+
+function CheckoutPayments({ payload, totals, canPay, onPaid, onError, onProcessingChange, onWalletUnavailable }: ApplePayCheckoutProps) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [walletsReady, setWalletsReady] = useState(false);
+  const [cardReady, setCardReady] = useState(false);
+  const [mountError, setMountError] = useState<string | null>(null);
+  const [cardBusy, setCardBusy] = useState(false);
+
+  const method = shippingMethodFor(payload.shippingMethod);
+  const lineItems = [
+    { name: `Prints · ${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"}`, amount: toMinorUnits(totals.subtotal) },
+    { name: `Shipping · ${method.label}`, amount: toMinorUnits(totals.shipping) },
+    ...(totals.handling > 0 ? [{ name: "Framing & handling", amount: toMinorUnits(totals.handling) }] : []),
+  ];
+
+  const host = typeof window !== "undefined" ? window.location.hostname : "your HTTPS host";
+  const showPay = cardReady && Boolean(stripe && elements) && !mountError;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!cardReady && !mountError) {
+        setMountError("Card fields are taking too long to load. Hard-refresh this page.");
+      }
+    }, 15000);
+    return () => window.clearTimeout(timer);
+  }, [cardReady, mountError]);
+
+  const payWithCard = async () => {
+    if (!canPay() || !stripe || !elements || cardBusy || !cardReady) return;
+    setCardBusy(true);
+    onProcessingChange?.(true);
+    try {
+      const order = await createAndConfirm(stripe, elements, payload);
+      onPaid(order);
+    } catch (error) {
+      onError(error instanceof Error && error.message ? error.message : "Try again in a moment.");
+      onProcessingChange?.(false);
+      setCardBusy(false);
+    }
+  };
+
   return (
-    <Button
-      label={label}
-      type={type}
-      variant="primary"
-      size="lg"
-      width="100%"
-      icon={<Icon icon={AppleLogo} color="inherit" />}
-      isLoading={isLoading}
-      onClick={onClick}
-      style={applePayStyle}>
-      {text}
-    </Button>
+    <VStack gap={4}>
+      <VStack gap={2} className={styles.expressCheckout}>
+        <ExpressCheckoutElement
+          options={{
+            buttonType: { applePay: "buy", googlePay: "buy" },
+            buttonTheme: { applePay: "black", googlePay: "black" },
+            buttonHeight: 48,
+            layout: { maxColumns: 1, maxRows: 2, overflow: "auto" },
+            paymentMethods: {
+              applePay: "always",
+              googlePay: "always",
+              link: "never",
+              paypal: "never",
+              amazonPay: "never",
+            },
+          }}
+          onReady={({ availablePaymentMethods }) => {
+            const ready = hasWalletButtons(availablePaymentMethods);
+            setWalletsReady(ready);
+            if (!ready) onWalletUnavailable?.();
+          }}
+          onAvailablePaymentMethodsChange={({ paymentMethods }) => {
+            const ready = hasWalletButtons(paymentMethods);
+            setWalletsReady(ready);
+            if (!ready) onWalletUnavailable?.();
+          }}
+          onLoadError={({ error }) => {
+            setWalletsReady(false);
+            onWalletUnavailable?.();
+            console.warn("[Ring Cards] Express Checkout load error:", error.message);
+          }}
+          onClick={event => {
+            if (canPay()) event.resolve({ lineItems });
+            else event.reject();
+          }}
+          onCancel={() => onProcessingChange?.(false)}
+          onConfirm={async () => {
+            if (!stripe || !elements) return;
+            onProcessingChange?.(true);
+            try {
+              const order = await createAndConfirm(stripe, elements, payload);
+              onPaid(order);
+            } catch (error) {
+              onError(error instanceof Error && error.message ? error.message : "Try again in a moment.");
+              onProcessingChange?.(false);
+            }
+          }}
+        />
+      </VStack>
+
+      {!walletsReady ? (
+        <Banner
+          status="info"
+          title="Apple Pay"
+          description={`Shows in Safari with a Wallet card once “${host}” is registered under Stripe → Payment method domains. Card payment is below.`}
+        />
+      ) : (
+        <Text type="supporting" color="secondary">
+          Or pay by card
+        </Text>
+      )}
+
+      <VStack gap={3} className={styles.cardPayment}>
+        <PaymentElement
+          options={{
+            layout: "tabs",
+            wallets: { applePay: "never", googlePay: "never", link: "never" },
+            paymentMethodOrder: ["card"],
+          }}
+          onReady={() => {
+            setCardReady(true);
+            setMountError(null);
+          }}
+          onLoadError={({ error }) => {
+            setCardReady(false);
+            setMountError(error.message ?? "Card fields couldn't load. Hard-refresh and try again.");
+          }}
+        />
+      </VStack>
+
+      {mountError ? <Banner status="error" title="Payment form didn't load" description={mountError} /> : null}
+
+      {!cardReady && !mountError ? <Spinner size="md" label="Loading card fields…" /> : null}
+
+      {showPay ? (
+        <Button
+          label={cardBusy ? "Paying…" : `Pay ${totals.total.toLocaleString("en-US", { style: "currency", currency: "USD" })}`}
+          variant="primary"
+          size="lg"
+          width="100%"
+          isDisabled={cardBusy || !stripe}
+          onClick={() => {
+            void payWithCard();
+          }}
+        />
+      ) : null}
+    </VStack>
   );
 }
 
-export type PaymentState = "idle" | "processing" | "succeeded" | "failed";
+/** Express Checkout (Apple Pay) + card-only Payment Element. Never shows a lone Pay button. */
+export function ApplePayCheckout(props: ApplePayCheckoutProps) {
+  const [stripeLoadError, setStripeLoadError] = useState<string | null>(null);
 
-type ApplePaySheetProps = {
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  address: ShippingAddress;
-  shippingMethod: ShippingMethodId;
-  total: number;
-  state: PaymentState;
-  error: string | null;
-  onPay: () => void;
-};
+  useEffect(() => {
+    let cancelled = false;
+    stripePromise
+      .then(stripe => {
+        if (!cancelled && !stripe) setStripeLoadError("Stripe.js returned no client. Check the publishable key.");
+      })
+      .catch(error => {
+        if (!cancelled) setStripeLoadError(error instanceof Error ? error.message : "Stripe.js failed to load.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-/** Stands in for the Apple Pay payment sheet: same facts, a simulated authorisation. */
-export function ApplePaySheet({ isOpen, onOpenChange, address, shippingMethod, total, state, error, onPay }: ApplePaySheetProps) {
-  const method = shippingMethodFor(shippingMethod);
-  const isBusy = state === "processing" || state === "succeeded";
+  if (!hasStripePublishableKey) {
+    return (
+      <Banner
+        status="warning"
+        title="Payments aren't connected yet"
+        description="Add your Stripe publishable key to .env.local to turn on checkout (see APPLE_PAY_SETUP.md)."
+      />
+    );
+  }
+
+  if (stripeLoadError) {
+    return <Banner status="error" title="Stripe didn't load" description={stripeLoadError} />;
+  }
+
+  const amount = Math.max(toMinorUnits(props.totals.total), 50);
 
   return (
-    <BottomSheet
-      isOpen={isOpen}
-      onOpenChange={next => {
-        if (!isBusy) onOpenChange(next);
-      }}
-      label="Apple Pay"
-      padding={5}>
-      {state === "succeeded" ? (
-        <Center axis="both" minHeight={280}>
-          <VStack gap={3} hAlign="center">
-            <Icon icon={CheckCircleIcon} size="lg" color="success" />
-            <Text type="large" weight="bold">
-              Done
-            </Text>
-            <Text color="secondary">Opening your receipt…</Text>
-          </VStack>
-        </Center>
-      ) : (
-        <VStack gap={5}>
-          <HStack justify="between" vAlign="center">
-            <HStack gap={1} vAlign="center">
-              <Icon icon={AppleLogo} size="lg" />
-              <Text type="large" weight="bold">
-                Pay
-              </Text>
-            </HStack>
-            <IconButton
-              label="Cancel Apple Pay"
-              icon={<Icon icon="close" />}
-              variant="ghost"
-              isDisabled={isBusy}
-              onClick={() => onOpenChange(false)}
-            />
-          </HStack>
-
-          <MetadataList>
-            <MetadataListItem label="Ship to">
-              {address.name}, {address.line1}
-              {address.line2 ? `, ${address.line2}` : ""}, {address.city} {address.postalCode}, {countryLabel(address.country)}
-            </MetadataListItem>
-            <MetadataListItem label="Delivery">
-              {method.label} · {formatPrice(method.price)}
-            </MetadataListItem>
-            <MetadataListItem label="Contact">{address.email}</MetadataListItem>
-          </MetadataList>
-
-          <Divider />
-
-          <HStack justify="between" vAlign="center">
-            <Text weight="bold">Pay Ring Cards</Text>
-            <Text type="large" weight="bold" hasTabularNumbers>
-              {formatPrice(total)}
-            </Text>
-          </HStack>
-
-          {state === "failed" && error ? (
-            <Banner status="error" title="Payment didn't go through" description={error} />
-          ) : null}
-
-          <ApplePayButton
-            label={`Confirm ${formatPrice(total)} with Apple Pay`}
-            text={`Pay ${formatPrice(total)}`}
-            isLoading={state === "processing"}
-            onClick={onPay}
-          />
-        </VStack>
-      )}
-    </BottomSheet>
+    <Elements
+      stripe={stripePromise}
+      options={{
+        mode: "payment",
+        amount,
+        currency: CURRENCY,
+        // Card only. Keep options minimal — a long exclude list previously blanked the whole Payment section.
+        allowedPaymentMethodTypes: ["card"],
+      }}>
+      <CheckoutPayments {...props} />
+    </Elements>
   );
 }

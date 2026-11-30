@@ -8,7 +8,10 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
+import { Card } from "@astryxdesign/core/Card";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Link } from "@astryxdesign/core/Link";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
@@ -17,12 +20,19 @@ import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowLeftIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
 import { SHIPPING_METHODS } from "@/data/checkout";
 import {
+  DEFAULT_FINISH,
+  DEFAULT_FRAME,
   DEFAULT_SIZE,
   POSTERS,
+  finishFor,
   formatPrice,
+  frameFor,
   posterFor,
   posterRatio,
+  priceFor,
   sizeFor,
+  type FinishId,
+  type FrameId,
   type Poster,
   type SizeId,
 } from "@/data/posters";
@@ -47,7 +57,7 @@ function MoreCovers({ poster }: { poster: Poster }) {
       </Heading>
       <Grid columns={{ minWidth: 140, max: MORE_COUNT }} gap={4} align="start">
         {nextCovers(poster).map(other => (
-          <ClickableCard key={other.id} label={`${other.title} — view print`} href={`/poster/${other.id}`} padding={0}>
+          <Card key={other.id} padding={0} className={styles.coverFrame}>
             <AspectRatio ratio={posterRatio(other)} fit="cover">
               <Image src={other.image} alt="" fill placeholder="blur" sizes="(min-width: 900px) 260px, 45vw" />
             </AspectRatio>
@@ -57,7 +67,10 @@ function MoreCovers({ poster }: { poster: Poster }) {
                 {other.place} · {other.date}
               </Text>
             </VStack>
-          </ClickableCard>
+            <Link href={`/poster/${other.id}`} color="inherit" display="block" className={styles.stretchedLink}>
+              <VisuallyHidden>{other.title} — view print</VisuallyHidden>
+            </Link>
+          </Card>
         ))}
       </Grid>
     </VStack>
@@ -68,9 +81,12 @@ export function ProductView({ posterId }: { posterId: string }) {
   const poster = posterFor(posterId) ?? POSTERS[0];
   const addToBag = useAddToBag();
   const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE);
+  const [finishId, setFinishId] = useState<FinishId>(DEFAULT_FINISH);
+  const [frameId, setFrameId] = useState<FrameId>(DEFAULT_FRAME);
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
   const size = sizeFor(sizeId);
+  const unitPrice = priceFor(sizeId, finishId, frameId);
 
   return (
     <>
@@ -126,10 +142,10 @@ export function ProductView({ posterId }: { posterId: string }) {
                       </Text>
                       <HStack gap={2} vAlign="end">
                         <Text type="large" weight="bold" hasTabularNumbers>
-                          {formatPrice(size.price)}
+                          {formatPrice(unitPrice)}
                         </Text>
                         <Text color="secondary">
-                          {size.label} · {size.metric}
+                          {size.label} · {finishFor(finishId).label} · {frameFor(frameId).label}
                         </Text>
                       </HStack>
                     </VStack>
@@ -138,20 +154,26 @@ export function ProductView({ posterId }: { posterId: string }) {
                       posterTitle={poster.title}
                       sizeId={sizeId}
                       onSizeChange={setSizeId}
+                      finishId={finishId}
+                      onFinishChange={setFinishId}
+                      frameId={frameId}
+                      onFrameChange={setFrameId}
                       quantity={quantity}
                       onQuantityChange={setQuantity}
                     />
 
                     <VStack gap={2}>
                       <Button
-                        label={`Add to bag — ${formatPrice(size.price * quantity)}`}
+                        label={`Add to bag — ${formatPrice(unitPrice * quantity)}`}
                         variant="primary"
                         size="lg"
                         width="100%"
-                        onClick={() => addToBag({ posterId: poster.id, sizeId, quantity })}
+                        onClick={() => addToBag({ posterId: poster.id, sizeId, finishId, frameId, quantity })}
                       />
                       <Text type="supporting" color="secondary" textWrap="pretty">
-                        Printed to order on heavyweight matte stock and shipped rolled.
+                        {frameId === "framed"
+                          ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
+                          : "Printed to order on heavyweight matte stock and shipped rolled."}
                       </Text>
                     </VStack>
 
@@ -184,7 +206,8 @@ export function ProductView({ posterId }: { posterId: string }) {
                         }>
                         <VStack gap={2}>
                           <Text textWrap="pretty">
-                            Printed edge to edge on heavyweight matte stock, then rolled in a tube.
+                            Printed edge to edge on heavyweight matte stock. Unframed prints ship rolled in a tube;
+                            framed prints come in a black wood frame and ship boxed, with handling added at checkout.
                           </Text>
                           <Text color="secondary">
                             {SHIPPING_METHODS.map(method => `${method.label} ${formatPrice(method.price)}`).join(" · ")}{" "}

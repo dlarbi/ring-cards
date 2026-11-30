@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Center } from "@astryxdesign/core/Center";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -12,17 +13,53 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { CheckBadgeIcon } from "@heroicons/react/24/solid";
 import { ReceiptPercentIcon } from "@heroicons/react/24/outline";
-import { countryLabel, shippingMethodFor } from "@/data/checkout";
+import { countryLabel, shippingMethodFor, type Order } from "@/data/checkout";
 import { formatPrice } from "@/data/posters";
 import { OrderSummary } from "./OrderSummary";
-import { useLastOrder } from "./lastOrder";
+import { useShop } from "./ShopProvider";
+import { clearPendingCheckout, finalizeOrder, readPendingCheckout } from "./pay";
+import { saveLastOrder, useLastOrder } from "./lastOrder";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
 export function OrderConfirmation() {
-  const order = useLastOrder();
+  const stored = useLastOrder();
+  const { clearBag } = useShop();
+  const [recovered, setRecovered] = useState<Order | null>(null);
+  const [isRecovering, setRecovering] = useState(false);
+  const hasStarted = useRef(false);
 
-  if (order === undefined) {
+  // If the wallet sent the shopper back via redirect, there's no stored receipt
+  // yet: verify the PaymentIntent from the URL and build the order from it.
+  useEffect(() => {
+    if (stored || recovered || hasStarted.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const paymentIntentId = params.get("payment_intent");
+    const pending = readPendingCheckout();
+    if (!paymentIntentId || params.get("redirect_status") !== "succeeded" || !pending) return;
+    hasStarted.current = true;
+
+    const recover = async () => {
+      setRecovering(true);
+      try {
+        const order = await finalizeOrder(paymentIntentId, pending);
+        saveLastOrder(order);
+        clearPendingCheckout();
+        clearBag();
+        setRecovered(order);
+      } catch {
+        // Verification failed; fall through to the empty state.
+      } finally {
+        setRecovering(false);
+      }
+    };
+
+    void recover();
+  }, [stored, recovered, clearBag]);
+
+  const order = recovered ?? stored;
+
+  if (order === undefined || isRecovering) {
     return (
       <Center axis="both" minHeight="60vh">
         <Spinner size="lg" label="Loading your receipt…" />
@@ -65,7 +102,7 @@ export function OrderConfirmation() {
                 Order {order.id}
               </Heading>
               <Text type="large" textWrap="pretty">
-                Thanks, {firstName}. Apple Pay approved {formatPrice(order.total)}.
+                Thanks, {firstName}. {order.payment.wallet} approved {formatPrice(order.total)}.
               </Text>
             </VStack>
 
@@ -87,7 +124,10 @@ export function OrderConfirmation() {
                   {method.label} · {method.description}
                 </MetadataListItem>
                 <MetadataListItem label="Contact">{address.email}</MetadataListItem>
-                <MetadataListItem label="Paid with">Apple Pay</MetadataListItem>
+                <MetadataListItem label="Paid with">
+                  {order.payment.wallet}
+                  {order.payment.last4 ? ` · ${order.payment.brand} •••• ${order.payment.last4}` : ""}
+                </MetadataListItem>
               </MetadataList>
             </Card>
 

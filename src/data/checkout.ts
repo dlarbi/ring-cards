@@ -1,8 +1,27 @@
-import { POSTERS, SIZES, posterFor, priceFor, sizeFor, type SizeId } from "./posters";
+import {
+  FINISHES,
+  FRAMES,
+  POSTERS,
+  SIZES,
+  finishFor,
+  frameFor,
+  posterFor,
+  priceFor,
+  sizeFor,
+  type FinishId,
+  type FrameId,
+  type SizeId,
+} from "./posters";
 
 export const MAX_QUANTITY = 10;
 
-export type BagLine = { posterId: string; sizeId: SizeId; quantity: number };
+export type BagLine = {
+  posterId: string;
+  sizeId: SizeId;
+  finishId: FinishId;
+  frameId: FrameId;
+  quantity: number;
+};
 
 export type ShippingMethodId = "standard" | "express";
 
@@ -11,11 +30,13 @@ export type ShippingMethod = {
   label: string;
   description: string;
   price: number;
+  /** Added per framed print, which ships boxed rather than rolled. */
+  framedHandling: number;
 };
 
 export const SHIPPING_METHODS: readonly ShippingMethod[] = [
-  { id: "standard", label: "Standard", description: "Tracked, rolled in a tube", price: 8 },
-  { id: "express", label: "Express", description: "Priority handling, tracked", price: 20 },
+  { id: "standard", label: "Standard", description: "Tracked, rolled in a tube", price: 8, framedHandling: 15 },
+  { id: "express", label: "Express", description: "Priority handling, tracked", price: 20, framedHandling: 25 },
 ];
 
 export const COUNTRIES = [
@@ -83,13 +104,21 @@ export function countryLabel(code: CountryCode): string {
   return COUNTRIES.find(country => country.value === code)?.label ?? code;
 }
 
-export type OrderLine = BagLine & { title: string; sizeLabel: string; unitPrice: number };
+export type OrderLine = BagLine & {
+  title: string;
+  sizeLabel: string;
+  finishLabel: string;
+  frameLabel: string;
+  unitPrice: number;
+};
 
 export type OrderTotals = {
   lines: OrderLine[];
   itemCount: number;
   subtotal: number;
   shipping: number;
+  /** Framed prints ship boxed; this is their added handling, 0 when nothing is framed. */
+  handling: number;
   total: number;
 };
 
@@ -98,45 +127,103 @@ export function isValidLine(line: unknown): line is BagLine {
   return (
     POSTERS.some(poster => poster.id === candidate?.posterId) &&
     SIZES.some(size => size.id === candidate?.sizeId) &&
+    FINISHES.some(finish => finish.id === candidate?.finishId) &&
+    FRAMES.some(frame => frame.id === candidate?.frameId) &&
     Number.isInteger(candidate?.quantity) &&
     (candidate?.quantity ?? 0) >= 1 &&
     (candidate?.quantity ?? 0) <= MAX_QUANTITY
   );
 }
 
-/** Prices a bag from the catalog, so the page and the payment stub agree on every total. */
+/** Prices a bag from the catalog, so the page and the payment routes agree on every total. */
 export function priceOrder(lines: readonly BagLine[], methodId: ShippingMethodId): OrderTotals {
   const priced = lines.map(line => ({
     ...line,
     title: posterFor(line.posterId)?.title ?? line.posterId,
     sizeLabel: sizeFor(line.sizeId).label,
-    unitPrice: priceFor(line.sizeId),
+    finishLabel: finishFor(line.finishId).label,
+    frameLabel: frameFor(line.frameId).label,
+    unitPrice: priceFor(line.sizeId, line.finishId, line.frameId),
   }));
   const subtotal = priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-  const shipping = priced.length > 0 ? shippingMethodFor(methodId).price : 0;
+  const method = shippingMethodFor(methodId);
+  const framedUnits = priced.reduce((sum, line) => (line.frameId === "framed" ? sum + line.quantity : sum), 0);
+  const shipping = priced.length > 0 ? method.price : 0;
+  const handling = framedUnits * method.framedHandling;
   return {
     lines: priced,
     itemCount: priced.reduce((sum, line) => sum + line.quantity, 0),
     subtotal,
     shipping,
-    total: subtotal + shipping,
+    handling,
+    total: subtotal + shipping + handling,
   };
 }
 
-export type PaymentRequest = {
+/** Stripe charges in the smallest currency unit; USD prices are dollars, so ×100 to cents. */
+export const CURRENCY = "usd";
+export const toMinorUnits = (amount: number) => Math.round(amount * 100);
+
+/** The bag and address the client sends to the payment routes. */
+export type CheckoutPayload = {
   lines: BagLine[];
   shippingMethod: ShippingMethodId;
   address: ShippingAddress;
-  /** Stand-in for the Apple Pay payment token; the stub only checks that it is present. */
-  paymentToken: string;
 };
+
+/** Finalising a payment also carries the PaymentIntent the wallet authorised. */
+export type FinalizeRequest = CheckoutPayload & { paymentIntentId: string };
+
+export type CreateIntentResponse =
+  | { status: "ready"; clientSecret: string; paymentIntentId: string; amount: number; currency: string }
+  | { status: "failed"; message: string };
+
+export type FinalizeResponse =
+  | { status: "succeeded"; order: Order }
+  | { status: "failed"; message: string };
 
 export type Order = OrderTotals & {
   id: string;
   createdAt: string;
   address: ShippingAddress;
   shippingMethod: ShippingMethodId;
-  payment: { method: "apple_pay"; card: string; isSimulated: true };
+  payment: {
+    /** Wallet that authorised the charge, e.g. "Apple Pay" or "Google Pay". */
+    wallet: string;
+    /** Card network brand, e.g. "Visa". */
+    brand: string;
+    /** Last four digits of the card behind the wallet. */
+    last4: string;
+  };
 };
 
-export type PaymentResponse = { status: "succeeded"; order: Order } | { status: "failed"; message: string };
+type ValidCheckout = {
+  ok: true;
+  lines: BagLine[];
+  shippingMethod: ShippingMethodId;
+  address: ShippingAddress;
+  totals: OrderTotals;
+};
+
+/**
+ * Shared server-side guard for the payment routes: checks the bag and address,
+ * prices them from the catalog, and returns the trusted totals. Both the
+ * intent and finalise routes price here so the amount is never taken from the client.
+ */
+export function validateCheckout(body: Partial<CheckoutPayload>): ValidCheckout | { ok: false; message: string } {
+  const lines = Array.isArray(body.lines) ? body.lines : [];
+  if (lines.length === 0) return { ok: false, message: "The bag is empty." };
+  if (!lines.every(isValidLine)) return { ok: false, message: "The bag has a poster or size we don't sell." };
+
+  const shippingMethod = SHIPPING_METHODS.find(method => method.id === body.shippingMethod)?.id;
+  if (!shippingMethod) return { ok: false, message: "Choose a delivery option." };
+
+  const address: ShippingAddress = { ...EMPTY_ADDRESS };
+  for (const field of Object.keys(EMPTY_ADDRESS) as ShippingField[]) {
+    const value = body.address?.[field];
+    if (typeof value === "string") Object.assign(address, { [field]: value.trim() });
+  }
+  if (Object.keys(addressProblems(address)).length > 0) return { ok: false, message: "The shipping address is incomplete." };
+
+  return { ok: true, lines: lines as BagLine[], shippingMethod, address, totals: priceOrder(lines as BagLine[], shippingMethod) };
+}

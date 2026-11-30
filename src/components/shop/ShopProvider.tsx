@@ -11,40 +11,47 @@ import {
   type ReactNode,
 } from "react";
 import { MAX_QUANTITY, type BagLine } from "@/data/checkout";
-import { POSTERS, SIZES, priceFor, type SizeId } from "@/data/posters";
+import { FINISHES, FRAMES, POSTERS, SIZES, priceFor, type FinishId, type FrameId, type SizeId } from "@/data/posters";
 
 export { MAX_QUANTITY, type BagLine };
-const STORAGE_KEY = "ring-cards.bag.v1";
+// v2: lines now carry a finish and a frame, so the older flat shape is dropped on load.
+const STORAGE_KEY = "ring-cards.bag.v2";
+
+/** Identifies a line by every option that changes its price. */
+type LineKey = { posterId: string; sizeId: SizeId; finishId: FinishId; frameId: FrameId };
 
 type BagState = { lines: BagLine[]; isLoaded: boolean };
 
 type BagAction =
   | { type: "load"; lines: BagLine[] }
   | { type: "add"; line: BagLine }
-  | { type: "set"; posterId: string; sizeId: SizeId; quantity: number }
-  | { type: "remove"; posterId: string; sizeId: SizeId }
+  | { type: "set"; key: LineKey; quantity: number }
+  | { type: "remove"; key: LineKey }
   | { type: "clear" };
 
 const clampQuantity = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(quantity)));
-const sameLine = (line: BagLine, posterId: string, sizeId: SizeId) =>
-  line.posterId === posterId && line.sizeId === sizeId;
+const sameLine = (line: BagLine, key: LineKey) =>
+  line.posterId === key.posterId &&
+  line.sizeId === key.sizeId &&
+  line.finishId === key.finishId &&
+  line.frameId === key.frameId;
 
 function linesReducer(lines: BagLine[], action: Exclude<BagAction, { type: "load" }>): BagLine[] {
   switch (action.type) {
     case "add": {
-      const { posterId, sizeId, quantity } = action.line;
-      const existing = lines.find(line => sameLine(line, posterId, sizeId));
-      if (!existing) return [...lines, { posterId, sizeId, quantity: clampQuantity(quantity) }];
+      const { quantity, ...key } = action.line;
+      const existing = lines.find(line => sameLine(line, key));
+      if (!existing) return [...lines, { ...key, quantity: clampQuantity(quantity) }];
       return lines.map(line =>
         line === existing ? { ...line, quantity: clampQuantity(line.quantity + quantity) } : line,
       );
     }
     case "set":
       return lines.map(line =>
-        sameLine(line, action.posterId, action.sizeId) ? { ...line, quantity: clampQuantity(action.quantity) } : line,
+        sameLine(line, action.key) ? { ...line, quantity: clampQuantity(action.quantity) } : line,
       );
     case "remove":
-      return lines.filter(line => !sameLine(line, action.posterId, action.sizeId));
+      return lines.filter(line => !sameLine(line, action.key));
     case "clear":
       return [];
   }
@@ -73,6 +80,8 @@ function readStoredBag(): BagLine[] {
         (line): line is BagLine =>
           POSTERS.some(poster => poster.id === line?.posterId) &&
           SIZES.some(size => size.id === line?.sizeId) &&
+          FINISHES.some(finish => finish.id === line?.finishId) &&
+          FRAMES.some(frame => frame.id === line?.frameId) &&
           Number.isFinite(line?.quantity),
       )
       .map(line => ({ ...line, quantity: clampQuantity(line.quantity) }));
@@ -88,8 +97,8 @@ type ShopContextValue = {
   itemCount: number;
   subtotal: number;
   addToBag: (line: BagLine) => void;
-  setQuantity: (posterId: string, sizeId: SizeId, quantity: number) => void;
-  removeFromBag: (posterId: string, sizeId: SizeId) => void;
+  setQuantity: (key: LineKey, quantity: number) => void;
+  removeFromBag: (key: LineKey) => void;
   clearBag: () => void;
   activePosterId: string | null;
   openPoster: (posterId: string) => void;
@@ -119,14 +128,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }, [isLoaded, lines]);
 
   const addToBag = useCallback((line: BagLine) => dispatch({ type: "add", line }), []);
-  const setQuantity = useCallback(
-    (posterId: string, sizeId: SizeId, quantity: number) => dispatch({ type: "set", posterId, sizeId, quantity }),
-    [],
-  );
-  const removeFromBag = useCallback(
-    (posterId: string, sizeId: SizeId) => dispatch({ type: "remove", posterId, sizeId }),
-    [],
-  );
+  const setQuantity = useCallback((key: LineKey, quantity: number) => dispatch({ type: "set", key, quantity }), []);
+  const removeFromBag = useCallback((key: LineKey) => dispatch({ type: "remove", key }), []);
   const clearBag = useCallback(() => dispatch({ type: "clear" }), []);
   const openPoster = useCallback((posterId: string) => setActivePosterId(posterId), []);
   const closePoster = useCallback(() => setActivePosterId(null), []);
@@ -136,7 +139,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       isReady: isLoaded,
       lines,
       itemCount: lines.reduce((total, line) => total + line.quantity, 0),
-      subtotal: lines.reduce((total, line) => total + priceFor(line.sizeId) * line.quantity, 0),
+      subtotal: lines.reduce((total, line) => total + priceFor(line.sizeId, line.finishId, line.frameId) * line.quantity, 0),
       addToBag,
       setQuantity,
       removeFromBag,

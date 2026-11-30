@@ -1,59 +1,91 @@
+import type Stripe from "stripe";
 import {
-  EMPTY_ADDRESS,
-  SHIPPING_METHODS,
-  addressProblems,
-  isValidLine,
-  priceOrder,
+  toMinorUnits,
+  validateCheckout,
+  type FinalizeRequest,
+  type FinalizeResponse,
   type Order,
-  type PaymentRequest,
-  type PaymentResponse,
-  type ShippingAddress,
 } from "@/data/checkout";
-
-/** Long enough for the wallet sheet's processing state to read as real. */
-const PROCESSING_MS = 900;
+import { getStripe, hasStripeSecret } from "@/lib/stripe";
 
 const fail = (message: string, status = 400) =>
-  Response.json({ status: "failed", message } satisfies PaymentResponse, { status });
+  Response.json({ status: "failed", message } satisfies FinalizeResponse, { status });
+
+const WALLET_LABELS: Record<string, string> = {
+  apple_pay: "Apple Pay",
+  google_pay: "Google Pay",
+  link: "Link",
+};
+
+const BRAND_LABELS: Record<string, string> = {
+  visa: "Visa",
+  mastercard: "Mastercard",
+  amex: "Amex",
+  discover: "Discover",
+  diners: "Diners Club",
+  jcb: "JCB",
+  unionpay: "UnionPay",
+};
+
+function labelBrand(brand: string | null | undefined): string {
+  if (!brand) return "Card";
+  return BRAND_LABELS[brand] ?? brand.charAt(0).toUpperCase() + brand.slice(1);
+}
 
 /**
- * Payment stub for the demo checkout. It never contacts Apple or a card network:
- * it validates the bag and address, prices them from the catalog and approves.
+ * Finalises a checkout after the wallet (Apple Pay / Google Pay) authorises it.
+ * It re-prices the bag from the catalog, then confirms with Stripe that the
+ * PaymentIntent actually succeeded and collected that exact amount before it
+ * builds the receipt — the order is only ever created from verified facts.
  */
 export async function POST(request: Request) {
-  let body: Partial<PaymentRequest>;
+  if (!hasStripeSecret()) return fail("Payments aren't configured yet.", 503);
+
+  let body: Partial<FinalizeRequest>;
   try {
     body = await request.json();
   } catch {
     return fail("Send the order as JSON.");
   }
 
-  const lines = Array.isArray(body.lines) ? body.lines : [];
-  if (lines.length === 0) return fail("The bag is empty.");
-  if (!lines.every(isValidLine)) return fail("The bag has a poster or size we don't sell.");
-
-  const shippingMethod = SHIPPING_METHODS.find(method => method.id === body.shippingMethod)?.id;
-  if (!shippingMethod) return fail("Choose a delivery option.");
-
-  const address: ShippingAddress = { ...EMPTY_ADDRESS };
-  for (const field of Object.keys(EMPTY_ADDRESS) as (keyof ShippingAddress)[]) {
-    const value = body.address?.[field];
-    if (typeof value === "string") Object.assign(address, { [field]: value.trim() });
+  if (typeof body.paymentIntentId !== "string" || !body.paymentIntentId) {
+    return fail("The payment reference is missing.", 402);
   }
-  if (Object.keys(addressProblems(address)).length > 0) return fail("The shipping address is incomplete.");
 
-  if (typeof body.paymentToken !== "string" || !body.paymentToken) return fail("Apple Pay didn't send a token.", 402);
+  const checkout = validateCheckout(body);
+  if (!checkout.ok) return fail(checkout.message);
 
-  await new Promise(resolve => setTimeout(resolve, PROCESSING_MS));
+  const { totals, address, shippingMethod } = checkout;
+
+  let intent: Stripe.PaymentIntent;
+  try {
+    const stripe = getStripe();
+    intent = await stripe.paymentIntents.retrieve(body.paymentIntentId, { expand: ["latest_charge"] });
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Couldn't check the payment.", 502);
+  }
+
+  if (intent.status !== "succeeded") return fail("Payment didn't go through.", 402);
+  if (intent.amount_received !== toMinorUnits(totals.total)) {
+    return fail("The amount paid doesn't match the order.", 409);
+  }
+
+  const charge = typeof intent.latest_charge === "object" ? intent.latest_charge : null;
+  const card = charge?.payment_method_details?.card ?? null;
 
   const order: Order = {
-    ...priceOrder(lines, shippingMethod),
-    id: `RC-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
-    createdAt: new Date().toISOString(),
+    ...totals,
+    // Derived from the intent so re-finalising the same payment yields the same receipt.
+    id: `RC-${intent.id.slice(-6).toUpperCase()}`,
+    createdAt: new Date(intent.created * 1000).toISOString(),
     address,
     shippingMethod,
-    payment: { method: "apple_pay", card: "Demo card •••• 4242", isSimulated: true },
+    payment: {
+      wallet: WALLET_LABELS[card?.wallet?.type ?? ""] ?? "Card",
+      brand: labelBrand(card?.brand),
+      last4: card?.last4 ?? "",
+    },
   };
 
-  return Response.json({ status: "succeeded", order } satisfies PaymentResponse);
+  return Response.json({ status: "succeeded", order } satisfies FinalizeResponse);
 }
