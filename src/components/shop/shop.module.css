@@ -304,6 +304,14 @@
   margin-inline: auto;
 }
 
+/* Desktop two-column: pull the product stage toward the copy. Mobile stays centered. */
+@media (min-width: 700px) {
+  .boxFrameWrap,
+  .boxTubeRow {
+    margin-inline: 0;
+  }
+}
+
 .boxFrameShot {
   display: block;
   width: 100%;

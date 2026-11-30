@@ -33,7 +33,7 @@ export function InTheBox({ variant = "band" }: InTheBoxProps) {
   return (
     <HStack as="section" id={sectionId} aria-labelledby={headingId} justify="center" className={styles.inTheBox}>
       <VStack width="100%" maxWidth={1200} paddingInline={4} paddingBlock={10} gap={8} className={styles.inTheBoxInner}>
-        <Grid columns={{ minWidth: 280, max: 2 }} columnGap={10} rowGap={8} align="center">
+        <Grid columns={{ minWidth: 280, max: 2 }} columnGap={5} rowGap={8} align="center" className={styles.boxGrid}>
           <VStack gap={6} className={styles.boxCopy}>
             <VStack gap={3}>
               <Text type="label" weight="semibold" className={styles.kicker}>
