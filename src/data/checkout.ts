@@ -29,15 +29,55 @@ export type ShippingMethod = {
   id: ShippingMethodId;
   label: string;
   description: string;
-  price: number;
-  /** Added per framed print, which ships boxed rather than rolled. */
-  framedHandling: number;
+  /**
+   * Multiplier on the size-based standard rate. Standard is 1; express is an
+   * uplift so priority handling still covers tube/box cost at every size.
+   */
+  multiplier: number;
 };
 
 export const SHIPPING_METHODS: readonly ShippingMethod[] = [
-  { id: "standard", label: "Standard", description: "Tracked, rolled in a tube", price: 8, framedHandling: 15 },
-  { id: "express", label: "Express", description: "Priority handling, tracked", price: 20, framedHandling: 25 },
+  { id: "standard", label: "Standard", description: "Tracked · tube or box by finish", multiplier: 1 },
+  { id: "express", label: "Express", description: "Priority handling, tracked", multiplier: 1.75 },
 ];
+
+/**
+ * Size-based shipping (USD per print unit).
+ *
+ * Anchors from Dean: ~11×19 → $15, 30×40 → $89. Shop sizes are A4–A1 + 30×40.
+ * A3 (11.7×16.5″, ~193 in²) is the 11×19-class pin at $15; 30×40 is $89.
+ * Intermediate unframed rates interpolate by long-edge inches between those pins;
+ * A4 (smaller) floors at $12 so a tube never ships at a loss.
+ *
+ * Framed prints ship boxed: `framedHandlingBySize` is the boxed adder on top of
+ * the tube rate (shown as “Framing & handling” in the order summary).
+ *
+ * Multi-item bags: **sum per unit** (quantity × rate for each line). Chosen over
+ * max+adders so two large/framed prints never under-cover packaging cost.
+ */
+export const UNFRAMED_SHIPPING_BY_SIZE: Record<SizeId, number> = {
+  a4: 12,
+  a3: 15,
+  a2: 37,
+  a1: 67,
+  s30x40: 89,
+};
+
+/** Boxed adder per framed print unit, scaled with size. */
+export const FRAMED_HANDLING_BY_SIZE: Record<SizeId, number> = {
+  a4: 16,
+  a3: 20,
+  a2: 25,
+  a1: 31,
+  s30x40: 40,
+};
+
+/** Per-unit standard (multiplier 1) shipping for one size + frame. */
+export function unitShipping(sizeId: SizeId, frameId: FrameId): { shipping: number; handling: number } {
+  const shipping = UNFRAMED_SHIPPING_BY_SIZE[sizeId] ?? UNFRAMED_SHIPPING_BY_SIZE.a3;
+  const handling = frameId === "framed" ? (FRAMED_HANDLING_BY_SIZE[sizeId] ?? FRAMED_HANDLING_BY_SIZE.a3) : 0;
+  return { shipping, handling };
+}
 
 export const COUNTRIES = [
   { value: "US", label: "United States" },
@@ -147,9 +187,18 @@ export function priceOrder(lines: readonly BagLine[], methodId: ShippingMethodId
   }));
   const subtotal = priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const method = shippingMethodFor(methodId);
-  const framedUnits = priced.reduce((sum, line) => (line.frameId === "framed" ? sum + line.quantity : sum), 0);
-  const shipping = priced.length > 0 ? method.price : 0;
-  const handling = framedUnits * method.framedHandling;
+
+  // Sum per unit (margin-safe). Server + checkout UI both call this — never trust a client shipping total.
+  let baseShipping = 0;
+  let baseHandling = 0;
+  for (const line of priced) {
+    const unit = unitShipping(line.sizeId, line.frameId);
+    baseShipping += unit.shipping * line.quantity;
+    baseHandling += unit.handling * line.quantity;
+  }
+  const shipping = priced.length > 0 ? Math.round(baseShipping * method.multiplier) : 0;
+  const handling = priced.length > 0 ? Math.round(baseHandling * method.multiplier) : 0;
+
   return {
     lines: priced,
     itemCount: priced.reduce((sum, line) => sum + line.quantity, 0),

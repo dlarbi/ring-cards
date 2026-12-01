@@ -18,7 +18,7 @@ import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowLeftIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
-import { SHIPPING_METHODS } from "@/data/checkout";
+import { SHIPPING_METHODS, UNFRAMED_SHIPPING_BY_SIZE } from "@/data/checkout";
 import {
   DEFAULT_FINISH,
   DEFAULT_FRAME,
@@ -219,11 +219,14 @@ export function ProductView({ posterId }: { posterId: string }) {
                         <VStack gap={2}>
                           <Text textWrap="pretty">
                             Printed edge to edge on heavyweight matte stock. Unframed prints ship rolled in a tube;
-                            framed prints come in a black wood frame and ship boxed, with handling added at checkout.
+                            framed prints come in a black wood frame and ship boxed. Shipping is sized to the print
+                            (from {formatPrice(UNFRAMED_SHIPPING_BY_SIZE.a4)} for A4 up to{" "}
+                            {formatPrice(UNFRAMED_SHIPPING_BY_SIZE.s30x40)} for 30 × 40″), with framed handling added at
+                            checkout.
                           </Text>
                           <Text color="secondary">
-                            {SHIPPING_METHODS.map(method => `${method.label} ${formatPrice(method.price)}`).join(" · ")}{" "}
-                            — choose at checkout.
+                            {SHIPPING_METHODS.map(method => method.label).join(" · ")} — rates follow your size; choose
+                            at checkout.
                           </Text>
                         </VStack>
                       </Collapsible>

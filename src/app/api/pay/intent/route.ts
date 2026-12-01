@@ -52,6 +52,9 @@ export async function POST(request: Request) {
       metadata: {
         shippingMethod,
         itemCount: String(totals.itemCount),
+        // Server-priced shipping (cents) — never trust a client-provided shipping total.
+        shippingCents: String(toMinorUnits(totals.shipping)),
+        handlingCents: String(toMinorUnits(totals.handling)),
         lines: summariseLines(lines),
       },
       shipping: {

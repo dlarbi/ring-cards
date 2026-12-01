@@ -30,6 +30,7 @@ import {
   addressProblems,
   priceOrder,
   shippingMethodFor,
+  type BagLine,
   type CountryCode,
   type Order,
   type OrderTotals,
@@ -49,6 +50,12 @@ import styles from "./shop.module.css";
 /** Lets the wallet sheet show its "Done" state before the receipt opens. */
 const RECEIPT_DELAY_MS = 700;
 
+/** Delivery line (tube/box + framed adder) for a method — same math as PaymentIntent. */
+function deliveryTotal(lines: readonly BagLine[], methodId: ShippingMethodId): number {
+  const priced = priceOrder(lines, methodId);
+  return priced.shipping + priced.handling;
+}
+
 // Form and summary share the row on desktop; the summary keeps its place while the form scrolls.
 const formColumn: CSSProperties = { flexBasis: 0, minWidth: "min(100%, 360px)" };
 const summaryColumn: CSSProperties = {
@@ -65,13 +72,25 @@ type CheckoutFormProps = {
   errors: Partial<Record<ShippingField, string>>;
   shippingMethod: ShippingMethodId;
   setShippingMethod: (method: ShippingMethodId) => void;
+  lines: readonly BagLine[];
   totals: OrderTotals;
   onSubmit: (event: FormEvent) => void;
   payment: ReactNode;
   paymentError: string | null;
 };
 
-function CheckoutForm({ address, setAddress, errors, shippingMethod, setShippingMethod, totals, onSubmit, payment, paymentError }: CheckoutFormProps) {
+function CheckoutForm({
+  address,
+  setAddress,
+  errors,
+  shippingMethod,
+  setShippingMethod,
+  lines,
+  totals,
+  onSubmit,
+  payment,
+  paymentError,
+}: CheckoutFormProps) {
   const isMobile = useMediaQuery("(max-width: 767px)");
 
   const field = (name: ShippingField) => ({
@@ -166,7 +185,7 @@ function CheckoutForm({ address, setAddress, errors, shippingMethod, setShipping
                                 description={option.description}
                                 endContent={
                                   <Text weight="semibold" hasTabularNumbers>
-                                    {formatPrice(option.price)}
+                                    {formatPrice(deliveryTotal(lines, option.id))}
                                   </Text>
                                 }
                               />
@@ -303,6 +322,7 @@ export function CheckoutView() {
         errors={attempts > 0 ? problems : {}}
         shippingMethod={shippingMethod}
         setShippingMethod={setShippingMethod}
+        lines={lines}
         totals={totals}
         onSubmit={revealErrors}
         payment={payment}
