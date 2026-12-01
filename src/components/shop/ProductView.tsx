@@ -37,6 +37,7 @@ import {
   type SizeId,
 } from "@/data/posters";
 import { trackViewItem } from "@/lib/analytics";
+import { InTheBox } from "./InTheBox";
 import { SizePicker } from "./SizePicker";
 import { Thai } from "./Thai";
 import { useAddToBag } from "./useAddToBag";
@@ -193,11 +194,12 @@ export function ProductView({ posterId }: { posterId: string }) {
                         value="about"
                         trigger={
                           <Heading level={3} accessibilityLevel={2}>
-                            About this cover
+                            About this print
                           </Heading>
                         }>
                         <VStack gap={4}>
                           <Text textWrap="pretty">{poster.blurb}</Text>
+
                           <MetadataList>
                             <MetadataListItem label="Series">{poster.series}</MetadataListItem>
                             <MetadataListItem label="Place">{poster.place}</MetadataListItem>
@@ -230,6 +232,8 @@ export function ProductView({ posterId }: { posterId: string }) {
                   </VStack>
                 </Grid>
               </VStack>
+
+              <InTheBox variant="packaging" />
 
               <MoreCovers poster={poster} />
             </VStack>
