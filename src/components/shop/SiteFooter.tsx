@@ -1,6 +1,8 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
+import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
+import { CONTACT_EMAIL } from "@/data/checkout";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
@@ -17,6 +19,15 @@ export function SiteFooter() {
 
           <Text type="supporting" color="secondary">
             Printed to order and shipped rolled · prices in USD · Apple Pay
+          </Text>
+          <Text type="supporting" color="secondary">
+            Shipping: United States and Canada only.
+          </Text>
+          <Text type="supporting" color="secondary">
+            Contact:{" "}
+            <Link href={`mailto:${CONTACT_EMAIL}`} hasUnderline color="secondary" type="supporting">
+              {CONTACT_EMAIL}
+            </Link>
           </Text>
         </VStack>
         <Text type="supporting" color="secondary">
