@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Stack, StackItem } from "@astryxdesign/core/Stack";
@@ -37,6 +37,7 @@ import {
   type ShippingField,
   type ShippingMethodId,
 } from "@/data/checkout";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 import { formatPrice } from "@/data/posters";
 import { ApplePayCheckout } from "./ApplePay";
 import { OrderSummary } from "./OrderSummary";
@@ -218,9 +219,16 @@ export function CheckoutView() {
   const [attempts, setAttempts] = useState(0);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const beganCheckout = useRef(false);
 
   const totals = priceOrder(lines, shippingMethod);
   const problems = addressProblems(address);
+
+  useEffect(() => {
+    if (!isReady || lines.length === 0 || beganCheckout.current) return;
+    beganCheckout.current = true;
+    trackBeginCheckout(totals);
+  }, [isReady, lines, totals]);
 
   useEffect(() => {
     if (attempts === 0) return;
@@ -244,6 +252,7 @@ export function CheckoutView() {
   };
 
   const handlePaid = (order: Order) => {
+    trackPurchase(order);
     saveLastOrder(order);
     setPaymentState("succeeded");
     window.setTimeout(() => {
