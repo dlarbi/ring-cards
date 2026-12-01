@@ -61,8 +61,9 @@ export function Hero() {
             </Heading>
             <VStack gap={5} maxWidth={440} className={styles.fadeUp}>
               <Text type="large" weight="semibold" textWrap="pretty">
-                Thai fight-magazine covers, printed A4 to 30 × 40″, framed or unframed.
+                Original vintage-inspired Thai fight-magazine covers, printed A4 to 30 × 40″, framed or unframed.
               </Text>
+
               <HStack gap={4} vAlign="center" wrap="wrap">
                 <Button
                   label="Shop the cards"
