@@ -26,6 +26,8 @@
 
 # local scratch / tunnel binaries (not for the repo)
 /.tools/
+/.deploy-stage/
+/ring-cards-app.tgz
 
 # debug
 npm-debug.log*

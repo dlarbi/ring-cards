@@ -36,6 +36,7 @@ import {
   type Poster,
   type SizeId,
 } from "@/data/posters";
+import { InTheBox } from "./InTheBox";
 import { SizePicker } from "./SizePicker";
 import { Thai } from "./Thai";
 import { useAddToBag } from "./useAddToBag";
@@ -220,6 +221,8 @@ export function ProductView({ posterId }: { posterId: string }) {
                   </VStack>
                 </Grid>
               </VStack>
+
+              <InTheBox variant="packaging" />
 
               <MoreCovers poster={poster} />
             </VStack>

@@ -216,6 +216,185 @@
   to { opacity: 1; transform: none; }
 }
 
+/* ── In the box (composed product exposition) ───────────── */
+.inTheBox {
+  scroll-margin-block-start: calc(var(--spacing-8) * 2);
+  border-block: var(--border-width) solid var(--color-text-primary);
+  background:
+    radial-gradient(
+      120% 80% at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent),
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+      -18deg,
+      transparent,
+      transparent var(--spacing-3),
+      color-mix(in srgb, var(--color-text-primary) 5%, transparent) var(--spacing-3),
+      color-mix(in srgb, var(--color-text-primary) 5%, transparent) calc(var(--spacing-3) + 1px)
+    ),
+    var(--color-background-body);
+  overflow: clip;
+}
+
+.inTheBoxInner {
+  position: relative;
+}
+
+.boxWordmark {
+  font-family: var(--font-family-heading);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(2.75rem, 12vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.boxSlab {
+  display: inline-block;
+  padding-inline: var(--spacing-3);
+  padding-block: var(--spacing-2);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
+  animation: slap var(--duration-medium) var(--ease-entrance) both;
+}
+
+.boxFeatures {
+  max-width: 22rem;
+  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: calc(var(--duration-fast-min) + var(--duration-fast));
+}
+
+.boxFeatureMark {
+  flex: none;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-full);
+  background-color: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+
+.boxStamp {
+  display: inline-block;
+  width: fit-content;
+  padding-inline: var(--spacing-3);
+  padding-block: var(--spacing-2);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
+  rotate: -2deg;
+  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: calc(var(--duration-fast-min) + var(--duration-medium));
+}
+
+.boxStage {
+  position: relative;
+  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: var(--duration-fast);
+}
+
+.boxFrameWrap {
+  position: relative;
+  width: min(100%, 22rem);
+  margin-inline: auto;
+}
+
+/* Desktop two-column: pull the product stage toward the copy. Mobile stays centered. */
+@media (min-width: 700px) {
+  .boxFrameWrap,
+  .boxTubeRow {
+    margin-inline: 0;
+  }
+}
+
+.boxFrameShot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-2) var(--spacing-2) 0 var(--color-text-primary);
+  rotate: -1.5deg;
+  transition: rotate var(--duration-fast) var(--ease-move), scale var(--duration-fast) var(--ease-move);
+}
+
+@media (hover: hover) {
+  .boxFrameWrap:hover .boxFrameShot {
+    rotate: 0deg;
+    scale: 1.02;
+  }
+}
+
+.boxDetail {
+  position: absolute;
+  inset-block-start: calc(var(--spacing-2) * -1);
+  inset-inline-end: calc(var(--spacing-4) * -1);
+  width: calc(var(--spacing-12) + var(--spacing-4));
+  height: calc(var(--spacing-12) + var(--spacing-4));
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-full);
+  overflow: clip;
+  background-color: var(--color-background-body);
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-accent);
+  animation: slap var(--duration-medium) var(--ease-entrance) both;
+  animation-delay: calc(var(--duration-fast) + var(--duration-fast-min));
+}
+
+.boxDetailShot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.boxTubeRow {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+  margin-block-start: var(--spacing-2);
+}
+
+.boxTubeWrap {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.boxTubeShot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-2) var(--spacing-2) 0 var(--color-text-primary);
+  rotate: 1.5deg;
+}
+
+.boxTubeCaption {
+  flex: 0 1 9rem;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .boxCopy,
+    .boxStage {
+      animation: fadeUp linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+      animation-delay: 0s;
+    }
+
+    .boxSlab,
+    .boxDetail {
+      animation: slap linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+      animation-delay: 0s;
+    }
+  }
+}
+
 /* ── Product page ───────────────────────────────────────── */
 .productFrame {
   cursor: zoom-in;
@@ -240,12 +419,19 @@
   .wordLine,
   .fadeUp,
   .wallItem,
-  .bump {
+  .bump,
+  .boxSlab,
+  .boxFeatures,
+  .boxStamp,
+  .boxStage,
+  .boxDetail,
+  .boxCopy {
     animation: none;
   }
 
   .poster,
-  .wallItem {
+  .wallItem,
+  .boxFrameShot {
     transition: none;
   }
 }
