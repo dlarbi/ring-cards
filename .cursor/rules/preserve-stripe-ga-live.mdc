@@ -1,0 +1,16 @@
+---
+description: Keep Stripe live keys and GA Measurement ID alive on every rebuild/deploy
+alwaysApply: true
+---
+
+# Preserve Stripe live + GA on every deploy
+
+For **any** change that rebuilds or redeploys `muaythairingcards.com` / Lightsail:
+
+1. **Pre-smoke** live site: HTML has `gtag` + `G-5VST6E1HEK`; checkout JS has `pk_live_` (not `pk_test_`); `POST /api/pay/intent` returns `status: ready`.
+2. **Rebuild** with Lightsail `/home/admin/ring-cards/.env` values in the **process env** only (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_…`, `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-5VST6E1HEK`). Move `.env.local` aside for the build so test keys are not baked. **Never** commit secrets or write live keys into git.
+3. **Verify bake** before upload: client chunks contain `pk_live_` and `G-5VST6E1HEK`, and do **not** contain `pk_test_`.
+4. **Deploy** standalone + `.next/static` + `public`; restore `/home/admin/ring-cards/.env` after extract (`chmod 600`); keep a rollback at `/home/admin/backups/ring-cards-prev`.
+5. **Post-smoke** the same checks as step 1. **Rollback** immediately if gtag/GA, `pk_live_`, or intent is broken.
+
+Local `.env.local` may keep `pk_test_` / `sk_test_` for safe checkout testing — that must never ship to prod.

@@ -82,7 +82,7 @@ export function Catalog() {
             <Thai>ใบปิดมวย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>The cards</Text>
           </Text>
           <Heading level={2} id="cards-title" textWrap="balance">
-            Six covers
+            Seven covers
           </Heading>
           <Text color="secondary" textWrap="pretty">
             Original vintage-inspired designs.

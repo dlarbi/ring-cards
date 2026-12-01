@@ -6,6 +6,7 @@ import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg
 import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
 import dualFighters from "../../public/posters/06-dual-fighters-orange-green.jpg";
+import championGreen from "../../public/posters/07-champion-green.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
 
@@ -87,6 +88,8 @@ export type Poster = {
   blurb: string;
   image: StaticImageData;
   alt: string;
+  /** When false, catalog/PDP only — omitted from the home splash wall. Default true. */
+  onHero?: boolean;
 };
 
 // Copy frames each piece as original vintage-inspired artwork (not a real bout or
@@ -169,11 +172,26 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork framed as a fight-magazine main-event cover — two fighters in yellow and purple trunks against orange, green and Thai-flag colour blocks.",
     image: dualFighters,
     alt: "Original vintage-inspired fight-magazine artwork with two fighters in yellow and purple trunks against orange and green blocks.",
+    onHero: false,
+  },
+  {
+    id: "champion-green",
+    number: "No. 07",
+    series: "Magazine cover",
+    title: "The Champion",
+    thai: "ยอดมวย",
+    place: "Thailand",
+    date: "Champion",
+    blurb:
+      "Original vintage-inspired artwork framed as a fight-magazine cover — a belted champion in blue trunks against a forest-green field and rainbow arcs, with a kick exchange inset beside him.",
+    image: championGreen,
+    alt: "Original vintage-inspired fight-magazine artwork of a belted champion in blue trunks on a green ground with rainbow arcs and a fight inset.",
+    onHero: false,
   },
 ];
 
 /** Home splash wall only — catalog and PDPs include every poster in POSTERS. */
-export const HERO_POSTERS: readonly Poster[] = POSTERS.filter(poster => poster.id !== "dual-fighters");
+export const HERO_POSTERS: readonly Poster[] = POSTERS.filter(poster => poster.onHero !== false);
 
 /** Width over height of a cover; the covers don't all share one shape. */
 export const posterRatio = (poster: Poster) => poster.image.width / poster.image.height;
