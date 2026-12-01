@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -36,6 +36,7 @@ import {
   type Poster,
   type SizeId,
 } from "@/data/posters";
+import { trackViewItem } from "@/lib/analytics";
 import { InTheBox } from "./InTheBox";
 import { SizePicker } from "./SizePicker";
 import { Thai } from "./Thai";
@@ -88,6 +89,15 @@ export function ProductView({ posterId }: { posterId: string }) {
   const [isLightboxOpen, setLightboxOpen] = useState(false);
   const size = sizeFor(sizeId);
   const unitPrice = priceFor(sizeId, finishId, frameId);
+
+  useEffect(() => {
+    trackViewItem({
+      posterId: poster.id,
+      sizeId: DEFAULT_SIZE,
+      finishId: DEFAULT_FINISH,
+      frameId: DEFAULT_FRAME,
+    });
+  }, [poster.id]);
 
   return (
     <>

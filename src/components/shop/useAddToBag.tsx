@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { useToast } from "@astryxdesign/core/Toast";
+import { trackAddToCart } from "@/lib/analytics";
 import { finishFor, frameFor, posterFor, sizeFor } from "@/data/posters";
 import { useShop, type BagLine } from "./ShopProvider";
 
@@ -14,6 +15,7 @@ export function useAddToBag() {
   return useCallback(
     (line: BagLine) => {
       addToBag(line);
+      trackAddToCart(line);
       const poster = posterFor(line.posterId);
       const size = sizeFor(line.sizeId);
       const finish = finishFor(line.finishId);

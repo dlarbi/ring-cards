@@ -22,6 +22,13 @@ npm run build && npm run start
 
 Payments are mocked under the hood, though the storefront copy doesn't say so. The Apple Pay button opens a wallet-style sheet and `/api/pay` approves every valid order without contacting Apple, Stripe or a card network; nothing is charged and nothing ships, so don't open the site to real buyers until a payment provider and fulfilment are wired in. The bag (`ring-cards.bag.v1`) and the last order (`ring-cards.last-order.v1`) live in `localStorage`. There is no tax calculation.
 
+## Analytics
+
+GA4 funnel tracking is scaffolded (`page_view`, `view_item`, `add_to_cart`,
+`begin_checkout`, `purchase`). It stays off until
+`NEXT_PUBLIC_GA_MEASUREMENT_ID=G-…` is set in `.env.local` / Lightsail `.env`.
+See [GA4_SETUP.md](./GA4_SETUP.md).
+
 ## Useful scripts
 
 | Command | What it does |

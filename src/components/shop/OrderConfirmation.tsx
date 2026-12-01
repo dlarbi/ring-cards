@@ -13,6 +13,7 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { CheckBadgeIcon } from "@heroicons/react/24/solid";
 import { ReceiptPercentIcon } from "@heroicons/react/24/outline";
+import { trackPurchase } from "@/lib/analytics";
 import { countryLabel, shippingMethodFor, type Order } from "@/data/checkout";
 import { formatPrice } from "@/data/posters";
 import { OrderSummary } from "./OrderSummary";
@@ -43,6 +44,7 @@ export function OrderConfirmation() {
       setRecovering(true);
       try {
         const order = await finalizeOrder(paymentIntentId, pending);
+        trackPurchase(order);
         saveLastOrder(order);
         clearPendingCheckout();
         clearBag();

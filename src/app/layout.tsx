@@ -3,6 +3,7 @@ import "@fontsource/kanit/900.css";
 import "@fontsource/kanit/800-italic.css";
 import "@fontsource/kanit/900-italic.css";
 import { VStack } from "@astryxdesign/core/Layout";
+import { GaScripts } from "@/components/analytics/GaScripts";
 import { BagSheet } from "@/components/shop/BagSheet";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { SiteHeader } from "@/components/shop/SiteHeader";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SizeSheet />
           <BagSheet />
         </Providers>
+        <GaScripts />
       </body>
     </html>
   );
