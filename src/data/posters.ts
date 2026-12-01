@@ -5,6 +5,7 @@ import phetsakJo from "../../public/posters/02-phetsak-jo-1986.jpg";
 import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg";
 import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
+import dualFighters from "../../public/posters/06-dual-fighters-orange-green.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
 
@@ -156,7 +157,23 @@ export const POSTERS: readonly Poster[] = [
     image: saranyodSaransak,
     alt: "Original vintage-inspired fight-magazine artwork with two garlanded fighters in blue and pink trunks above four more fighters in garlands.",
   },
+  {
+    id: "dual-fighters",
+    number: "No. 06",
+    series: "Magazine cover",
+    title: "Main Event",
+    thai: "คู่เอก",
+    place: "Thailand",
+    date: "Main event",
+    blurb:
+      "Original vintage-inspired artwork framed as a fight-magazine main-event cover — two fighters in yellow and purple trunks against orange, green and Thai-flag colour blocks.",
+    image: dualFighters,
+    alt: "Original vintage-inspired fight-magazine artwork with two fighters in yellow and purple trunks against orange and green blocks.",
+  },
 ];
+
+/** Home splash wall only — catalog and PDPs include every poster in POSTERS. */
+export const HERO_POSTERS: readonly Poster[] = POSTERS.filter(poster => poster.id !== "dual-fighters");
 
 /** Width over height of a cover; the covers don't all share one shape. */
 export const posterRatio = (poster: Poster) => poster.image.width / poster.image.height;

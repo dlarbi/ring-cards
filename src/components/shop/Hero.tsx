@@ -12,7 +12,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { ArrowDownIcon } from "@heroicons/react/20/solid";
-import { FROM_PRICE, POSTERS, formatPrice, posterRatio } from "@/data/posters";
+import { FROM_PRICE, HERO_POSTERS, formatPrice, posterRatio } from "@/data/posters";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
@@ -20,7 +20,7 @@ import styles from "./shop.module.css";
 function CoverWall() {
   return (
     <HStack gap={3} wrap="wrap" justify="center" vAlign="center" className={styles.wall}>
-      {POSTERS.map(poster => (
+      {HERO_POSTERS.map(poster => (
         <Card key={poster.id} padding={0} className={`${styles.wallItem} ${styles.coverFrame}`}>
           <AspectRatio ratio={posterRatio(poster)} fit="cover">
             <Image

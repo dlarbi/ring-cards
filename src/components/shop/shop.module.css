@@ -94,7 +94,7 @@
   rotate: -5deg;
 }
 
-/* Three covers to a row, a short last row centred, so five covers stay two rows
+/* Three covers to a row, a short last row centred, so the splash wall stays two rows
    high and the wordmark still shows under the wall on phones. */
 .wall {
   inline-size: min(100%, 34rem);

@@ -1,6 +1,6 @@
 # Cover sources
 
-The five covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`.
+The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Cover 06 is catalog/PDP only — it is omitted from the home splash wall (`HERO_POSTERS`).
 
 | File | Product | Page | Pixels |
 | --- | --- | --- | --- |
@@ -9,8 +9,9 @@ The five covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` 
 | `03-saengsak-jaoruean-1993.jpg` | Saengsak vs Jaoruean | `/poster/saengsak-jaoruean-1993` | 1024 × 1536 |
 | `04-six-four-1993.jpg` | Six Champions, Four Legends | `/poster/six-four-1993` | 1024 × 1536 |
 | `05-fighter-195.jpg` | Saranyod vs Saransak | `/poster/fighter-195` | 851 × 1186 |
+| `06-dual-fighters-orange-green.jpg` | Main Event | `/poster/dual-fighters` | 1122 × 1402 |
 
-Covers 01–04 are copied unchanged. Cover 05 arrived as an 851 × 1847 phone screenshot; it is cropped to the cover itself (rows 310–1495, full width), dropping the black bars above and below. Its art prints no year, so the shop gives its date as printed, Friday 25 November.
+Covers 01–04 and 06 are copied unchanged. Cover 05 arrived as an 851 × 1847 phone screenshot; it is cropped to the cover itself (rows 310–1495, full width), dropping the black bars above and below. Its art prints no year, so the shop gives its date as printed, Friday 25 November. Cover 06’s art prints คู่เอก (main event) with no year, so the shop titles it Main Event.
 
 Cover 01 is sold as "Rungrit vs Thongnoi". Those are shop names, not the fighters' own names: the art still prints the fighters' original names in Thai (a caption under the red trunks and lettering on the yellow trunks), and the image alt text names no fighters so it never contradicts the art.
 
