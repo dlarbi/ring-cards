@@ -22,7 +22,9 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
+import { Link } from "@astryxdesign/core/Link";
 import {
+  CONTACT_EMAIL,
   COUNTRIES,
   EMPTY_ADDRESS,
   addressProblems,
@@ -110,7 +112,13 @@ function CheckoutForm({
                     Checkout
                   </Heading>
                   <Text color="secondary">
-                    Where should the prints go? Your receipt goes to the email below.
+                    We ship to the United States and Canada only. Your receipt goes to the email below.
+                  </Text>
+                  <Text type="supporting" color="secondary">
+                    Questions?{" "}
+                    <Link href={`mailto:${CONTACT_EMAIL}`} hasUnderline color="secondary" type="supporting">
+                      {CONTACT_EMAIL}
+                    </Link>
                   </Text>
                 </VStack>
 
@@ -135,6 +143,9 @@ function CheckoutForm({
 
                         <VStack gap={4}>
                           <Heading level={2}>Shipping address</Heading>
+                          <Text type="supporting" color="secondary">
+                            United States and Canada only.
+                          </Text>
                           <FormLayout defaultOptionality="required">
                             <TextInput label="Full name" autoComplete="name" {...field("name")} />
                             <TextInput label="Address" autoComplete="address-line1" {...field("line1")} />

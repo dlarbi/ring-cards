@@ -33,7 +33,7 @@ export type ShippingMethod = {
 };
 
 export const SHIPPING_METHODS: readonly ShippingMethod[] = [
-  { id: "standard", label: "Standard", description: "Tracked · tube or box by finish" },
+  { id: "standard", label: "Standard", description: "Tracked · US & Canada only" },
 ];
 
 /**
@@ -61,18 +61,14 @@ export function unitShipping(sizeId: SizeId, _frameId?: FrameId): number {
   return SHIPPING_BY_SIZE[sizeId] ?? SHIPPING_BY_SIZE.a3;
 }
 
+/** Ships to the United States and Canada only. */
 export const COUNTRIES = [
   { value: "US", label: "United States" },
   { value: "CA", label: "Canada" },
-  { value: "GB", label: "United Kingdom" },
-  { value: "IE", label: "Ireland" },
-  { value: "FR", label: "France" },
-  { value: "DE", label: "Germany" },
-  { value: "NL", label: "Netherlands" },
-  { value: "TH", label: "Thailand" },
-  { value: "JP", label: "Japan" },
-  { value: "AU", label: "Australia" },
 ] as const;
+
+/** Shop contact — shown in footer and checkout. */
+export const CONTACT_EMAIL = "americancomputercorporation@proton.me";
 
 export type CountryCode = (typeof COUNTRIES)[number]["value"];
 

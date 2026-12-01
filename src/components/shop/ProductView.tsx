@@ -223,7 +223,9 @@ export function ProductView({ posterId }: { posterId: string }) {
                             (from {formatPrice(SHIPPING_BY_SIZE.a4)} for A4 up to{" "}
                             {formatPrice(SHIPPING_BY_SIZE.s30x40)} for 30 × 40″) — same rate framed or unframed.
                           </Text>
-                          <Text color="secondary">Standard tracked shipping · rate shown at checkout.</Text>
+                          <Text color="secondary">
+                            Standard tracked shipping · United States and Canada only · rate shown at checkout.
+                          </Text>
                         </VStack>
                       </Collapsible>
                       <Divider />
