@@ -16,7 +16,6 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { FormLayout } from "@astryxdesign/core/FormLayout";
 import { Icon } from "@astryxdesign/core/Icon";
-import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -26,11 +25,9 @@ import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import {
   COUNTRIES,
   EMPTY_ADDRESS,
-  SHIPPING_METHODS,
   addressProblems,
   priceOrder,
   shippingMethodFor,
-  type BagLine,
   type CountryCode,
   type Order,
   type OrderTotals,
@@ -49,13 +46,6 @@ import styles from "./shop.module.css";
 
 /** Lets the wallet sheet show its "Done" state before the receipt opens. */
 const RECEIPT_DELAY_MS = 700;
-
-/** Delivery line (tube/box + framed adder) for a method — same math as PaymentIntent. */
-function deliveryTotal(lines: readonly BagLine[], methodId: ShippingMethodId): number {
-  const priced = priceOrder(lines, methodId);
-  return priced.shipping + priced.handling;
-}
-
 // Form and summary share the row on desktop; the summary keeps its place while the form scrolls.
 const formColumn: CSSProperties = { flexBasis: 0, minWidth: "min(100%, 360px)" };
 const summaryColumn: CSSProperties = {
@@ -71,8 +61,6 @@ type CheckoutFormProps = {
   setAddress: Dispatch<SetStateAction<ShippingAddress>>;
   errors: Partial<Record<ShippingField, string>>;
   shippingMethod: ShippingMethodId;
-  setShippingMethod: (method: ShippingMethodId) => void;
-  lines: readonly BagLine[];
   totals: OrderTotals;
   onSubmit: (event: FormEvent) => void;
   payment: ReactNode;
@@ -84,8 +72,6 @@ function CheckoutForm({
   setAddress,
   errors,
   shippingMethod,
-  setShippingMethod,
-  lines,
   totals,
   onSubmit,
   payment,
@@ -172,25 +158,17 @@ function CheckoutForm({
 
                         <VStack gap={4}>
                           <Heading level={2}>Delivery</Heading>
-                          <RadioList
-                            label="Delivery"
-                            isLabelHidden
-                            value={shippingMethod}
-                            onChange={value => setShippingMethod(value as ShippingMethodId)}>
-                            {SHIPPING_METHODS.map(option => (
-                              <RadioListItem
-                                key={option.id}
-                                value={option.id}
-                                label={option.label}
-                                description={option.description}
-                                endContent={
-                                  <Text weight="semibold" hasTabularNumbers>
-                                    {formatPrice(deliveryTotal(lines, option.id))}
-                                  </Text>
-                                }
-                              />
-                            ))}
-                          </RadioList>
+                          <HStack justify="between" vAlign="center" gap={3}>
+                            <VStack gap={1}>
+                              <Text weight="semibold">{shippingMethodFor(shippingMethod).label}</Text>
+                              <Text type="supporting" color="secondary">
+                                {shippingMethodFor(shippingMethod).description} · sized to your prints
+                              </Text>
+                            </VStack>
+                            <Text weight="semibold" hasTabularNumbers>
+                              {formatPrice(totals.shipping)}
+                            </Text>
+                          </HStack>
                         </VStack>
 
                         <VStack gap={4}>
@@ -234,7 +212,7 @@ export function CheckoutView() {
   const showToast = useToast();
   const { isReady, lines, clearBag } = useShop();
   const [address, setAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>("standard");
+  const shippingMethod: ShippingMethodId = "standard";
   const [attempts, setAttempts] = useState(0);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
@@ -321,8 +299,6 @@ export function CheckoutView() {
         setAddress={setAddress}
         errors={attempts > 0 ? problems : {}}
         shippingMethod={shippingMethod}
-        setShippingMethod={setShippingMethod}
-        lines={lines}
         totals={totals}
         onSubmit={revealErrors}
         payment={payment}

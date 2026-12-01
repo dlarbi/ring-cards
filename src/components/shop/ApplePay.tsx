@@ -96,7 +96,6 @@ function CheckoutPayments({ payload, totals, canPay, onPaid, onError, onProcessi
   const lineItems = [
     { name: `Prints · ${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"}`, amount: toMinorUnits(totals.subtotal) },
     { name: `Shipping · ${method.label}`, amount: toMinorUnits(totals.shipping) },
-    ...(totals.handling > 0 ? [{ name: "Framing & handling", amount: toMinorUnits(totals.handling) }] : []),
   ];
 
   const host = typeof window !== "undefined" ? window.location.hostname : "your HTTPS host";

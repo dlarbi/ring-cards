@@ -23,39 +23,29 @@ export type BagLine = {
   quantity: number;
 };
 
-export type ShippingMethodId = "standard" | "express";
+/** Only standard shipping is offered; kept as a typed id for orders/API payloads. */
+export type ShippingMethodId = "standard";
 
 export type ShippingMethod = {
   id: ShippingMethodId;
   label: string;
   description: string;
-  /**
-   * Multiplier on the size-based standard rate. Standard is 1; express is an
-   * uplift so priority handling still covers tube/box cost at every size.
-   */
-  multiplier: number;
 };
 
 export const SHIPPING_METHODS: readonly ShippingMethod[] = [
-  { id: "standard", label: "Standard", description: "Tracked · tube or box by finish", multiplier: 1 },
-  { id: "express", label: "Express", description: "Priority handling, tracked", multiplier: 1.75 },
+  { id: "standard", label: "Standard", description: "Tracked · tube or box by finish" },
 ];
 
 /**
- * Size-based shipping (USD per print unit).
+ * Size-based shipping (USD per print unit) — same rate framed or unframed.
  *
- * Anchors from Dean: ~11×19 → $15, 30×40 → $89. Shop sizes are A4–A1 + 30×40.
- * A3 (11.7×16.5″, ~193 in²) is the 11×19-class pin at $15; 30×40 is $89.
- * Intermediate unframed rates interpolate by long-edge inches between those pins;
- * A4 (smaller) floors at $12 so a tube never ships at a loss.
+ * Anchors from Dean: ~11×19 → $15, 30×40 → $89 (framing already included; no
+ * separate handling surcharge). A3 is the 11×19-class pin; A2/A1 interpolate by
+ * long-edge inches; A4 floors at $12.
  *
- * Framed prints ship boxed: `framedHandlingBySize` is the boxed adder on top of
- * the tube rate (shown as “Framing & handling” in the order summary).
- *
- * Multi-item bags: **sum per unit** (quantity × rate for each line). Chosen over
- * max+adders so two large/framed prints never under-cover packaging cost.
+ * Multi-item bags: **sum per unit** (quantity × rate for each line).
  */
-export const UNFRAMED_SHIPPING_BY_SIZE: Record<SizeId, number> = {
+export const SHIPPING_BY_SIZE: Record<SizeId, number> = {
   a4: 12,
   a3: 15,
   a2: 37,
@@ -63,20 +53,12 @@ export const UNFRAMED_SHIPPING_BY_SIZE: Record<SizeId, number> = {
   s30x40: 89,
 };
 
-/** Boxed adder per framed print unit, scaled with size. */
-export const FRAMED_HANDLING_BY_SIZE: Record<SizeId, number> = {
-  a4: 16,
-  a3: 20,
-  a2: 25,
-  a1: 31,
-  s30x40: 40,
-};
+/** @deprecated Use SHIPPING_BY_SIZE — same table, framed or unframed. */
+export const UNFRAMED_SHIPPING_BY_SIZE = SHIPPING_BY_SIZE;
 
-/** Per-unit standard (multiplier 1) shipping for one size + frame. */
-export function unitShipping(sizeId: SizeId, frameId: FrameId): { shipping: number; handling: number } {
-  const shipping = UNFRAMED_SHIPPING_BY_SIZE[sizeId] ?? UNFRAMED_SHIPPING_BY_SIZE.a3;
-  const handling = frameId === "framed" ? (FRAMED_HANDLING_BY_SIZE[sizeId] ?? FRAMED_HANDLING_BY_SIZE.a3) : 0;
-  return { shipping, handling };
+/** Per-unit shipping for one size (frame does not change the rate). */
+export function unitShipping(sizeId: SizeId, _frameId?: FrameId): number {
+  return SHIPPING_BY_SIZE[sizeId] ?? SHIPPING_BY_SIZE.a3;
 }
 
 export const COUNTRIES = [
@@ -157,7 +139,7 @@ export type OrderTotals = {
   itemCount: number;
   subtotal: number;
   shipping: number;
-  /** Framed prints ship boxed; this is their added handling, 0 when nothing is framed. */
+  /** Always 0 — framing is baked into SHIPPING_BY_SIZE, not a surcharge. */
   handling: number;
   total: number;
 };
@@ -176,7 +158,8 @@ export function isValidLine(line: unknown): line is BagLine {
 }
 
 /** Prices a bag from the catalog, so the page and the payment routes agree on every total. */
-export function priceOrder(lines: readonly BagLine[], methodId: ShippingMethodId): OrderTotals {
+export function priceOrder(lines: readonly BagLine[], methodId: ShippingMethodId = "standard"): OrderTotals {
+  void methodId; // only standard exists; kept for call-site / payload compatibility
   const priced = lines.map(line => ({
     ...line,
     title: posterFor(line.posterId)?.title ?? line.posterId,
@@ -186,26 +169,21 @@ export function priceOrder(lines: readonly BagLine[], methodId: ShippingMethodId
     unitPrice: priceFor(line.sizeId, line.finishId, line.frameId),
   }));
   const subtotal = priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-  const method = shippingMethodFor(methodId);
 
   // Sum per unit (margin-safe). Server + checkout UI both call this — never trust a client shipping total.
-  let baseShipping = 0;
-  let baseHandling = 0;
+  let shipping = 0;
   for (const line of priced) {
-    const unit = unitShipping(line.sizeId, line.frameId);
-    baseShipping += unit.shipping * line.quantity;
-    baseHandling += unit.handling * line.quantity;
+    shipping += unitShipping(line.sizeId, line.frameId) * line.quantity;
   }
-  const shipping = priced.length > 0 ? Math.round(baseShipping * method.multiplier) : 0;
-  const handling = priced.length > 0 ? Math.round(baseHandling * method.multiplier) : 0;
+  if (priced.length === 0) shipping = 0;
 
   return {
     lines: priced,
     itemCount: priced.reduce((sum, line) => sum + line.quantity, 0),
     subtotal,
     shipping,
-    handling,
-    total: subtotal + shipping + handling,
+    handling: 0,
+    total: subtotal + shipping,
   };
 }
 
@@ -264,8 +242,12 @@ export function validateCheckout(body: Partial<CheckoutPayload>): ValidCheckout 
   if (lines.length === 0) return { ok: false, message: "The bag is empty." };
   if (!lines.every(isValidLine)) return { ok: false, message: "The bag has a poster or size we don't sell." };
 
-  const shippingMethod = SHIPPING_METHODS.find(method => method.id === body.shippingMethod)?.id;
-  if (!shippingMethod) return { ok: false, message: "Choose a delivery option." };
+  // Default to standard; reject any other method id (express removed).
+  const requested = body.shippingMethod;
+  if (requested != null && requested !== "standard") {
+    return { ok: false, message: "Choose a delivery option." };
+  }
+  const shippingMethod: ShippingMethodId = "standard";
 
   const address: ShippingAddress = { ...EMPTY_ADDRESS };
   for (const field of Object.keys(EMPTY_ADDRESS) as ShippingField[]) {
