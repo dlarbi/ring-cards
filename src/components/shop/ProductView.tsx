@@ -79,12 +79,25 @@ function MoreCovers({ poster }: { poster: Poster }) {
   );
 }
 
-export function ProductView({ posterId }: { posterId: string }) {
+type ProductViewProps = {
+  posterId: string;
+  /** Options to open with, for landing pages that advertise one variant. Defaults to the shop's usual starting options. */
+  initialSizeId?: SizeId;
+  initialFinishId?: FinishId;
+  initialFrameId?: FrameId;
+};
+
+export function ProductView({
+  posterId,
+  initialSizeId = DEFAULT_SIZE,
+  initialFinishId = DEFAULT_FINISH,
+  initialFrameId = DEFAULT_FRAME,
+}: ProductViewProps) {
   const poster = posterFor(posterId) ?? POSTERS[0];
   const addToBag = useAddToBag();
-  const [sizeId, setSizeId] = useState<SizeId>(DEFAULT_SIZE);
-  const [finishId, setFinishId] = useState<FinishId>(DEFAULT_FINISH);
-  const [frameId, setFrameId] = useState<FrameId>(DEFAULT_FRAME);
+  const [sizeId, setSizeId] = useState<SizeId>(initialSizeId);
+  const [finishId, setFinishId] = useState<FinishId>(initialFinishId);
+  const [frameId, setFrameId] = useState<FrameId>(initialFrameId);
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
   const size = sizeFor(sizeId);
@@ -93,11 +106,11 @@ export function ProductView({ posterId }: { posterId: string }) {
   useEffect(() => {
     trackViewItem({
       posterId: poster.id,
-      sizeId: DEFAULT_SIZE,
-      finishId: DEFAULT_FINISH,
-      frameId: DEFAULT_FRAME,
+      sizeId: initialSizeId,
+      finishId: initialFinishId,
+      frameId: initialFrameId,
     });
-  }, [poster.id]);
+  }, [poster.id, initialSizeId, initialFinishId, initialFrameId]);
 
   return (
     <>

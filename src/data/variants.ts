@@ -1,0 +1,49 @@
+import {
+  FINISHES,
+  FRAMES,
+  SIZES,
+  finishFor,
+  frameFor,
+  posterPath,
+  priceFor,
+  sizeFor,
+  type FinishId,
+  type FrameId,
+  type Poster,
+  type SizeId,
+} from "./posters";
+
+/** One sellable combination of size, finish and framing. The same list applies to every poster. */
+export type Variant = {
+  /** URL segment and SKU suffix, e.g. `a2-premium-framed`. */
+  key: string;
+  sizeId: SizeId;
+  finishId: FinishId;
+  frameId: FrameId;
+};
+
+export const VARIANTS: readonly Variant[] = SIZES.flatMap(size =>
+  FINISHES.flatMap(finish =>
+    FRAMES.map(frame => ({
+      key: `${size.id}-${finish.id}-${frame.id}`,
+      sizeId: size.id,
+      finishId: finish.id,
+      frameId: frame.id,
+    })),
+  ),
+);
+
+export function variantFor(key: string): Variant | undefined {
+  return VARIANTS.find(variant => variant.key === key);
+}
+
+/** Landing page that opens the poster with this variant already selected. */
+export const variantPath = (poster: Poster, variant: Variant) => `${posterPath(poster)}/${variant.key}`;
+
+export const variantSku = (poster: Poster, variant: Variant) => `${poster.id}-${variant.key}`;
+
+export const variantPrice = (variant: Variant) => priceFor(variant.sizeId, variant.finishId, variant.frameId);
+
+/** "A2 · Premium Matte · Framed", the same wording the product page shows beside the price. */
+export const variantLabel = (variant: Variant) =>
+  `${sizeFor(variant.sizeId).label} · ${finishFor(variant.finishId).label} · ${frameFor(variant.frameId).label}`;

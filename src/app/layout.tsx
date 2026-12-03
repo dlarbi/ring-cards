@@ -4,11 +4,13 @@ import "@fontsource/kanit/800-italic.css";
 import "@fontsource/kanit/900-italic.css";
 import { VStack } from "@astryxdesign/core/Layout";
 import { GaScripts } from "@/components/analytics/GaScripts";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { BagSheet } from "@/components/shop/BagSheet";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SizeSheet } from "@/components/shop/SizeSheet";
 import { HOME_DESCRIPTION, HOME_TITLE, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/data/site";
+import { siteJsonLd } from "@/lib/structured-data";
 import styles from "@/components/shop/shop.module.css";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SizeSheet />
           <BagSheet />
         </Providers>
+        <JsonLd data={siteJsonLd()} />
         <GaScripts />
       </body>
     </html>

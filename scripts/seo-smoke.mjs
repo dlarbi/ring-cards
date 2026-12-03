@@ -1,8 +1,10 @@
 /**
  * SEO smoke check for a running shop: robots.txt, sitemap.xml, per-page title,
- * description, canonical and share tags, stable image URLs, real 404s and the
- * checkout noindex. Pages to check are read from the sitemap, so new posters
- * are covered without editing this file.
+ * description, canonical and share tags, structured data (JSON-LD), every
+ * variant landing page and its price, stable image URLs, real 404s and the
+ * checkout noindex. Pages to check are read from the sitemap and variants from
+ * each poster's structured data, so new posters, sizes and prices are covered
+ * without editing this file.
  *
  * Run: node scripts/seo-smoke.mjs [baseUrl]        (default http://localhost:3000)
  *      node scripts/seo-smoke.mjs https://muaythairingcards.com
@@ -46,6 +48,20 @@ function headTags(html) {
   });
 }
 
+/** Every JSON-LD entity on the page, with `@graph` wrappers flattened. */
+function jsonLd(html) {
+  const entities = [];
+  for (const [, body] of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      const data = JSON.parse(body);
+      entities.push(...(data["@graph"] ?? [data]));
+    } catch {
+      entities.push({ "@type": "Unparseable" });
+    }
+  }
+  return entities;
+}
+
 function readPage(html) {
   const tags = headTags(html);
   const meta = key => tags.find(tag => tag.name === key || tag.property === key)?.content;
@@ -56,6 +72,8 @@ function readPage(html) {
     canonical: tags.find(tag => tag.tag === "link" && tag.rel === "canonical")?.href,
     meta,
     h1Count: (html.match(/<h1[\s>]/g) ?? []).length,
+    entities: jsonLd(html),
+    html,
   };
 }
 
@@ -96,6 +114,83 @@ async function checkIndexablePage(url, isExpectedTitle) {
   check(`${path} is indexable`, !/noindex/i.test(page.robots ?? ""), page.robots ?? "");
   check(`${path} has one h1`, page.h1Count === 1, `${page.h1Count} found`);
   await checkImage(`${path} og:image`, page.meta("og:image"));
+  checkSiteData(path, page);
+  if (path.startsWith("/poster/")) checkPosterData(path, url, page);
+}
+
+const ofType = (page, type) => page.entities.filter(entity => entity["@type"] === type);
+
+/** Organization and WebSite, expected on every page. */
+function checkSiteData(path, page) {
+  const organization = ofType(page, "Organization")[0];
+  const website = ofType(page, "WebSite")[0];
+  check(`${path} JSON-LD parses`, page.entities.length > 0 && ofType(page, "Unparseable").length === 0);
+  check(
+    `${path} Organization`,
+    organization?.name === "Ring Cards" && organization?.url === SITE_URL,
+    `${organization?.name} ${organization?.url}`,
+  );
+  check(`${path} WebSite`, website?.name === "Ring Cards" && website?.url === SITE_URL, `${website?.name} ${website?.url}`);
+  check(`${path} has no ratings or reviews in markup`, !/"(aggregateRating|review)"/.test(JSON.stringify(page.entities)));
+  if (organization?.logo) logoUrls.add(organization.logo);
+}
+
+/** Variant offers found on poster pages, checked against their landing pages afterwards. */
+const variantOffers = [];
+const logoUrls = new Set();
+
+function checkPosterData(path, url, page) {
+  const group = ofType(page, "ProductGroup")[0];
+  const variants = group?.hasVariant ?? [];
+  const breadcrumb = ofType(page, "BreadcrumbList")[0]?.itemListElement ?? [];
+  check(`${path} ProductGroup`, group?.productGroupID === path.split("/")[2] && group?.url === url, String(group?.productGroupID));
+  check(`${path} ProductGroup brand`, group?.brand?.name === "Ring Cards", String(group?.brand?.name));
+  check(`${path} ProductGroup image is the stable cover URL`, /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(group?.image ?? ""), String(group?.image));
+  check(`${path} has variants`, variants.length > 0, `${variants.length} variants`);
+  check(
+    `${path} every variant has sku, name, image, size, price in USD and a landing URL`,
+    variants.every(
+      variant =>
+        variant.sku &&
+        variant.name &&
+        variant.size &&
+        variant.image === group.image &&
+        Number(variant.offers?.price) > 0 &&
+        variant.offers?.priceCurrency === "USD" &&
+        variant.offers?.url?.startsWith(`${url}/`),
+    ),
+  );
+  check(
+    `${path} every variant states shipping cost and destinations`,
+    variants.every(variant => {
+      const shipping = variant.offers?.shippingDetails;
+      return (
+        Number(shipping?.shippingRate?.value) > 0 &&
+        shipping?.shippingRate?.currency === "USD" &&
+        (shipping?.shippingDestination ?? []).length > 0
+      );
+    }),
+  );
+  check(
+    `${path} breadcrumb ends on this page`,
+    breadcrumb.length === 2 && breadcrumb[0].item === SITE_URL && breadcrumb[1].item === url,
+    `${breadcrumb.length} items`,
+  );
+  for (const variant of variants) variantOffers.push({ posterUrl: url, sku: variant.sku, url: variant.offers.url, price: variant.offers.price });
+}
+
+/** A variant landing page: loads, points its canonical at the poster page, and shows the advertised price. */
+async function checkVariantPage(offer) {
+  const path = pathOf(offer.url);
+  const response = await get(path);
+  if (response.status !== 200) return `${path} returned ${response.status}`;
+  const page = readPage(await response.text());
+  if (page.canonical !== offer.posterUrl) return `${path} canonical is ${page.canonical}`;
+  if (/noindex/i.test(page.robots ?? "")) return `${path} is noindex`;
+  if (!page.html.includes(`Add to bag — $${offer.price}<`)) return `${path} does not show $${offer.price}`;
+  const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
+  if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
+  return null;
 }
 
 console.log(`SEO smoke: ${baseUrl}\n`);
@@ -134,9 +229,37 @@ for (const url of pageUrls) {
 }
 for (const url of imageUrls) await checkImage("sitemap image", url);
 
-// Unknown poster is a real 404
-const missing = await get("/poster/not-a-real-poster");
-check("/poster/not-a-real-poster returns 404", missing.status === 404, String(missing.status));
+for (const url of logoUrls) await checkImage("Organization logo", url);
+
+// Variant landing pages named in the structured data
+const variantProblems = [];
+for (const offer of variantOffers) {
+  const problem = await checkVariantPage(offer);
+  if (problem) variantProblems.push(problem);
+}
+check("variant SKUs are unique", new Set(variantOffers.map(offer => offer.sku)).size === variantOffers.length);
+check("variant landing URLs are unique", new Set(variantOffers.map(offer => offer.url)).size === variantOffers.length);
+check(
+  "variant pages are not in the sitemap",
+  !variantOffers.some(offer => pageUrls.includes(offer.url)),
+);
+check(
+  `all ${variantOffers.length} variant pages load, canonical to their poster and show the advertised price`,
+  variantOffers.length > 0 && variantProblems.length === 0,
+  variantProblems.slice(0, 5).join("; "),
+);
+
+// Unknown posters and variants are real 404s
+const firstPosterPath = posterUrls.length > 0 ? pathOf(posterUrls[0]) : "/poster/none";
+const firstVariantKey = variantOffers.length > 0 ? variantOffers[0].url.split("/").pop() : "a3-classic-unframed";
+for (const path of [
+  "/poster/not-a-real-poster",
+  `${firstPosterPath}/not-a-real-variant`,
+  `/poster/not-a-real-poster/${firstVariantKey}`,
+]) {
+  const response = await get(path);
+  check(`${path} returns 404`, response.status === 404, String(response.status));
+}
 
 // Checkout stays out of the index
 for (const path of ["/checkout", "/checkout/confirmation"]) {
