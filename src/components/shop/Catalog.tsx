@@ -16,7 +16,22 @@ import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
-const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const COUNT_WORDS = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+];
 
 /** The catalog's size in words, so the line under the heading follows the catalog. */
 const COVER_COUNT = COUNT_WORDS[POSTERS.length] ?? String(POSTERS.length);

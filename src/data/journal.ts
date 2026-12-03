@@ -74,7 +74,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     title: "Framed or Unframed Muay Thai Posters",
     h1: "Framed or unframed?",
     description:
-      "When to choose a black wood frame or a rolled vintage-inspired Muay Thai poster from Ring Cards — shipping, display, and the same seven covers either way.",
+      "When to choose a black wood frame or a rolled vintage-inspired Muay Thai poster from Ring Cards — shipping, display, and the same thirteen covers either way.",
     datePublished: "2026-12-01",
     blocks: [
       {
@@ -123,12 +123,12 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     title: "The Look of Thai Fight-Magazine Covers",
     h1: "What Thai fight-magazine covers look like in these prints",
     description:
-      "Typography, colour, and layout in Ring Cards' seven vintage-inspired Muay Thai poster designs — inspired by Thai fight weeklies, not tied to a real issue or venue.",
+      "Typography, colour, and layout in Ring Cards' thirteen vintage-inspired Muay Thai poster designs — inspired by Thai fight weeklies, not tied to a real issue or venue.",
     datePublished: "2026-12-01",
     blocks: [
       {
         paragraphs: [
-          "Thai fight weeklies from the 1970s through the 1990s mixed bold Thai and Latin type, dated kickers, fighter portraits, and saturated blocks of colour. Ring Cards' seven covers are original vintage-inspired artwork in that spirit — they are not reproductions of a specific magazine issue and they do not name a stadium or promotion. Real photos of prints on a wall are in the ",
+          "Thai fight weeklies from the 1970s through the 1990s mixed bold Thai and Latin type, dated kickers, fighter portraits, and saturated blocks of colour. Ring Cards' thirteen covers are original vintage-inspired artwork in that spirit — they are not reproductions of a specific magazine issue and they do not name a stadium or promotion. Real photos of prints on a wall are in the ",
           {
             lead: "",
             links: [{ href: "/gallery", label: "gallery" }],

@@ -7,6 +7,12 @@ import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
 import dualFighters from "../../public/posters/06-dual-fighters-orange-green.jpg";
 import championGreen from "../../public/posters/07-champion-green.jpg";
+import champMuay162 from "../../public/posters/08-champ-muay-162.jpg";
+import yodMuay186 from "../../public/posters/09-yod-muay-186.jpg";
+import muayThai158 from "../../public/posters/10-muay-thai-158.jpg";
+import champ23 from "../../public/posters/11-champ-23.jpg";
+import muayThai28 from "../../public/posters/12-muay-thai-28.jpg";
+import phapMuay32 from "../../public/posters/13-phap-muay-32.jpg";
 import boxing1974Framed from "../../public/posters/framed/boxing-1974.jpg";
 import phetsakJoFramed from "../../public/posters/framed/phetsak-jo-1986.jpg";
 import saengsakJaorueanFramed from "../../public/posters/framed/saengsak-jaoruean-1993.jpg";
@@ -14,6 +20,12 @@ import sixFourFramed from "../../public/posters/framed/six-four-1993.jpg";
 import fighter195Framed from "../../public/posters/framed/fighter-195.jpg";
 import dualFightersFramed from "../../public/posters/framed/dual-fighters.jpg";
 import championGreenFramed from "../../public/posters/framed/champion-green.jpg";
+import champMuay162Framed from "../../public/posters/framed/champ-muay-162.jpg";
+import yodMuay186Framed from "../../public/posters/framed/yod-muay-186.jpg";
+import muayThai158Framed from "../../public/posters/framed/muay-thai-158.jpg";
+import champ23Framed from "../../public/posters/framed/champ-23.jpg";
+import muayThai28Framed from "../../public/posters/framed/muay-thai-28.jpg";
+import phapMuay32Framed from "../../public/posters/framed/phap-muay-32.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
 
@@ -236,6 +248,114 @@ export const POSTERS: readonly Poster[] = [
     framedImagePath: "/posters/framed/champion-green.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a belted champion in blue trunks on a green ground with rainbow arcs and a fight inset.",
     onHero: false,
+  },
+  {
+    id: "champ-muay-162",
+    number: "No. 08",
+    series: "Magazine cover",
+    title: "Camp & Champion",
+    thai: "ฉบับที่ 162",
+    place: "Thailand",
+    date: "Issue 162",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 162 — a gym crew in gloves and shorts around a trainer, a belted champion in red gloves below, and a knee strike inset.",
+    description:
+      "Vintage-inspired artwork in the tone of a 1980s fight weekly, with a camp group photo, a decorated champion in red gloves, and a two-fighter knee exchange inset on issue 162. Order from A4 to 30 × 40″, framed in black wood or unframed; suits a home gym corner or hallway.",
+    image: champMuay162,
+    imagePath: "/posters/08-champ-muay-162.jpg",
+    framedImage: champMuay162Framed,
+    framedImagePath: "/posters/framed/champ-muay-162.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork with a gym crew, a belted champion in red gloves, and a knee-strike inset.",
+  },
+  {
+    id: "yod-muay-186",
+    number: "No. 09",
+    series: "Magazine cover",
+    title: "Knee & Camp",
+    thai: "ฉบับที่ 186",
+    place: "Thailand",
+    date: "Issue 186",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 186 — two fighters trade a high knee in the ring, a champion wears a belt and red gloves below, and a camp crew poses in front of a wooden gym.",
+    description:
+      "Vintage-inspired artwork styled after a saturated fight-weekly cover: a ring knee strike up top, a belted portrait and training-camp group below, and circular fighter insets on issue 186. Available framed or unframed from A4 through 30 × 40″; strong colour for a studio or bag-work wall.",
+    image: yodMuay186,
+    imagePath: "/posters/09-yod-muay-186.jpg",
+    framedImage: yodMuay186Framed,
+    framedImagePath: "/posters/framed/yod-muay-186.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork with a high knee strike, a belted fighter portrait, and a gym crew photo.",
+  },
+  {
+    id: "muay-thai-158",
+    number: "No. 10",
+    series: "Magazine cover",
+    title: "Green Belt Champion",
+    thai: "ฉบับที่ 158",
+    place: "Thailand",
+    date: "Issue 158",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 158 — a belted fighter in green shorts and black gloves, a roundhouse kick inset, and a circular portrait on a field of green and yellow.",
+    description:
+      "Vintage-inspired artwork built around a single champion in green shorts with a gold belt, plus a ring kick inset and a small headshot on issue 158. Choose A4 to 30 × 40″, framed or rolled; the green ground reads cleanly on a narrow wall beside equipment.",
+    image: muayThai158,
+    imagePath: "/posters/10-muay-thai-158.jpg",
+    framedImage: muayThai158Framed,
+    framedImagePath: "/posters/framed/muay-thai-158.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork of a belted fighter in green shorts, with a roundhouse-kick inset.",
+  },
+  {
+    id: "champ-23",
+    number: "No. 11",
+    series: "Magazine cover",
+    title: "Belt & Exchange",
+    thai: "ฉบับที่ 23",
+    place: "Thailand",
+    date: "Issue 23",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 23 — two fighters trade punches in the ring, a champion in black gloves wears a trophy belt up front, and a kick exchange fills a bottom inset.",
+    description:
+      "Vintage-inspired artwork laid out like an early fight weekly: ring punches across the top, a trophy-belted champion in the foreground, and a blue-red kick inset along the bottom on issue 23. Prints run A4 through 30 × 40″ with optional black wood framing; good above a heavy bag or sofa wall.",
+    image: champ23,
+    imagePath: "/posters/11-champ-23.jpg",
+    framedImage: champ23Framed,
+    framedImagePath: "/posters/framed/champ-23.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork with a ring punch exchange, a trophy-belted champion, and a kick inset.",
+  },
+  {
+    id: "muay-thai-28",
+    number: "No. 12",
+    series: "Magazine cover",
+    title: "Training Portrait",
+    thai: "ฉบับที่ 28",
+    place: "Thailand",
+    date: "Issue 28",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 28 — a sweat-soaked fighter in red gloves and blue trunks sits in an open-air camp beside a heavy bag, with two black-and-white action insets along the sidebar.",
+    description:
+      "Vintage-inspired training-camp cover art: a seated fighter portrait in red gloves and blue trunks, patterned armbands, and a punching bag behind him, plus two action shots in a green sidebar on issue 28. Order framed or unframed from A4 to 30 × 40″; fits a desk nook or locker-room wall.",
+    image: muayThai28,
+    imagePath: "/posters/12-muay-thai-28.jpg",
+    framedImage: muayThai28Framed,
+    framedImagePath: "/posters/framed/muay-thai-28.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork with a seated fighter in red gloves at an outdoor camp and sidebar action photos.",
+  },
+  {
+    id: "phap-muay-32",
+    number: "No. 13",
+    series: "Magazine cover",
+    title: "Champions & Trophy",
+    thai: "ฉบับที่ 32",
+    place: "Thailand",
+    date: "Issue 32",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 32 — two fighters in red and green trunks pose inside the ropes on either side of a tall gold trophy, with wooden gym walls behind them.",
+    description:
+      "Vintage-inspired cover art with two champions flanking a ribboned gold trophy between the ropes — red gloves on one side, blue on the other — on issue 32. Sized from A4 to 30 × 40″, framed in black wood or shipped rolled; the symmetrical layout suits a centered living-room or gym entry wall.",
+    image: phapMuay32,
+    imagePath: "/posters/13-phap-muay-32.jpg",
+    framedImage: phapMuay32Framed,
+    framedImagePath: "/posters/framed/phap-muay-32.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork with two fighters in gloves posing beside a gold trophy in a ring.",
   },
 ];
 

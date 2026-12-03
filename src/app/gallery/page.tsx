@@ -34,7 +34,7 @@ export default function GalleryPage() {
             </Heading>
             <Text as="p" display="block" textWrap="pretty">
               Real photos of prints and packaging from Ring Cards orders. The designs are vintage-inspired original
-              artwork — the same seven covers in the shop, photographed on a wall or in wrap on the mailer.
+              artwork — the same thirteen covers in the shop, photographed on a wall or in wrap on the mailer.
             </Text>
           </VStack>
 
