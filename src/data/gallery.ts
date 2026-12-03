@@ -3,6 +3,9 @@ export type GalleryShot = "wall" | "wrap";
 export type GalleryItem = {
   id: string;
   imagePath: string;
+  /** Pixel size of the JPEG; keeps layout at the photo’s real proportions. */
+  width: number;
+  height: number;
   alt: string;
   caption: string;
   posterId: string;
@@ -16,32 +19,40 @@ export const GALLERY_ITEMS: readonly GalleryItem[] = [
   {
     id: "boxing-1974-wall",
     imagePath: "/gallery/boxing-1974-wall.jpg",
-    alt: "Framed Rungrit vs Thongnoi Ring Cards print in a black wood frame on a wall above a bench in a room.",
-    caption: "Rungrit vs Thongnoi, framed and hung in a home gym.",
+    width: 1043,
+    height: 2124,
+    alt: "Framed Rungrit vs Thongnoi Ring Cards print in a black wood frame on a wood-paneled wall.",
+    caption: "Rungrit vs Thongnoi, framed and hung on a wood-paneled wall.",
     posterId: "boxing-1974",
     shot: "wall",
   },
   {
     id: "boxing-1974-wrap",
     imagePath: "/gallery/boxing-1974-wrap.jpg",
-    alt: "Rungrit vs Thongnoi print in clear plastic wrap lying on a cardboard mailing mailer.",
-    caption: "Rungrit vs Thongnoi, rolled print in wrap on the mailer.",
+    width: 1500,
+    height: 1372,
+    alt: "Rungrit vs Thongnoi flat print in clear plastic wrap on a cardboard mailing mailer.",
+    caption: "Rungrit vs Thongnoi, flat print in plastic wrap on the mailer.",
     posterId: "boxing-1974",
     shot: "wrap",
   },
   {
     id: "six-four-1993-wall",
     imagePath: "/gallery/six-four-1993-wall.jpg",
-    alt: "Framed Six Champions, Four Legends Ring Cards print on a wall beside training gear in a room.",
-    caption: "Six Champions, Four Legends, framed above a gym corner.",
+    width: 1196,
+    height: 2552,
+    alt: "Framed Six Champions, Four Legends Ring Cards print on a wood-paneled wall.",
+    caption: "Six Champions, Four Legends, framed and hung on a wood-paneled wall.",
     posterId: "six-four-1993",
     shot: "wall",
   },
   {
     id: "six-four-1993-wrap",
     imagePath: "/gallery/six-four-1993-wrap.jpg",
-    alt: "Six Champions, Four Legends print in clear plastic wrap on a cardboard mailing mailer.",
-    caption: "Six Champions, Four Legends, rolled print in wrap on the mailer.",
+    width: 1201,
+    height: 1915,
+    alt: "Six Champions, Four Legends flat print in clear plastic wrap on a cardboard mailing mailer.",
+    caption: "Six Champions, Four Legends, flat print in plastic wrap on the mailer.",
     posterId: "six-four-1993",
     shot: "wrap",
   },
