@@ -1,6 +1,6 @@
 # Cover sources
 
-The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` and `media/new-covers/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Covers 06–07 are catalog/PDP only — omitted from the home splash wall (`onHero: false` → `HERO_POSTERS`). Covers 08–13 are copied unchanged from `media/new-covers/`; framed product photos are composited for the PDP and feeds.
+The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/` and `media/new-covers/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Covers 06–07 are catalog/PDP only — omitted from the home splash wall (`onHero: false` → `HERO_POSTERS`). Covers 08–13 are copied unchanged from `media/new-covers/`; their framed product photos live in `media/new-framed/` and are copied unchanged into `public/posters/framed/` for the PDP and feeds.
 
 | File | Product | Page | Pixels |
 | --- | --- | --- | --- |
