@@ -49,6 +49,22 @@ function track(event: string, params: Record<string, unknown>) {
   sendGAEvent("event", event, params);
 }
 
+export function trackViewItemList(list: {
+  listId: string;
+  listName: string;
+  items: { posterId: string; name: string; price: number }[];
+}) {
+  track("view_item_list", {
+    item_list_id: list.listId,
+    item_list_name: list.listName,
+    items: list.items.map(item => ({
+      item_id: item.posterId,
+      item_name: item.name,
+      price: item.price,
+    })),
+  });
+}
+
 export function trackViewItem(line: {
   posterId: string;
   sizeId: SizeId;

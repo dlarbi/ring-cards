@@ -1,4 +1,5 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { COLLECTIONS } from "@/data/collections";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -12,6 +13,26 @@ export function SiteFooter() {
     <HStack as="footer" justify="center">
       <VStack width="100%" maxWidth={1200} paddingInline={4} paddingBlockStart={4} paddingBlockEnd={10} gap={8}>
         <Divider />
+        <VStack gap={2} maxWidth={560}>
+          <Text type="label" weight="semibold">
+            Shop
+          </Text>
+          <HStack gap={3} wrap="wrap">
+            <Link href="/" hasUnderline color="secondary" type="supporting">
+              Home
+            </Link>
+            {COLLECTIONS.map(collection => (
+              <Link
+                key={collection.slug}
+                href={`/collections/${collection.slug}`}
+                hasUnderline
+                color="secondary"
+                type="supporting">
+                {collection.title}
+              </Link>
+            ))}
+          </HStack>
+        </VStack>
         <VStack gap={2} maxWidth={420}>
           <Text className={styles.brandMark}>Ring Cards</Text>
           <Text color="secondary">
