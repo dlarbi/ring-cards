@@ -45,7 +45,12 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
             links: [{ href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" }],
             tail: " — and use the size picker on the product page.",
           },
-          "Behind a sofa or along a training-room wall, A2 and A1 let headline type carry without crowding smaller furniture. Step back roughly three metres: if you can read the kicker line, the scale works.",
+          "Behind a sofa or along a training-room wall, A2 and A1 let headline type carry without crowding smaller furniture. Step back roughly three metres: if you can read the kicker line, the scale works. The ",
+          {
+            lead: "",
+            links: [{ href: "/gallery", label: "gallery" }],
+            tail: " has real photos of framed prints on a wall.",
+          },
           {
             lead: "For a full gym wall above bags or along a mirror line, A1 and 30 × 40″ are the catalog's largest formats. The ",
             links: [{ href: "/collections/muay-thai-gym-wall-art", label: "gym wall art collection" }],
@@ -74,7 +79,12 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     blocks: [
       {
         paragraphs: [
-          "Every Ring Cards cover ships as a print on heavyweight matte stock. You choose unframed — rolled in a tube — or framed in black wood, glazed and wired to hang. The artwork is the same vintage-inspired design either way.",
+          "Every Ring Cards cover ships as a print on heavyweight matte stock. You choose unframed — rolled in a tube — or framed in black wood, glazed and wired to hang. The artwork is the same vintage-inspired design either way. See a print on a wall and in packaging in the ",
+          {
+            lead: "",
+            links: [{ href: "/gallery", label: "gallery" }],
+            tail: ".",
+          },
           {
             lead: "Unframed suits flat files, gifts you will frame locally, or tight remodel budgets. Framed arrives boxed and ready to hang, which is what most walls above a home gym need. The ",
             links: [{ href: "/collections/framed-muay-thai-posters", label: "framed poster collection" }],
@@ -118,7 +128,12 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     blocks: [
       {
         paragraphs: [
-          "Thai fight weeklies from the 1970s through the 1990s mixed bold Thai and Latin type, dated kickers, fighter portraits, and saturated blocks of colour. Ring Cards' seven covers are original vintage-inspired artwork in that spirit — they are not reproductions of a specific magazine issue and they do not name a stadium or promotion.",
+          "Thai fight weeklies from the 1970s through the 1990s mixed bold Thai and Latin type, dated kickers, fighter portraits, and saturated blocks of colour. Ring Cards' seven covers are original vintage-inspired artwork in that spirit — they are not reproductions of a specific magazine issue and they do not name a stadium or promotion. Real photos of prints on a wall are in the ",
+          {
+            lead: "",
+            links: [{ href: "/gallery", label: "gallery" }],
+            tail: ".",
+          },
           {
             lead: "Issue-style numbering appears on prints such as ",
             links: [{ href: "/poster/boxing-1974", label: "Rungrit vs Thongnoi" }],

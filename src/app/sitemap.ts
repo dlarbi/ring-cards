@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GALLERY_ITEMS, GALLERY_PATH } from "@/data/gallery";
 import { COLLECTIONS, collectionPath } from "@/data/collections";
 import { JOURNAL_ARTICLES, JOURNAL_PATH, journalArticlePath } from "@/data/journal";
 import { RETURNS_PATH } from "@/data/policies";
@@ -15,6 +16,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...COLLECTIONS.map(collection => ({ url: absoluteUrl(collectionPath(collection)) })),
     { url: absoluteUrl(GYM_OWNERS_PATH) },
+    {
+      url: absoluteUrl(GALLERY_PATH),
+      images: GALLERY_ITEMS.map(item => absoluteUrl(item.imagePath)),
+    },
     { url: absoluteUrl(JOURNAL_PATH) },
     ...JOURNAL_ARTICLES.map(article => ({ url: absoluteUrl(journalArticlePath(article.slug)) })),
     { url: absoluteUrl(RETURNS_PATH) },

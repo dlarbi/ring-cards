@@ -6,6 +6,7 @@ import {
   collectionTileHref,
   type Collection,
 } from "@/data/collections";
+import { GALLERY_ITEMS, GALLERY_PATH } from "@/data/gallery";
 import {
   JOURNAL_PATH,
   type JournalArticle,
@@ -164,6 +165,37 @@ export function collectionJsonLd(collection: Collection) {
 }
 
 export const GYM_OWNERS_PATH = "/gym-owners";
+
+export function galleryJsonLd() {
+  const url = absoluteUrl(GALLERY_PATH);
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url,
+        name: "Ring Cards in the room",
+        description:
+          "Real photos of Ring Cards vintage-inspired Muay Thai prints on walls and in packaging.",
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      ...GALLERY_ITEMS.map(item => ({
+        "@type": "ImageObject",
+        contentUrl: absoluteUrl(item.imagePath),
+        description: item.alt,
+        caption: item.caption,
+      })),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Gallery", item: url },
+        ],
+      },
+    ],
+  };
+}
 
 export function gymOwnersJsonLd() {
   const url = absoluteUrl(GYM_OWNERS_PATH);

@@ -120,6 +120,11 @@ export function Catalog() {
               Gifts
             </Link>
           </Text>
+          <Text type="supporting" textWrap="pretty">
+            <Link href="/gallery" hasUnderline type="supporting">
+              See real photos
+            </Link>
+          </Text>
         </VStack>
         <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>
           {POSTERS.map(poster => (

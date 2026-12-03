@@ -66,7 +66,11 @@ export default function GymOwnersPage() {
             </Heading>
             <Text textWrap="pretty">
               Browse all seven covers sized for gym walls — tiles open A1 Classic unframed so you can compare finishes
-              and framing on each product page.
+              and framing on each product page. For room shots of framed prints above training corners, see the{" "}
+              <Link href="/gallery" hasUnderline>
+                gallery
+              </Link>
+              .
             </Text>
             <Button
               label="Muay Thai gym wall art"
