@@ -127,11 +127,6 @@ function variantProduct(poster: Poster, variant: Variant) {
   };
 }
 
-/**
- * One poster and every variant it is sold in, plus its place in the site.
- * Holds only what the catalog, checkout and stated policies say: no ratings, reviews
- * or stock counts.
- */
 export function collectionJsonLd(collection: Collection) {
   const url = absoluteUrl(collectionPath(collection));
   return {
@@ -163,6 +158,38 @@ export function collectionJsonLd(collection: Collection) {
   };
 }
 
+export const GYM_OWNERS_PATH = "/gym-owners";
+
+export function gymOwnersJsonLd() {
+  const url = absoluteUrl(GYM_OWNERS_PATH);
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url,
+        name: "Muay Thai gym wall art for owners",
+        description:
+          "Large-format vintage-inspired Muay Thai posters for gyms: A1 and 30 × 40″, framed or unframed, from Ring Cards.",
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Gym owners", item: url },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * One poster and every variant it is sold in, plus its place in the site.
+ * Holds only what the catalog, checkout and stated policies say: no ratings, reviews
+ * or stock counts.
+ */
 export function posterJsonLd(poster: Poster) {
   const url = absoluteUrl(posterPath(poster));
   return {
