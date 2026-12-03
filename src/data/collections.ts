@@ -36,7 +36,7 @@ export const COLLECTIONS: readonly Collection[] = [
     title: "Framed Muay Thai Posters",
     h1: "Framed Muay Thai posters",
     intro:
-      "Thirteen vintage-inspired fight-magazine covers in a black wood frame, glazed and wired to hang. Each tile opens the A3 Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
+      "Thirteen vintage-inspired fight-magazine covers in a black wood frame, ready to hang. Each tile opens the A3 Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
     description:
       "Shop framed vintage-inspired Muay Thai posters: black wood frames, ready to hang, thirteen original fight-magazine cover designs from Ring Cards.",
     tileVariantKey: "a3-classic-framed",
@@ -58,7 +58,7 @@ export const COLLECTIONS: readonly Collection[] = [
     title: "Muay Thai Gifts",
     h1: "Muay Thai gifts",
     intro:
-      "Smaller sizes for a desk, shelf, or wrapped gift: A4 and A3 unframed prints of the same thirteen covers. Delivered within ten days of ordering; 30-day returns on every print.",
+      "Smaller sizes for a desk or shelf, or to give as a gift: A4 and A3 unframed prints of the same thirteen covers. Delivered within ten days of ordering; 30-day returns on every print.",
     description:
       "Muay Thai gifts: vintage-inspired fight poster prints in A4 and A3, framed or unframed, with delivery within ten days and 30-day returns.",
     tileVariantKey: "a3-classic-unframed",

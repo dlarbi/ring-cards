@@ -128,7 +128,7 @@ export function SizeSheet() {
           />
 
           <Button
-            label={`Add to bag — ${formatPrice(priceFor(sizeId, finishId, frameId) * quantity)}`}
+            label={`Add to bag · ${formatPrice(priceFor(sizeId, finishId, frameId) * quantity)}`}
             variant="primary"
             size="lg"
             width="100%"
@@ -152,7 +152,7 @@ export function SizeSheet() {
         media={{
           src: poster.image.src,
           alt: poster.alt,
-          caption: `${poster.title} — ${poster.place}, ${poster.date}`,
+          caption: `${poster.title} · ${poster.place}, ${poster.date}`,
         }}
       />
     </>

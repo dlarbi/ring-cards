@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Link } from "@astryxdesign/core/Link";
-import { Divider } from "@astryxdesign/core/Divider";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { JOURNAL_ARTICLES, JOURNAL_PATH, journalArticlePath } from "@/data/journal";
+import { JOURNAL_ARTICLES, JOURNAL_PATH } from "@/data/journal";
 import { SITE_NAME, pageMetadata } from "@/data/site";
 import { journalIndexJsonLd } from "@/lib/structured-data";
+import { Thai } from "@/components/shop/Thai";
+import { JournalArticleCard } from "@/components/journal/JournalArticleCard";
+import styles from "@/components/shop/shop.module.css";
 
 const TITLE = "Journal";
 
 const DESCRIPTION =
-  "Ring Cards journal: how to choose poster sizes, framed or unframed prints, and the vintage-inspired Thai fight-magazine look in the shop catalog.";
+  "Ring Cards journal: poster sizes, framed or unframed prints, and the vintage-inspired Thai fight-magazine look in the catalog.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -25,30 +27,30 @@ export default function JournalIndexPage() {
     <>
       <JsonLd data={journalIndexJsonLd()} />
       <HStack as="main" justify="center">
-        <VStack width="100%" maxWidth={720} paddingInline={4} paddingBlockStart={8} paddingBlockEnd={10} gap={8}>
-          <VStack gap={3}>
+        <VStack width="100%" maxWidth={1200} paddingInline={4} paddingBlockStart={8} paddingBlockEnd={10} gap={8}>
+          <VStack gap={3} maxWidth={640}>
+            <Text type="label" weight="semibold" className={styles.kicker}>
+              <Thai>บทความ</Thai> ·{" "}
+              <Text as="span" type="inherit" className={styles.tracked}>
+                Journal
+              </Text>
+            </Text>
             <Heading level={1} textWrap="balance">
               Journal
             </Heading>
-            <Text color="secondary" textWrap="pretty">
-              Short guides drawn from the Ring Cards catalog — sizes, framing, and the fight-magazine cover style behind
-              the thirteen prints. No fight history or venue names; only what we sell.
+            <Text textWrap="pretty">
+              Notes on sizing, framing, and cover layout for the thirteen vintage-inspired prints in the shop.
             </Text>
           </VStack>
-          <VStack gap={6} as="ul" padding={0}>
-            {JOURNAL_ARTICLES.map(article => (
-              <VStack key={article.slug} as="li" gap={2}>
-                <Link href={journalArticlePath(article.slug)} color="inherit" type="inherit">
-                  <Heading level={2}>
-                    {article.title}
-                  </Heading>
-                </Link>
-                <Text color="secondary" textWrap="pretty">
-                  {article.description}
-                </Text>
-                <Divider />
-              </VStack>
-            ))}
+
+          <VStack as="ul" gap={0} padding={0} width="100%">
+            <Grid columns={{ minWidth: 260, max: 3 }} columnGap={4} rowGap={6}>
+              {JOURNAL_ARTICLES.map(article => (
+                <VStack key={article.slug} as="li">
+                  <JournalArticleCard article={article} />
+                </VStack>
+              ))}
+            </Grid>
           </VStack>
         </VStack>
       </HStack>

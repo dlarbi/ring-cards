@@ -31,7 +31,7 @@ function CoverWall() {
               sizes="(min-width: 640px) 180px, 30vw"
             />
             <Link href={`/poster/${poster.id}`} color="inherit" display="block" className={styles.stretchedLink}>
-              <VisuallyHidden>{poster.title} — view print</VisuallyHidden>
+              <VisuallyHidden>{poster.title}, view print</VisuallyHidden>
             </Link>
           </AspectRatio>
         </Card>

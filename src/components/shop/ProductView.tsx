@@ -70,7 +70,7 @@ function MoreCovers({ poster }: { poster: Poster }) {
               </Text>
             </VStack>
             <Link href={`/poster/${other.id}`} color="inherit" display="block" className={styles.stretchedLink}>
-              <VisuallyHidden>{other.title} — view print</VisuallyHidden>
+              <VisuallyHidden>{other.title}, view print</VisuallyHidden>
             </Link>
           </Card>
         ))}
@@ -160,7 +160,7 @@ export function ProductView({
 
                   <VStack gap={2}>
                     <Button
-                      label={`Add to bag — ${formatPrice(unitPrice * quantity)}`}
+                      label={`Add to bag · ${formatPrice(unitPrice * quantity)}`}
                       variant="primary"
                       size="lg"
                       width="100%"
@@ -206,7 +206,7 @@ export function ProductView({
                           Printed edge to edge on heavyweight matte stock. Unframed prints ship rolled in a tube;
                           framed prints come in a black wood frame and ship boxed. Shipping is sized to the print
                           (from {formatPrice(SHIPPING_BY_SIZE.a4)} for A4 up to{" "}
-                          {formatPrice(SHIPPING_BY_SIZE.s30x40)} for 30 × 40″) — same rate framed or unframed.
+                          {formatPrice(SHIPPING_BY_SIZE.s30x40)} for 30 × 40″), and the rate is the same framed or unframed.
                         </Text>
                         <Text color="secondary">
                           Standard tracked shipping · United States and Canada only · delivered within{" "}

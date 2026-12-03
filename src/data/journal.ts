@@ -1,8 +1,17 @@
 export type JournalLink = { href: string; label: string };
 
+/** One paragraph: plain text, or text and links in reading order. */
+export type JournalParagraph = string | readonly (string | JournalLink)[];
+
 export type JournalBlock = {
-  paragraphs: readonly (string | { lead: string; links: readonly JournalLink[]; tail?: string })[];
+  /** Section heading inside the article. */
+  heading?: string;
+  paragraphs: readonly JournalParagraph[];
 };
+
+export type JournalLead =
+  | { kind: "poster"; posterId: string }
+  | { kind: "gallery"; galleryId: string };
 
 export type JournalArticle = {
   slug: string;
@@ -10,8 +19,14 @@ export type JournalArticle = {
   h1: string;
   description: string;
   datePublished: string;
+  /** Cover on the journal index card. */
+  indexPosterId: string;
+  /** Photo or artwork under the title. */
+  lead: JournalLead;
   blocks: readonly JournalBlock[];
-  /** Product and collection links called out at the end. */
+  /** Poster tiles at the end. */
+  relatedPosterIds: readonly string[];
+  /** Collection links under the tiles. */
   related: readonly JournalLink[];
 };
 
@@ -19,168 +34,185 @@ export const JOURNAL_PATH = "/journal";
 
 export const journalArticlePath = (slug: string) => `${JOURNAL_PATH}/${slug}`;
 
+const GALLERY: JournalLink = { href: "/gallery", label: "gallery" };
+
 export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
   {
     slug: "choosing-poster-size-for-your-wall",
     title: "Choosing a Poster Size for Your Wall or Gym",
     h1: "Choosing a poster size for your wall or gym",
     description:
-      "How to pick an A4 through 30 × 40″ vintage-inspired Muay Thai poster for a home wall, corner, or gym — with sizes from the Ring Cards catalog.",
+      "How we think about A4 through 30 × 40″ when a print is going above a desk, behind a sofa, or along a gym wall.",
     datePublished: "2026-12-01",
+    indexPosterId: "saengsak-jaoruean-1993",
+    lead: { kind: "gallery", galleryId: "boxing-1974-wall" },
     blocks: [
       {
+        heading: "Sizes in the shop",
         paragraphs: [
-          "Ring Cards prints are original vintage-inspired fight-magazine cover artwork. The catalog runs from A4 to 30 × 40″, unframed or in a black wood frame. The right size depends on how far viewers stand and how much wall you have — not on a real event or venue.",
-          {
-            lead: "For a desk, shelf, or narrow hallway, A4 and A3 keep the typography readable at arm's length. Browse ",
-            links: [{ href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" }],
-            tail: " for those sizes, or open any cover — for example ",
-          },
+          "Ring Cards sells thirteen covers, all original vintage-inspired artwork laid out like Thai fight-magazine covers. Every cover comes in five sizes, from A4 up to 30 × 40″, and you can order any of them framed or unframed.",
+          "The easiest way to choose is to stand where people will look at the print from and measure how much wall you have. Then pick the size that still leaves some bare wall on each side.",
         ],
       },
       {
+        heading: "Desk, shelf, and hallway",
         paragraphs: [
-          {
-            lead: "",
-            links: [{ href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" }],
-            tail: " — and use the size picker on the product page.",
-          },
-          "Behind a sofa or along a training-room wall, A2 and A1 let headline type carry without crowding smaller furniture. Step back roughly three metres: if you can read the kicker line, the scale works. The ",
-          {
-            lead: "",
-            links: [{ href: "/gallery", label: "gallery" }],
-            tail: " has real photos of framed prints on a wall.",
-          },
-          {
-            lead: "For a full gym wall above bags or along a mirror line, A1 and 30 × 40″ are the catalog's largest formats. The ",
-            links: [{ href: "/collections/muay-thai-gym-wall-art", label: "gym wall art collection" }],
-            tail: " opens each cover in A1 Classic unframed so you can compare framing on the product page. Gym owners ordering more than ten of one line should see ",
-          },
-          {
-            lead: "",
-            links: [{ href: "/gym-owners", label: "gym owners" }],
-            tail: " for email ordering.",
-          },
+          [
+            "A4 is 21 × 29.7 cm and A3 is 29.7 × 42 cm, which suits a desk, a shelf, or a narrow hallway where you stand close to the print. The ",
+            { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
+            " collection opens each cover in A3, and you can change the size on any product page, for example on ",
+            { href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" },
+            ".",
+          ],
+        ],
+      },
+      {
+        heading: "Sofa wall and training room",
+        paragraphs: [
+          "A2 is 42 × 59.4 cm and A1 is 59.4 × 84.1 cm. These are the sizes we would hang behind a sofa or along a training-room wall, where the headline lettering needs to carry across the room. Step back about three metres from the wall. If you can still read the small line above the headline comfortably, the size is right for the room.",
+          ["You can see framed prints hanging on a wall in the ", GALLERY, "."],
+        ],
+      },
+      {
+        heading: "Full gym wall",
+        paragraphs: [
+          [
+            "A1 and 30 × 40″ (76.2 × 101.6 cm) are the two largest sizes we print. The ",
+            { href: "/collections/muay-thai-gym-wall-art", label: "gym wall art" },
+            " collection opens each cover in A1, and you can switch to 30 × 40″ or add the frame on the product page.",
+          ],
+          [
+            "Checkout takes up to ten of the same print in one order. If you need more than that for a gym, the ",
+            { href: "/gym-owners", label: "gym owners" },
+            " page has our email address, and we will arrange payment and shipping with you directly.",
+          ],
         ],
       },
     ],
+    relatedPosterIds: ["dual-fighters", "saengsak-jaoruean-1993", "six-four-1993", "boxing-1974"],
     related: [
-      { href: "/poster/dual-fighters", label: "Main Event print" },
-      { href: "/collections/muay-thai-gym-wall-art", label: "Gym wall art collection" },
+      { href: "/collections/muay-thai-gym-wall-art", label: "Muay Thai gym wall art" },
+      { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
     ],
   },
   {
     slug: "framed-or-unframed-muay-thai-posters",
     title: "Framed or Unframed Muay Thai Posters",
-    h1: "Framed or unframed?",
+    h1: "Framed or unframed",
     description:
-      "When to choose a black wood frame or a rolled vintage-inspired Muay Thai poster from Ring Cards — shipping, display, and the same thirteen covers either way.",
+      "What you get when you order a print in the black wood frame, what you get when you order it rolled in a tube, and how shipping is priced.",
     datePublished: "2026-12-01",
+    indexPosterId: "phetsak-jo-1986",
+    lead: { kind: "gallery", galleryId: "six-four-1993-wall" },
     blocks: [
       {
+        heading: "What we send",
         paragraphs: [
-          "Every Ring Cards cover ships as a print on heavyweight matte stock. You choose unframed — rolled in a tube — or framed in black wood, glazed and wired to hang. The artwork is the same vintage-inspired design either way. See a print on a wall and in packaging in the ",
-          {
-            lead: "",
-            links: [{ href: "/gallery", label: "gallery" }],
-            tail: ".",
-          },
-          {
-            lead: "Unframed suits flat files, gifts you will frame locally, or tight remodel budgets. Framed arrives boxed and ready to hang, which is what most walls above a home gym need. The ",
-            links: [{ href: "/collections/framed-muay-thai-posters", label: "framed poster collection" }],
-            tail: " opens each cover in A3 Classic framed; change size and finish on the product page.",
-          },
+          "Every cover is original vintage-inspired artwork, printed to order. On the product page you choose between two papers: Classic, a heavyweight matte poster stock, and Premium Matte, a museum-weight matte that is heavier and smoother.",
+          "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed.",
+          ["There are photos of framed prints on a wall in the ", GALLERY, "."],
         ],
       },
       {
+        heading: "When to pick each one",
         paragraphs: [
-          "Shipping is rated by print size, not by frame choice — the checkout page shows the exact rate for your country. United States and Canada only; delivered within ten days of ordering with the return policy on ",
-          {
-            lead: "",
-            links: [{ href: "/returns", label: "Returns & Refunds" }],
-            tail: ".",
-          },
-          {
-            lead: "Covers with strong vertical fighters — such as ",
-            links: [{ href: "/poster/phetsak-jo-1986", label: "Phetsak vs Jo Muangchon" }],
-            tail: " — often look finished in a frame because the full-length figures align with the moulding. Busy multi-fighter layouts like ",
-          },
-          {
-            lead: "",
-            links: [{ href: "/poster/six-four-1993", label: "Six Champions, Four Legends" }],
-            tail: " read well unframed on a wide wall where you want the print edge to edge.",
-          },
+          "Order unframed if you already have a frame, if you want to take the print to a framer near you, or if you are not ready to hang it yet. Order framed if you want to open the box and put the print straight on the wall.",
+          [
+            "The ",
+            { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
+            " collection opens each cover as a framed A3 on Classic paper. From there you can change the size and the paper on the product page.",
+          ],
+        ],
+      },
+      {
+        heading: "Shipping",
+        paragraphs: [
+          [
+            "Shipping is priced by the size of the print, and the rate is the same framed or unframed. We ship to the United States and Canada, and orders arrive within ten days of ordering. Our 30-day return policy is on the ",
+            { href: "/returns", label: "Returns & Refunds" },
+            " page.",
+          ],
+        ],
+      },
+      {
+        heading: "Which covers suit a frame",
+        paragraphs: [
+          [
+            "Covers with tall, full-length fighters, such as ",
+            { href: "/poster/phetsak-jo-1986", label: "Phetsak vs Jo Muangchon" },
+            ", look settled in a frame because the standing figures run parallel to its sides.",
+          ],
+          [
+            "A busy cover like ",
+            { href: "/poster/six-four-1993", label: "Six Champions, Four Legends" },
+            ", with ten fighters stacked in rows, also works unframed on a wide wall where you want nothing around the artwork.",
+          ],
         ],
       },
     ],
-    related: [
-      { href: "/poster/champion-green", label: "The Champion print" },
-      { href: "/collections/framed-muay-thai-posters", label: "Framed posters collection" },
-    ],
+    relatedPosterIds: ["phetsak-jo-1986", "six-four-1993", "champion-green", "fighter-195"],
+    related: [{ href: "/collections/framed-muay-thai-posters", label: "Framed Muay Thai posters" }],
   },
   {
     slug: "thai-fight-magazine-cover-look",
     title: "The Look of Thai Fight-Magazine Covers",
     h1: "What Thai fight-magazine covers look like in these prints",
     description:
-      "Typography, colour, and layout in Ring Cards' thirteen vintage-inspired Muay Thai poster designs — inspired by Thai fight weeklies, not tied to a real issue or venue.",
+      "The lettering, date lines, and blocks of colour that run through the thirteen Ring Cards covers.",
     datePublished: "2026-12-01",
+    indexPosterId: "boxing-1974",
+    lead: { kind: "poster", posterId: "boxing-1974" },
     blocks: [
       {
         paragraphs: [
-          "Thai fight weeklies from the 1970s through the 1990s mixed bold Thai and Latin type, dated kickers, fighter portraits, and saturated blocks of colour. Ring Cards' thirteen covers are original vintage-inspired artwork in that spirit — they are not reproductions of a specific magazine issue and they do not name a stadium or promotion. Real photos of prints on a wall are in the ",
-          {
-            lead: "",
-            links: [{ href: "/gallery", label: "gallery" }],
-            tail: ".",
-          },
-          {
-            lead: "Issue-style numbering appears on prints such as ",
-            links: [{ href: "/poster/boxing-1974", label: "Rungrit vs Thongnoi" }],
-            tail: ", with a Thursday date line and fighters gathered at the ropes. Pairing red and yellow trunks against a flat ground is a classic weekly-cover move.",
-          },
+          "Our thirteen covers are original vintage-inspired artwork, drawn in the style of the Thai fight weeklies of the 1970s, 1980s, and 1990s. A few things come up again and again across them, and they are worth knowing before you pick one for a wall.",
         ],
       },
       {
+        heading: "Issue numbers and date lines",
         paragraphs: [
-          {
-            lead: "Pink fields and ornamental corners show up on ",
-            links: [{ href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" }],
-            tail: ", where garlands and a central figure anchor the layout. Champion grids — six portraits over four smaller fighters — echo special issues like ",
-          },
-          {
-            lead: "",
-            links: [{ href: "/poster/six-four-1993", label: "Six Champions, Four Legends" }],
-            tail: ".",
-          },
-          "Graphic main-event posters push colour blocks harder: see the orange, green, and flag tones on ",
-          {
-            lead: "",
-            links: [{ href: "/poster/dual-fighters", label: "Main Event" }],
-            tail: ", or the green ground and rainbow arcs behind the belted fighter on ",
-          },
-          {
-            lead: "",
-            links: [{ href: "/poster/champion-green", label: "The Champion" }],
-            tail: ".",
-          },
-          {
-            lead: "To shop by mood, start on the ",
-            links: [{ href: "/", label: "home catalog" }],
-            tail: " or the ",
-          },
-          {
-            lead: "",
-            links: [{ href: "/collections/muay-thai-gifts", label: "gifts collection" }],
-            tail: " for smaller sizes.",
-          },
+          [
+            "Most of the covers carry an issue number and a date, the way a weekly magazine would. ",
+            { href: "/poster/boxing-1974", label: "Rungrit vs Thongnoi" },
+            " is laid out as issue 91, dated Thursday 19 September. Rungrit in red trunks and Thongnoi in yellow stand in front of the ropes, with four more fighters placed around them.",
+          ],
+        ],
+      },
+      {
+        heading: "Colour grounds and portrait grids",
+        paragraphs: [
+          [
+            { href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" },
+            " sets its two fighters on a pink ground with a golden Buddha between them and five more fighters along the bottom.",
+          ],
+          [
+            { href: "/poster/six-four-1993", label: "Six Champions, Four Legends" },
+            " is built as a grid instead, with six belted champions across the top and four Thai fighters holding medals below.",
+          ],
+        ],
+      },
+      {
+        heading: "Main-event covers",
+        paragraphs: [
+          [
+            "Two of the covers drop the date line and work as posters for a single bout or fighter. ",
+            { href: "/poster/dual-fighters", label: "Main Event" },
+            " puts two fighters in yellow and purple trunks against blocks of orange, green, and the colours of the Thai flag. ",
+            { href: "/poster/champion-green", label: "The Champion" },
+            " shows a belted champion in blue trunks on a forest-green field with rainbow arcs behind him.",
+          ],
+          [
+            "You can see all thirteen covers in the ",
+            { href: "/#cards", label: "catalog" },
+            ", or start with the smaller sizes in the ",
+            { href: "/collections/muay-thai-gifts", label: "gifts collection" },
+            ".",
+          ],
         ],
       },
     ],
-    related: [
-      { href: "/poster/fighter-195", label: "Saranyod vs Saransak print" },
-      { href: "/collections/muay-thai-gifts", label: "Gifts collection" },
-    ],
+    relatedPosterIds: ["boxing-1974", "saengsak-jaoruean-1993", "dual-fighters", "champion-green"],
+    related: [{ href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" }],
   },
 ];
 

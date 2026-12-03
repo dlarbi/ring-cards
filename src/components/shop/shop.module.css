@@ -187,6 +187,15 @@
   to { opacity: 1; transform: none; }
 }
 
+/* ── Journal: an article's lead photo keeps its shape and stops at about half the screen ── */
+.journalLead {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: 40svh;
+}
+
 /* ── Catalog ────────────────────────────────────────────── */
 .anchor {
   scroll-margin-block-start: calc(var(--spacing-8) * 2);

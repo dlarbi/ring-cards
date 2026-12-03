@@ -387,7 +387,7 @@ async function checkVariantPage(offer) {
   const page = readPage(response.text);
   if (page.canonical !== offer.posterUrl) return `${path} canonical is ${page.canonical}`;
   if (/noindex/i.test(page.robots ?? "")) return `${path} is noindex`;
-  if (!page.html.includes(`Add to bag — $${offer.price}<`)) return `${path} does not show $${offer.price}`;
+  if (!page.html.includes(`Add to bag · $${offer.price}<`)) return `${path} does not show $${offer.price}`;
   if (!showsFramedPhotoOnly(page)) return `${path} does not show the framed photo alone, with the cover behind its thumbnail`;
   const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
   if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
@@ -636,9 +636,13 @@ if (galleryResponse.status === 200) {
   check("/gallery ImageObject JSON-LD", ofType(page, "ImageObject").length >= 4);
   // A local build loads all four. Production reads the ones its sitemap image sample loaded.
   for (const imagePath of [
+    "/gallery/boxing-1974-wall-v2.jpg",
     "/gallery/boxing-1974-wall.jpg",
+    "/gallery/boxing-1974-wrap-v2.jpg",
     "/gallery/boxing-1974-wrap.jpg",
+    "/gallery/six-four-1993-wall-v2.jpg",
     "/gallery/six-four-1993-wall.jpg",
+    "/gallery/six-four-1993-wrap-v2.jpg",
     "/gallery/six-four-1993-wrap.jpg",
   ]) {
     await checkImage(imagePath, `${SITE_URL}${imagePath}`);

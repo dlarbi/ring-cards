@@ -7,6 +7,8 @@ import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { JournalBody } from "@/components/journal/JournalBody";
+import { JournalLeadMedia } from "@/components/journal/JournalLead";
+import { JournalRelated } from "@/components/journal/JournalRelated";
 import { JOURNAL_ARTICLES, journalArticleFor, journalArticlePath } from "@/data/journal";
 import { SITE_NAME, pageMetadata } from "@/data/site";
 import { journalArticleJsonLd } from "@/lib/structured-data";
@@ -39,34 +41,27 @@ export default async function JournalArticlePage({ params }: PageProps<"/journal
     <>
       <JsonLd data={journalArticleJsonLd(article)} />
       <HStack as="main" justify="center">
-        <VStack width="100%" maxWidth={720} paddingInline={4} paddingBlockStart={8} paddingBlockEnd={10} gap={8}>
-          <VStack gap={3}>
-            <Text type="supporting" color="secondary">
-              <Link href="/journal" hasUnderline color="secondary" type="supporting">
-                Journal
-              </Link>
-            </Text>
-            <Heading level={1} textWrap="balance">
-              {article.h1}
-            </Heading>
-          </VStack>
+        <VStack width="100%" maxWidth={1200} paddingInline={4} paddingBlockStart={8} paddingBlockEnd={10} gap={10}>
+          <VStack gap={6} maxWidth={680} width="100%">
+            <VStack gap={3}>
+              <Text type="supporting">
+                <Link href="/journal" hasUnderline type="supporting">
+                  Journal
+                </Link>
+              </Text>
+              <Heading level={1} textWrap="balance">
+                {article.h1}
+              </Heading>
+            </VStack>
 
-          <JournalBody article={article} />
+            <JournalLeadMedia lead={article.lead} />
+
+            <JournalBody article={article} />
+          </VStack>
 
           <Divider />
 
-          <VStack gap={2}>
-            <Heading level={2}>
-              Shop related prints
-            </Heading>
-            <VStack gap={1}>
-              {article.related.map(item => (
-                <Link key={item.href} href={item.href} hasUnderline>
-                  {item.label}
-                </Link>
-              ))}
-            </VStack>
-          </VStack>
+          <JournalRelated article={article} />
         </VStack>
       </HStack>
     </>
