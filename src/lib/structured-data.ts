@@ -6,6 +6,11 @@ import {
   collectionTileHref,
   type Collection,
 } from "@/data/collections";
+import {
+  JOURNAL_PATH,
+  type JournalArticle,
+  journalArticlePath,
+} from "@/data/journal";
 import { frameFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
@@ -190,6 +195,60 @@ export function gymOwnersJsonLd() {
  * Holds only what the catalog, checkout and stated policies say: no ratings, reviews
  * or stock counts.
  */
+export function journalIndexJsonLd() {
+  const url = absoluteUrl(JOURNAL_PATH);
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": url,
+        name: "Journal",
+        description:
+          "Guides on poster sizes, framing, and vintage-inspired Thai fight-magazine cover art from Ring Cards.",
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Journal", item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function journalArticleJsonLd(article: JournalArticle) {
+  const url = absoluteUrl(journalArticlePath(article.slug));
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: article.h1,
+        description: article.description,
+        datePublished: article.datePublished,
+        author: { "@type": "Organization", name: SITE_NAME },
+        publisher: { "@id": ORGANIZATION_ID },
+        mainEntityOfPage: url,
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Journal", item: absoluteUrl(JOURNAL_PATH) },
+          { "@type": "ListItem", position: 3, name: article.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 export function posterJsonLd(poster: Poster) {
   const url = absoluteUrl(posterPath(poster));
   return {
