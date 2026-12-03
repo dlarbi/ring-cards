@@ -40,7 +40,7 @@ read from the catalog. Account setup is in [SEO_SETUP.md](./SEO_SETUP.md).
 | Command | What it does |
 | --- | --- |
 | `npm run astryx -- <cmd>` | Project Astryx CLI (`component --list`, `docs`, `doctor --built .`) |
-| `node scripts/seo-smoke.mjs http://localhost:3000` | SEO checks against a running shop: robots.txt, sitemap.xml, titles, canonicals, share tags, structured data, variant pages, product feeds, image URLs, 404s; exits 1 on a failure |
+| `node scripts/seo-smoke.mjs http://localhost:3000` | SEO checks against a running shop: robots.txt, sitemap.xml, titles, canonicals, share tags, structured data, variant pages, product feeds, image URLs, 404s; exits 1 on a failure. Against localhost it checks everything; against any other host, production included, it checks a sample, one request at a time, and stops itself at 40 requests (a whole production smoke pass is limited to 75, see `.cursor/rules/smoke-request-limit.mdc`) |
 | `node scripts/screenshots.mjs http://localhost:3000 screenshots` | Mobile (390×844 @3x) shots of the home page, a product page and checkout; `SHOOT_FLOWS=1` adds the size sheet, bag, Apple Pay sheet and receipt |
 
 ## Where things live

@@ -60,10 +60,21 @@ property from step 1 to the existing web stream. Search queries then show up nex
 node scripts/seo-smoke.mjs https://muaythairingcards.com
 ```
 
-It checks robots, sitemap, titles, canonicals, share tags, structured data, all 140
-variant pages, both feeds, the returns page and the `www` redirect, and exits 1 on any
-failure. Run it after every deploy. For a second opinion on structured data, paste a
-poster URL into Google's [Rich Results Test](https://search.google.com/test/rich-results).
+It checks robots, sitemap, titles, canonicals, share tags, structured data, both feeds,
+the returns page, a sample of 6 variant pages and the `www` redirect, and exits 1 on any
+failure. Run it once after a deploy, never twice in a row.
+
+The live server is small, so against production the script sends 34 requests, one at a
+time, and stops itself at 40. A deploy's whole smoke pass, this script plus the Stripe and
+GA checks, stays within **75 requests** (`.cursor/rules/smoke-request-limit.mdc`). All 140
+variant pages are checked only against a local build:
+
+```bash
+node scripts/seo-smoke.mjs http://localhost:3000
+```
+
+For a second opinion on structured data, paste a poster URL into Google's
+[Rich Results Test](https://search.google.com/test/rich-results).
 
 ## To confirm
 

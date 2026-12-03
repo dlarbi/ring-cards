@@ -13,4 +13,6 @@ For **any** change that rebuilds or redeploys `muaythairingcards.com` / Lightsai
 4. **Deploy** standalone + `.next/static` + `public`; restore `/home/admin/ring-cards/.env` after extract (`chmod 600`); keep a rollback at `/home/admin/backups/ring-cards-prev`.
 5. **Post-smoke** the same checks as step 1. **Rollback** immediately if gtag/GA, `pk_live_`, or intent is broken.
 
+**Request limit:** the pre-smoke and the post-smoke each send at most 75 requests to production in total, SEO smoke included, one at a time — see `smoke-request-limit.mdc`.
+
 Local `.env.local` may keep `pk_test_` / `sk_test_` for safe checkout testing — that must never ship to prod.

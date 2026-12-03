@@ -1,0 +1,14 @@
+---
+description: Never send more than 75 requests to production in one smoke or check run
+alwaysApply: true
+---
+
+# Production smoke request limit: 75
+
+`muaythairingcards.com` runs on a 512 MB Lightsail instance. On 2026-12-02 two full SEO smoke runs back to back (176 requests each) ran it out of memory and the site went down for several minutes.
+
+1. **At most 75 requests per run against production, all checks combined.** One run is one pass over the live site: a deploy's pre-smoke, its post-smoke, or any other check. The Stripe/GA smoke (`preserve-stripe-ga-live.mdc`) and the SEO smoke share the same 75. Every request counts: pages, scripts, images, feeds, API calls.
+2. **One request at a time**, with a short pause between requests. Never two runs at once.
+3. **SEO smoke:** `node scripts/seo-smoke.mjs https://muaythairingcards.com` checks a sample and stops itself at 40 requests, which leaves 35 for the Stripe/GA smoke. Do not raise that limit or work around it, for example by looping over the variant pages with `curl`.
+4. **Full coverage runs only against a local build** (`http://localhost:…`), never against production.
+5. **If production is slow or stops answering, stop** and report it. Do not retry in a loop.
