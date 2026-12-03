@@ -16,6 +16,11 @@ import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+
+/** The catalog's size in words, so the line under the heading follows the catalog. */
+const COVER_COUNT = COUNT_WORDS[POSTERS.length] ?? String(POSTERS.length);
+
 function PosterTile({ poster }: { poster: Poster }) {
   const { openPoster } = useShop();
   const href = `/poster/${poster.id}`;
@@ -26,7 +31,7 @@ function PosterTile({ poster }: { poster: Poster }) {
         <AspectRatio ratio={posterRatio(poster)} fit="cover" className={styles.coverFrame}>
           <Image
             src={poster.image}
-            alt=""
+            alt={poster.alt}
             fill
             placeholder="blur"
             sizes="(min-width: 1080px) 230px, (min-width: 640px) 25vw, 50vw"
@@ -82,10 +87,10 @@ export function Catalog() {
             <Thai>ใบปิดมวย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>The cards</Text>
           </Text>
           <Heading level={2} id="cards-title" textWrap="balance">
-            Seven covers
+            Muay Thai fight posters
           </Heading>
           <Text color="secondary" textWrap="pretty">
-            Original vintage-inspired designs.
+            {COVER_COUNT} original vintage-inspired {POSTERS.length === 1 ? "design" : "designs"}.
           </Text>
         </VStack>
         <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>
