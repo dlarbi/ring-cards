@@ -260,15 +260,22 @@ const logoUrls = new Set();
 
 const imageList = image => (Array.isArray(image) ? image : image ? [image] : []);
 
-/** On a poster or variant page the framed photograph is the first product shot and the flat cover follows it. */
-function showsFramedPhotoFirst(page) {
+/**
+ * On a poster or variant page the framed photograph is the one product shot on show.
+ * The flat cover is there only as a gallery thumbnail, which carries no alt text of its own.
+ */
+function showsFramedPhotoOnly(page) {
   const coverUrl = imageList(ofType(page, "ProductGroup")[0]?.image)[1] ?? "";
   const coverName = coverUrl.split("/").pop()?.replace(/\.jpg$/, "");
   if (!coverName) return false;
-  const shots = page.html.match(/<img\b[^>]*>/g) ?? [];
-  const framedAt = shots.findIndex(shot => shot.includes("poster in a black wood frame"));
-  const coverAt = shots.findIndex(shot => shot.includes(coverName));
-  return framedAt >= 0 && coverAt > framedAt;
+  const images = page.html.match(/<img\b[^>]*>/g) ?? [];
+  const covers = images.filter(image => image.includes(coverName));
+  return (
+    images.some(image => image.includes("poster in a black wood frame")) &&
+    page.html.includes('aria-label="Product photos"') &&
+    covers.length > 0 &&
+    covers.every(image => /\balt=""/.test(image))
+  );
 }
 
 function checkPosterData(path, url, page) {
@@ -286,7 +293,7 @@ function checkPosterData(path, url, page) {
     /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(images[1] ?? ""),
     String(images[1]),
   );
-  check(`${path} shows the framed photo ahead of the cover`, showsFramedPhotoFirst(page));
+  check(`${path} shows the framed photo alone, with the cover behind its thumbnail`, showsFramedPhotoOnly(page));
   check(`${path} has variants`, variants.length > 0, `${variants.length} variants`);
   check(
     `${path} every variant has sku, name, image, size, price in USD and a landing URL`,
@@ -352,7 +359,7 @@ function checkPosterData(path, url, page) {
   for (const variant of variants) variantOffers.push({ posterUrl: url, sku: variant.sku, url: variant.offers.url, price: variant.offers.price });
 }
 
-/** A variant landing page: loads, points its canonical at the poster page, shows the advertised price and leads with the framed photo. */
+/** A variant landing page: loads, points its canonical at the poster page, shows the advertised price and shows the framed photo alone. */
 async function checkVariantPage(offer) {
   const path = pathOf(offer.url);
   const response = await get(path);
@@ -361,7 +368,7 @@ async function checkVariantPage(offer) {
   if (page.canonical !== offer.posterUrl) return `${path} canonical is ${page.canonical}`;
   if (/noindex/i.test(page.robots ?? "")) return `${path} is noindex`;
   if (!page.html.includes(`Add to bag — $${offer.price}<`)) return `${path} does not show $${offer.price}`;
-  if (!showsFramedPhotoFirst(page)) return `${path} does not show the framed photo ahead of the cover`;
+  if (!showsFramedPhotoOnly(page)) return `${path} does not show the framed photo alone, with the cover behind its thumbnail`;
   const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
   if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
   return null;
@@ -434,7 +441,7 @@ check(
   !variantOffers.some(offer => pageUrls.includes(offer.url)),
 );
 check(
-  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the advertised price and lead with the framed photo`,
+  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the advertised price and show the framed photo alone`,
   checkedOffers.length > 0 && variantProblems.length === 0,
   variantProblems.slice(0, 5).join("; "),
 );
