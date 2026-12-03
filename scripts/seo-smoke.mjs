@@ -533,6 +533,77 @@ if (baseUrl === SITE_URL) {
   );
 }
 
+/** Phase 2 routes — checked when present in the build (404 skips without failing). */
+const PHASE2_PATHS = [
+  "/collections/framed-muay-thai-posters",
+  "/collections/muay-thai-gym-wall-art",
+  "/collections/muay-thai-gifts",
+  "/gym-owners",
+  "/journal",
+  "/journal/choosing-poster-size-for-your-wall",
+  "/journal/framed-or-unframed-muay-thai-posters",
+  "/journal/thai-fight-magazine-cover-look",
+];
+
+/** Existing paths that must keep returning 200 after Phase 2 changes. */
+const REGRESSION_PATHS = [
+  "/",
+  "/returns",
+  "/feeds/google.xml",
+  "/feeds/pinterest.xml",
+  "/poster/boxing-1974",
+  "/poster/saengsak-jaoruean-1993/a3-classic-unframed",
+  "/poster/champion-green/a1-premium-framed",
+];
+
+console.log("\nRegression: core URLs still return 200");
+for (const path of REGRESSION_PATHS) {
+  const response = await get(path);
+  const ok = response.status === 200;
+  if (response.status !== 200) await response.body?.cancel();
+  else if (path.endsWith(".xml")) await response.body?.cancel();
+  else await response.text();
+  check(`${path} regression`, ok, String(response.status));
+}
+
+console.log("\nPhase 2 URLs (skip if not in this build)");
+let phase2Checked = 0;
+for (const path of PHASE2_PATHS) {
+  const response = await get(path);
+  if (response.status === 404) {
+    console.log(`SKIP  ${path}  (not in this build)`);
+    await response.body?.cancel();
+    continue;
+  }
+  phase2Checked += 1;
+  const body = response.status === 200 ? await response.text() : "";
+  check(`${path} returns 200`, response.status === 200, String(response.status));
+  if (response.status === 200 && path.startsWith("/collections/")) {
+    const page = readPage(body);
+    check(`${path} ItemList JSON-LD`, ofType(page, "ItemList").length > 0);
+  }
+  if (response.status === 200 && path.startsWith("/journal/") && path !== "/journal") {
+    const page = readPage(body);
+    check(`${path} Article JSON-LD`, ofType(page, "Article").length > 0);
+  }
+  if (response.status === 200 && path === "/journal") {
+    const page = readPage(body);
+    check(`${path} has one h1`, page.h1Count === 1);
+  }
+}
+check(
+  "Phase 2 spot-check ran",
+  !isLocal || isSampled || phase2Checked === PHASE2_PATHS.length,
+  isLocal && !isSampled ? `checked ${phase2Checked} of ${PHASE2_PATHS.length}` : "sampled or remote",
+);
+
+const posterUrlSet = new Set(posterUrls.map(url => withoutTrailingSlash(url)));
+check(
+  "/sitemap.xml still lists every poster from before",
+  checkedPosterUrls.every(url => posterUrlSet.has(withoutTrailingSlash(url))),
+  `${posterUrls.length} posters in sitemap`,
+);
+
 console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
 console.log(requestSummary());
 process.exit(failures === 0 ? 0 : 1);
