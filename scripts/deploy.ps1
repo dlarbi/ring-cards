@@ -354,7 +354,7 @@ function Invoke-Deploy {
     # --- upload, alongside the local smokes
     $remotePackage = "/home/admin/ring-cards-release-$short.tgz"
     if (-not $DryRun) {
-      $upload = Start-Background $script:Scp ($script:SshOptions + @($package, "${SshTarget}:$remotePackage")) (Join-Path $temp 'upload.log')
+      $upload = Start-Background $script:Scp ($script:SshOptions + @((Split-Path $package -Leaf), "${SshTarget}:$remotePackage")) (Join-Path $temp 'upload.log') $temp
       $uploadedTo = $remotePackage
     }
 
