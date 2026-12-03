@@ -18,6 +18,9 @@ const HOME_TITLE = "Vintage Muay Thai Posters & Wall Art | Ring Cards";
 const POSTER_TITLE_SUFFIX = " – Vintage Muay Thai Poster | Ring Cards";
 const SITE_TITLE_SUFFIX = " | Ring Cards";
 const RETURNS_URL = `${SITE_URL}/returns`;
+const HANDLING_MAX_DAYS = 5;
+const TRANSIT_MAX_DAYS = 5;
+const HAND_MADE_LINE = `making your piece by hand: allow up to ${HANDLING_MAX_DAYS} days to make it and up to ${TRANSIT_MAX_DAYS} days in transit`;
 const FEEDS = { "/feeds/google.xml": "in_stock", "/feeds/pinterest.xml": "in stock" };
 
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
@@ -193,6 +196,23 @@ function checkPosterData(path, url, page) {
       );
     }),
   );
+  const isUpTo = (time, maxDays) =>
+    time?.maxValue === maxDays &&
+    time?.unitCode === "DAY" &&
+    Number.isInteger(time?.minValue) &&
+    time.minValue >= 0 &&
+    time.minValue <= maxDays;
+  check(
+    `${path} every variant states delivery time (up to ${HANDLING_MAX_DAYS} days handling, ${TRANSIT_MAX_DAYS} days transit)`,
+    variants.every(variant => {
+      const delivery = variant.offers?.shippingDetails?.deliveryTime;
+      return isUpTo(delivery?.handlingTime, HANDLING_MAX_DAYS) && isUpTo(delivery?.transitTime, TRANSIT_MAX_DAYS);
+    }),
+  );
+  check(
+    `${path} says each piece is made by hand and how long to allow`,
+    decode(page.html).replace(/<!-- -->/g, "").includes(HAND_MADE_LINE),
+  );
   check(
     `${path} breadcrumb ends on this page`,
     breadcrumb.length === 2 && breadcrumb[0].item === SITE_URL && breadcrumb[1].item === url,
@@ -292,7 +312,8 @@ for (const [path, availability] of Object.entries(FEEDS)) {
   for (const item of items) {
     const id = field(item, "g:id");
     const offer = offersBySku.get(id);
-    const shipping = item.match(/<g:shipping><g:country>US<\/g:country><g:price>([\d.]+) USD<\/g:price><\/g:shipping>/)?.[1];
+    const shippingBlock = item.match(/<g:shipping>([\s\S]*?)<\/g:shipping>/)?.[1] ?? "";
+    const shipping = field(shippingBlock, "g:country") === "US" ? field(shippingBlock, "g:price").match(/^([\d.]+) USD$/)?.[1] : undefined;
     if (!offer) problems.push(`${id}: not a known SKU`);
     else if (field(item, "link") !== offer.url) problems.push(`${id}: link ${field(item, "link")}`);
     else if (field(item, "g:canonical_link") !== offer.posterUrl) problems.push(`${id}: canonical_link`);
@@ -304,9 +325,12 @@ for (const [path, availability] of Object.entries(FEEDS)) {
     else if (field(item, "description").length < 50) problems.push(`${id}: description`);
     else if (field(item, "g:brand") !== "Ring Cards" || field(item, "g:condition") !== "new") problems.push(`${id}: brand or condition`);
     else if (!(Number(shipping) > 0)) problems.push(`${id}: shipping`);
+    else if (field(shippingBlock, "g:max_handling_time") !== String(HANDLING_MAX_DAYS)) problems.push(`${id}: max_handling_time`);
+    else if (field(shippingBlock, "g:max_transit_time") !== String(TRANSIT_MAX_DAYS)) problems.push(`${id}: max_transit_time`);
+    else if (/min_(handling|transit)_time/.test(item)) problems.push(`${id}: states a minimum time`);
   }
   check(
-    `${path} items match the landing pages (link, price, group, image, availability, shipping)`,
+    `${path} items match the landing pages (link, price, group, image, availability, shipping, delivery time)`,
     items.length > 0 && problems.length === 0,
     problems.slice(0, 5).join("; "),
   );

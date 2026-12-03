@@ -1,4 +1,5 @@
 import { CURRENCY, unitShipping } from "@/data/checkout";
+import { HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import { POSTERS, finishFor, frameFor, posterPath, sizeFor, type Poster } from "@/data/posters";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
@@ -36,6 +37,18 @@ const escapeXml = (text: string) =>
 
 const tag = (name: string, value: string) => `<${name}>${escapeXml(value)}</${name}>`;
 
+/**
+ * Shipping to the feed country: the rate checkout charges, and the longest a piece takes
+ * to make and to travel. Only the maximums are stated; the minimums are optional and unknown.
+ */
+const shippingFields = (variant: Variant) =>
+  [
+    tag("g:country", FEED_COUNTRY),
+    tag("g:price", money(unitShipping(variant.sizeId))),
+    tag("g:max_handling_time", String(HANDLING_MAX_DAYS)),
+    tag("g:max_transit_time", String(TRANSIT_MAX_DAYS)),
+  ].join("");
+
 /** Listed as new prints, so the title says vintage-inspired rather than vintage. */
 function feedTitle(poster: Poster, variant: Variant): string {
   const frame = frameFor(variant.frameId);
@@ -67,7 +80,7 @@ function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): strin
     tag("g:google_product_category", GOOGLE_CATEGORY),
     tag("g:size", variantSize(variant)),
     tag("g:material", variantMaterial(variant)),
-    `<g:shipping>${tag("g:country", FEED_COUNTRY)}${tag("g:price", money(unitShipping(variant.sizeId)))}</g:shipping>`,
+    `<g:shipping>${shippingFields(variant)}</g:shipping>`,
   ];
   return `<item>${fields.join("")}</item>`;
 }

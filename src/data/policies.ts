@@ -8,12 +8,14 @@ export const RETURN_WINDOW_DAYS = 30;
 
 export const RETURNS_PATH = "/returns";
 
-/**
- * Orders arrive within this many days, handling and shipping together. No split
- * between the two has been given, so structured data and feeds (which only take
- * handling and transit as separate numbers) leave delivery time out.
- */
-export const DELIVERY_MAX_DAYS = 10;
+/** Each piece is made by hand to order: the most days from the order to handing it to the carrier. */
+export const HANDLING_MAX_DAYS = 5;
+
+/** The most days a parcel spends with the carrier. */
+export const TRANSIT_MAX_DAYS = 5;
+
+/** Orders arrive within this many days of ordering, making and shipping together. */
+export const DELIVERY_MAX_DAYS = HANDLING_MAX_DAYS + TRANSIT_MAX_DAYS;
 
 export const RETURNS_TITLE = "Returns & Refunds";
 

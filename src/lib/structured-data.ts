@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL, COUNTRIES, CURRENCY, unitShipping } from "@/data/checkout";
-import { RETURNS_PATH, RETURN_WINDOW_DAYS } from "@/data/policies";
+import { HANDLING_MAX_DAYS, RETURNS_PATH, RETURN_WINDOW_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import { frameFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
@@ -64,15 +64,30 @@ export function siteJsonLd() {
 }
 
 /**
- * Shipping cost as charged at checkout: one rate per print size, to every country the shop ships to.
- * Delivery time is left out: it is known only as a total (see DELIVERY_MAX_DAYS), and this
- * markup takes handling and transit as separate numbers.
+ * A span of days that states only its upper limit. Search engines require a minimum too;
+ * 0 is the lowest they accept and adds no promise, so the span reads "up to `maxDays` days".
+ */
+const upToDays = (maxDays: number) => ({
+  "@type": "QuantitativeValue",
+  minValue: 0,
+  maxValue: maxDays,
+  unitCode: "DAY",
+});
+
+/**
+ * Shipping as charged and promised: one rate per print size, to every country the shop
+ * ships to, with the longest it takes to make a piece and the longest it is in transit.
  */
 function shippingDetails(variant: Variant) {
   return {
     "@type": "OfferShippingDetails",
     shippingRate: { "@type": "MonetaryAmount", value: unitShipping(variant.sizeId), currency: PRICE_CURRENCY },
     shippingDestination: COUNTRIES.map(country => ({ "@type": "DefinedRegion", addressCountry: country.value })),
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: upToDays(HANDLING_MAX_DAYS),
+      transitTime: upToDays(TRANSIT_MAX_DAYS),
+    },
   };
 }
 
@@ -103,8 +118,8 @@ function variantProduct(poster: Poster, variant: Variant) {
 
 /**
  * One poster and every variant it is sold in, plus its place in the site.
- * Holds only what the catalog, checkout and stated policies say: no ratings, reviews,
- * stock counts or delivery times.
+ * Holds only what the catalog, checkout and stated policies say: no ratings, reviews
+ * or stock counts.
  */
 export function posterJsonLd(poster: Poster) {
   const url = absoluteUrl(posterPath(poster));
