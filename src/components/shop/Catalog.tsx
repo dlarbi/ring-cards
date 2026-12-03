@@ -21,9 +21,19 @@ const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"
 /** The catalog's size in words, so the line under the heading follows the catalog. */
 const COVER_COUNT = COUNT_WORDS[POSTERS.length] ?? String(POSTERS.length);
 
-function PosterTile({ poster }: { poster: Poster }) {
+export type PosterTileProps = {
+  poster: Poster;
+  /** When set, the tile links here (e.g. a collection's variant URL) and does not open the size sheet. */
+  href?: string;
+  /** Replaces the catalog-wide "From" price line. */
+  priceLabel?: string;
+};
+
+export function PosterTile({ poster, href: hrefOverride, priceLabel }: PosterTileProps) {
   const { openPoster } = useShop();
-  const href = `/poster/${poster.id}`;
+  const defaultHref = `/poster/${poster.id}`;
+  const href = hrefOverride ?? defaultHref;
+  const opensSizeSheet = href === defaultHref;
 
   return (
     <Card padding={0} height="100%" className={styles.tile}>
@@ -58,7 +68,7 @@ function PosterTile({ poster }: { poster: Poster }) {
           </VStack>
           <VStack gap={2}>
             <Text weight="bold" hasTabularNumbers>
-              From {formatPrice(FROM_PRICE)}
+              {priceLabel ?? `From ${formatPrice(FROM_PRICE)}`}
             </Text>
             {/* href keeps the control useful if client JS hasn't hydrated; onClick opens the size sheet when it has. */}
             <Button
@@ -66,10 +76,14 @@ function PosterTile({ poster }: { poster: Poster }) {
               variant="secondary"
               width="100%"
               href={href}
-              onClick={event => {
-                event.preventDefault();
-                openPoster(poster.id);
-              }}
+              onClick={
+                opensSizeSheet
+                  ? event => {
+                      event.preventDefault();
+                      openPoster(poster.id);
+                    }
+                  : undefined
+              }
             />
           </VStack>
         </VStack>
@@ -91,6 +105,20 @@ export function Catalog() {
           </Heading>
           <Text color="secondary" textWrap="pretty">
             {COVER_COUNT} original vintage-inspired {POSTERS.length === 1 ? "design" : "designs"}.
+          </Text>
+          <Text type="supporting" textWrap="pretty">
+            Shop by room:{" "}
+            <Link href="/collections/framed-muay-thai-posters" hasUnderline type="supporting">
+              Framed posters
+            </Link>
+            {" · "}
+            <Link href="/collections/muay-thai-gym-wall-art" hasUnderline type="supporting">
+              Gym wall art
+            </Link>
+            {" · "}
+            <Link href="/collections/muay-thai-gifts" hasUnderline type="supporting">
+              Gifts
+            </Link>
           </Text>
         </VStack>
         <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>

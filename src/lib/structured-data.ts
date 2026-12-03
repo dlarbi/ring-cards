@@ -1,5 +1,11 @@
 import { CONTACT_EMAIL, COUNTRIES, CURRENCY, unitShipping } from "@/data/checkout";
 import { HANDLING_MAX_DAYS, RETURNS_PATH, RETURN_WINDOW_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
+import {
+  collectionPosters,
+  collectionPath,
+  collectionTileHref,
+  type Collection,
+} from "@/data/collections";
 import { frameFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
@@ -126,6 +132,37 @@ function variantProduct(poster: Poster, variant: Variant) {
  * Holds only what the catalog, checkout and stated policies say: no ratings, reviews
  * or stock counts.
  */
+export function collectionJsonLd(collection: Collection) {
+  const url = absoluteUrl(collectionPath(collection));
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "ItemList",
+        "@id": `${url}#list`,
+        name: collection.h1,
+        description: collection.intro,
+        url,
+        numberOfItems: collectionPosters.length,
+        itemListElement: collectionPosters.map((poster, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: poster.title,
+          url: absoluteUrl(collectionTileHref(poster, collection)),
+          image: absoluteUrl(poster.imagePath),
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: collection.h1, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 export function posterJsonLd(poster: Poster) {
   const url = absoluteUrl(posterPath(poster));
   return {
