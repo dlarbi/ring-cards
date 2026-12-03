@@ -58,7 +58,7 @@ export const COLLECTIONS: readonly Collection[] = [
     title: "Muay Thai Gifts",
     h1: "Muay Thai gifts",
     intro:
-      "Smaller sizes for a desk, shelf, or wrapped gift: A4 and A3 unframed prints of the same thirteen covers. Delivered within ten days of ordering; 30-day returns on every print.",
+      "Smaller sizes for a desk or shelf, or to give as a gift: A4 and A3 unframed prints of the same thirteen covers. Delivered within ten days of ordering; 30-day returns on every print.",
     description:
       "Muay Thai gifts: vintage-inspired fight poster prints in A4 and A3, framed or unframed, with delivery within ten days and 30-day returns.",
     tileVariantKey: "a3-classic-unframed",

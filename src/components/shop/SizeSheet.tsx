@@ -128,7 +128,7 @@ export function SizeSheet() {
           />
 
           <Button
-            label={`Add to bag — ${formatPrice(priceFor(sizeId, finishId, frameId) * quantity)}`}
+            label={`Add to bag · ${formatPrice(priceFor(sizeId, finishId, frameId) * quantity)}`}
             variant="primary"
             size="lg"
             width="100%"

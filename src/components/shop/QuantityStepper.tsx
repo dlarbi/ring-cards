@@ -20,7 +20,7 @@ export function QuantityStepper({ value, onChange, label, size = "md" }: Quantit
   return (
     <HStack gap={1} vAlign="center" role="group" aria-label={label}>
       <IconButton
-        label={`Fewer — ${label}`}
+        label={`Fewer · ${label}`}
         size={size}
         icon={<Icon icon={MinusIcon} />}
         isDisabled={value <= 1}
@@ -32,7 +32,7 @@ export function QuantityStepper({ value, onChange, label, size = "md" }: Quantit
         </Text>
       </Center>
       <IconButton
-        label={`More — ${label}`}
+        label={`More · ${label}`}
         size={size}
         icon={<Icon icon={PlusIcon} />}
         isDisabled={value >= MAX_QUANTITY}

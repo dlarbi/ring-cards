@@ -18,7 +18,7 @@ export const GALLERY_PATH = "/gallery";
 export const GALLERY_ITEMS: readonly GalleryItem[] = [
   {
     id: "boxing-1974-wall",
-    imagePath: "/gallery/boxing-1974-wall.jpg",
+    imagePath: "/gallery/boxing-1974-wall-v2.jpg",
     width: 1320,
     height: 1860,
     alt: "Framed Rungrit vs Thongnoi Ring Cards print in a black wood frame on a wood-paneled wall.",
@@ -28,7 +28,7 @@ export const GALLERY_ITEMS: readonly GalleryItem[] = [
   },
   {
     id: "boxing-1974-wrap",
-    imagePath: "/gallery/boxing-1974-wrap.jpg",
+    imagePath: "/gallery/boxing-1974-wrap-v2.jpg",
     width: 1320,
     height: 2072,
     alt: "Rungrit vs Thongnoi flat print in clear plastic wrap on a cardboard mailing mailer.",
@@ -38,7 +38,7 @@ export const GALLERY_ITEMS: readonly GalleryItem[] = [
   },
   {
     id: "six-four-1993-wall",
-    imagePath: "/gallery/six-four-1993-wall.jpg",
+    imagePath: "/gallery/six-four-1993-wall-v2.jpg",
     width: 1320,
     height: 2340,
     alt: "Framed Six Champions, Four Legends Ring Cards print on a wood-paneled wall.",
@@ -48,7 +48,7 @@ export const GALLERY_ITEMS: readonly GalleryItem[] = [
   },
   {
     id: "six-four-1993-wrap",
-    imagePath: "/gallery/six-four-1993-wrap.jpg",
+    imagePath: "/gallery/six-four-1993-wrap-v2.jpg",
     width: 1320,
     height: 2035,
     alt: "Six Champions, Four Legends flat print in clear plastic wrap on a cardboard mailing mailer.",

@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       // Card (+ Apple Pay / Google Pay). No ACH / bank account on checkout.
       allowed_payment_method_types: ["card"],
       receipt_email: address.email,
-      description: `Ring Cards — ${totals.itemCount} print${totals.itemCount === 1 ? "" : "s"}`,
+      description: `Ring Cards · ${totals.itemCount} print${totals.itemCount === 1 ? "" : "s"}`,
       metadata: {
         shippingMethod,
         itemCount: String(totals.itemCount),
