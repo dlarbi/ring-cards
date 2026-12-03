@@ -91,6 +91,11 @@ function shippingDetails(variant: Variant) {
   };
 }
 
+/** Cover first, then the framed photograph. The first stays the image feeds and share tags use. */
+function productImages(poster: Poster): string[] {
+  return [absoluteUrl(poster.imagePath), absoluteUrl(poster.framedImagePath)];
+}
+
 function variantProduct(poster: Poster, variant: Variant) {
   const frame = frameFor(variant.frameId);
   return {
@@ -98,7 +103,7 @@ function variantProduct(poster: Poster, variant: Variant) {
     sku: variantSku(poster, variant),
     name: `${poster.title} – ${variantLabel(variant)}`,
     description: poster.blurb,
-    image: absoluteUrl(poster.imagePath),
+    image: productImages(poster),
     size: variantSize(variant),
     material: variantMaterial(variant),
     additionalProperty: { "@type": "PropertyValue", name: "Framing", value: `${frame.label} – ${frame.description}` },
@@ -132,7 +137,7 @@ export function posterJsonLd(poster: Poster) {
         name: poster.title,
         description: poster.blurb,
         url,
-        image: absoluteUrl(poster.imagePath),
+        image: productImages(poster),
         brand: { "@type": "Brand", name: SITE_NAME },
         productGroupID: poster.id,
         variesBy: [`${SCHEMA}/size`, `${SCHEMA}/material`],

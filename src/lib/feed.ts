@@ -72,6 +72,7 @@ function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): strin
     tag("link", absoluteUrl(variantPath(poster, variant))),
     tag("g:canonical_link", absoluteUrl(posterPath(poster))),
     tag("g:image_link", absoluteUrl(poster.imagePath)),
+    tag("g:additional_image_link", absoluteUrl(poster.framedImagePath)),
     tag("g:availability", AVAILABILITY[channel]),
     tag("g:price", money(variantPrice(variant))),
     tag("g:brand", SITE_NAME),
