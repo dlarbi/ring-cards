@@ -8,18 +8,26 @@ import { BagSheet } from "@/components/shop/BagSheet";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SizeSheet } from "@/components/shop/SizeSheet";
+import { HOME_DESCRIPTION, HOME_TITLE, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/data/site";
 import styles from "@/components/shop/shop.module.css";
 import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ring Cards — Muay Thai fight-card prints",
-    template: "%s · Ring Cards",
+    default: HOME_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "Original vintage-inspired Muay Thai magazine-cover prints. A4 to A1.",
+  description: HOME_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    images: [SHARE_IMAGE],
+  },
+  twitter: { card: "summary_large_image" },
 };
-
 
 export const viewport: Viewport = {
   themeColor: "#ffd400",

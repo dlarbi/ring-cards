@@ -34,6 +34,7 @@ See [GA4_SETUP.md](./GA4_SETUP.md).
 | Command | What it does |
 | --- | --- |
 | `npm run astryx -- <cmd>` | Project Astryx CLI (`component --list`, `docs`, `doctor --built .`) |
+| `node scripts/seo-smoke.mjs http://localhost:3000` | SEO checks against a running shop: robots.txt, sitemap.xml, titles, canonicals, share tags, image URLs, 404s; exits 1 on a failure |
 | `node scripts/screenshots.mjs http://localhost:3000 screenshots` | Mobile (390×844 @3x) shots of the home page, a product page and checkout; `SHOOT_FLOWS=1` adds the size sheet, bag, Apple Pay sheet and receipt |
 
 ## Where things live
