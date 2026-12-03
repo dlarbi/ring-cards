@@ -56,8 +56,10 @@ const requestedLimit = Number(flags.find(flag => flag.startsWith("--max-requests
 /**
  * What one run may do. Sampled mode plans for at most 39 requests (robots 1, sitemap 1,
  * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1,
- * the returns page 1, Phase 2 pages 3), under the hard limit of 40. A page is asked for
- * once however many checks read it, so a new check on a page already loaded costs nothing.
+ * the returns page 1, the gallery page 1, Phase 2 pages 2), one under the hard limit of 40.
+ * A page or image is asked for once however many checks read it, so a new check on
+ * something already loaded costs nothing. Every image check, the gallery's included,
+ * shares the nine images.
  */
 const LIMITS = isSampled
   ? {
@@ -68,7 +70,7 @@ const LIMITS = isSampled
       posters: 7,
       images: 9,
       variants: 6,
-      phase2Pages: 3,
+      phase2Pages: 2,
     }
   : {
       requests: requestedLimit,
@@ -632,14 +634,14 @@ if (galleryResponse.status === 200) {
   check("/gallery has one h1", page.h1Count === 1);
   check("/gallery WebPage JSON-LD", ofType(page, "WebPage").length > 0);
   check("/gallery ImageObject JSON-LD", ofType(page, "ImageObject").length >= 4);
+  // A local build loads all four. Production reads the ones its sitemap image sample loaded.
   for (const imagePath of [
     "/gallery/boxing-1974-wall.jpg",
     "/gallery/boxing-1974-wrap.jpg",
     "/gallery/six-four-1993-wall.jpg",
     "/gallery/six-four-1993-wrap.jpg",
   ]) {
-  const imageResponse = await get(imagePath);
-  check(`${imagePath} returns 200`, imageResponse.status === 200, String(imageResponse.status));
+    await checkImage(imagePath, `${SITE_URL}${imagePath}`);
   }
 }
 check(
