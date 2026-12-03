@@ -59,6 +59,12 @@
   text-transform: uppercase;
 }
 
+/* The page heading shares the hero's kicker line. Where the line is too narrow for both,
+   the heading moves to the next line whole instead of breaking mid-phrase. */
+.heroHeading {
+  display: inline-block;
+}
+
 .wordmark {
   font-family: var(--font-family-heading);
   font-weight: 900;

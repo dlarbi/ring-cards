@@ -61,7 +61,7 @@ function MoreCovers({ poster }: { poster: Poster }) {
         {nextCovers(poster).map(other => (
           <Card key={other.id} padding={0} className={styles.coverFrame}>
             <AspectRatio ratio={posterRatio(other)} fit="cover">
-              <Image src={other.image} alt="" fill placeholder="blur" sizes="(min-width: 900px) 260px, 45vw" />
+              <Image src={other.image} alt={other.alt} fill placeholder="blur" sizes="(min-width: 900px) 260px, 45vw" />
             </AspectRatio>
             <VStack gap={0.5} paddingInline={3} paddingBlock={2}>
               <Text weight="bold">{other.title}</Text>

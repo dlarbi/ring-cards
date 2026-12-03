@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -48,20 +47,25 @@ export function Hero() {
         <Grid columns={{ minWidth: 300, max: 2 }} columnGap={10} rowGap={6} align="center">
           <CoverWall />
           <VStack gap={5}>
-            <Text type="label" weight="semibold" className={`${styles.kicker} ${styles.fadeUp}`}>
-              <Thai>โปสเตอร์มวยไทย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>Fight card prints</Text>
+            <Text as="div" type="label" weight="semibold" className={`${styles.kicker} ${styles.fadeUp}`}>
+              <Thai>โปสเตอร์มวยไทย</Thai> ·{" "}
+              <Text as="h1" type="inherit" id="hero-title" className={`${styles.tracked} ${styles.heroHeading}`}>
+                Vintage Muay Thai Posters
+              </Text>
             </Text>
-            <Heading level={1} id="hero-title" className={styles.wordmark}>
+            {/* The brand mark keeps its look; the line above is the page heading. */}
+            <Text as="p" type="inherit" display="block" className={styles.wordmark}>
               <Text as="span" type="inherit" className={styles.wordLine}>
                 Ring
               </Text>
               <Text as="span" type="inherit" className={`${styles.wordLine} ${styles.wordAccent}`}>
                 Cards
               </Text>
-            </Heading>
+            </Text>
             <VStack gap={5} maxWidth={440} className={styles.fadeUp}>
               <Text type="large" weight="semibold" textWrap="pretty">
-                Original vintage-inspired Thai fight-magazine covers, printed A4 to 30 × 40″, framed or unframed.
+                Original vintage-inspired Muay Thai wall art, styled as Thai fight-magazine covers. Printed A4 to 30 × 40″,
+                framed or unframed.
               </Text>
 
               <HStack gap={4} vAlign="center" wrap="wrap">
