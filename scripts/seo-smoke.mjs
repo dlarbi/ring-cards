@@ -421,7 +421,18 @@ check(
 );
 check("/sitemap.xml lists the home page", pageUrls.some(url => withoutTrailingSlash(url) === SITE_URL));
 check("/sitemap.xml lists poster pages", posterUrls.length > 0, `${posterUrls.length} posters`);
-check("/sitemap.xml has an image for every poster", imageUrls.length === posterUrls.length, `${imageUrls.length} images`);
+const posterImageUrls = imageUrls.filter(url => pathOf(url).startsWith("/posters/"));
+const galleryImageUrls = imageUrls.filter(url => pathOf(url).startsWith("/gallery/"));
+check(
+  "/sitemap.xml has an image for every poster",
+  posterImageUrls.length === posterUrls.length,
+  `${posterImageUrls.length} poster images`,
+);
+check(
+  "/sitemap.xml lists gallery images",
+  galleryImageUrls.length === 4,
+  `${galleryImageUrls.length} gallery images`,
+);
 check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).startsWith("/checkout")));
 
 // Pages in the sitemap
@@ -466,6 +477,7 @@ check(
 
 // Returns page
 check("/sitemap.xml lists the returns page", pageUrls.includes(RETURNS_URL));
+check("/sitemap.xml lists the gallery page", pageUrls.includes(`${SITE_URL}/gallery`));
 
 // Product feeds: one item per variant, agreeing with the structured data and the landing pages
 const field = (item, name) => decode(item.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1] ?? "");
@@ -568,6 +580,7 @@ const REGRESSION_PATHS = [
   "/returns",
   "/feeds/google.xml",
   "/feeds/pinterest.xml",
+  "/gallery",
   "/poster/boxing-1974",
   "/poster/saengsak-jaoruean-1993/a3-classic-unframed",
   "/poster/champion-green/a1-premium-framed",
@@ -609,6 +622,25 @@ for (const path of PHASE2_PATHS) {
   if (path.startsWith("/collections/")) check(`${path} ItemList JSON-LD`, ofType(page, "ItemList").length > 0);
   else if (path.startsWith("/journal/")) check(`${path} Article JSON-LD`, ofType(page, "Article").length > 0);
   else if (path === "/journal") check(`${path} has one h1`, page.h1Count === 1);
+}
+
+console.log("\nGallery");
+const galleryResponse = await load("/gallery");
+check("/gallery returns 200", galleryResponse.status === 200, String(galleryResponse.status));
+if (galleryResponse.status === 200) {
+  const page = readPage(galleryResponse.text);
+  check("/gallery has one h1", page.h1Count === 1);
+  check("/gallery WebPage JSON-LD", ofType(page, "WebPage").length > 0);
+  check("/gallery ImageObject JSON-LD", ofType(page, "ImageObject").length >= 4);
+  for (const imagePath of [
+    "/gallery/boxing-1974-wall.jpg",
+    "/gallery/boxing-1974-wrap.jpg",
+    "/gallery/six-four-1993-wall.jpg",
+    "/gallery/six-four-1993-wrap.jpg",
+  ]) {
+  const imageResponse = await get(imagePath);
+  check(`${imagePath} returns 200`, imageResponse.status === 200, String(imageResponse.status));
+  }
 }
 check(
   "Phase 2 spot-check ran",

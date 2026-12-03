@@ -1,5 +1,7 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { COLLECTIONS } from "@/data/collections";
+import { GALLERY_PATH } from "@/data/gallery";
+import { JOURNAL_PATH } from "@/data/journal";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -31,6 +33,12 @@ export function SiteFooter() {
                 {collection.title}
               </Link>
             ))}
+            <Link href={JOURNAL_PATH} hasUnderline color="secondary" type="supporting">
+              Journal
+            </Link>
+            <Link href={GALLERY_PATH} hasUnderline color="secondary" type="supporting">
+              Gallery
+            </Link>
           </HStack>
         </VStack>
         <VStack gap={2} maxWidth={420}>
