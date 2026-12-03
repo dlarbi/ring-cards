@@ -29,12 +29,18 @@ GA4 funnel tracking is scaffolded (`page_view`, `view_item`, `add_to_cart`,
 `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-…` is set in `.env.local` / Lightsail `.env`.
 See [GA4_SETUP.md](./GA4_SETUP.md).
 
+## Search and shopping
+
+The shop publishes a sitemap, structured data, a returns page and product feeds for
+Google Merchant Center and Pinterest (`/feeds/google.xml`, `/feeds/pinterest.xml`), all
+read from the catalog. Account setup is in [SEO_SETUP.md](./SEO_SETUP.md).
+
 ## Useful scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run astryx -- <cmd>` | Project Astryx CLI (`component --list`, `docs`, `doctor --built .`) |
-| `node scripts/seo-smoke.mjs http://localhost:3000` | SEO checks against a running shop: robots.txt, sitemap.xml, titles, canonicals, share tags, image URLs, 404s; exits 1 on a failure |
+| `node scripts/seo-smoke.mjs http://localhost:3000` | SEO checks against a running shop: robots.txt, sitemap.xml, titles, canonicals, share tags, structured data, variant pages, product feeds, image URLs, 404s; exits 1 on a failure |
 | `node scripts/screenshots.mjs http://localhost:3000 screenshots` | Mobile (390×844 @3x) shots of the home page, a product page and checkout; `SHOOT_FLOWS=1` adds the size sheet, bag, Apple Pay sheet and receipt |
 
 ## Where things live

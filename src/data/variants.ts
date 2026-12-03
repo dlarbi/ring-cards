@@ -47,3 +47,16 @@ export const variantPrice = (variant: Variant) => priceFor(variant.sizeId, varia
 /** "A2 · Premium Matte · Framed", the same wording the product page shows beside the price. */
 export const variantLabel = (variant: Variant) =>
   `${sizeFor(variant.sizeId).label} · ${finishFor(variant.finishId).label} · ${frameFor(variant.frameId).label}`;
+
+/** Size as feeds and structured data state it, e.g. "A2 (42 × 59.4 cm)". */
+export function variantSize(variant: Variant): string {
+  const size = sizeFor(variant.sizeId);
+  return `${size.label} (${size.metric})`;
+}
+
+/**
+ * Finish and framing together, e.g. "Premium Matte, Framed". Shopping channels tell the
+ * variants of one product apart by size and material, so the pair must be unique per variant.
+ */
+export const variantMaterial = (variant: Variant) =>
+  `${finishFor(variant.finishId).label}, ${frameFor(variant.frameId).label}`;

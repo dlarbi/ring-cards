@@ -1,11 +1,41 @@
 import { CONTACT_EMAIL, COUNTRIES, CURRENCY, unitShipping } from "@/data/checkout";
-import { finishFor, frameFor, posterPath, sizeFor, type Poster } from "@/data/posters";
+import { HANDLING_MAX_DAYS, RETURNS_PATH, RETURN_WINDOW_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
+import { frameFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
-import { VARIANTS, variantLabel, variantPath, variantPrice, variantSku, type Variant } from "@/data/variants";
+import {
+  VARIANTS,
+  variantLabel,
+  variantMaterial,
+  variantPath,
+  variantPrice,
+  variantSize,
+  variantSku,
+  type Variant,
+} from "@/data/variants";
 
 const SCHEMA = "https://schema.org";
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const PRICE_CURRENCY = CURRENCY.toUpperCase();
+
+/**
+ * The returns page in the terms search engines read: 30 days from delivery, by mail;
+ * the customer pays return shipping for a change of mind, nothing for a damaged or
+ * wrong item, and there is no restocking fee.
+ */
+function returnPolicy() {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: COUNTRIES.map(country => country.value),
+    returnPolicyCategory: `${SCHEMA}/MerchantReturnFiniteReturnWindow`,
+    merchantReturnDays: RETURN_WINDOW_DAYS,
+    merchantReturnLink: absoluteUrl(RETURNS_PATH),
+    returnMethod: `${SCHEMA}/ReturnByMail`,
+    returnFees: `${SCHEMA}/ReturnFeesCustomerResponsibility`,
+    customerRemorseReturnFees: `${SCHEMA}/ReturnFeesCustomerResponsibility`,
+    itemDefectReturnFees: `${SCHEMA}/FreeReturn`,
+    restockingFee: { "@type": "MonetaryAmount", value: 0, currency: PRICE_CURRENCY },
+  };
+}
 
 /** Who runs the shop and what the site is called. Rendered once, in the root layout. */
 export function siteJsonLd() {
@@ -19,6 +49,7 @@ export function siteJsonLd() {
         url: SITE_URL,
         logo: absoluteUrl(SITE_LOGO),
         email: CONTACT_EMAIL,
+        hasMerchantReturnPolicy: returnPolicy(),
       },
       {
         "@type": "WebSite",
@@ -32,18 +63,35 @@ export function siteJsonLd() {
   };
 }
 
-/** Shipping cost as charged at checkout: one rate per print size, to every country the shop ships to. */
+/**
+ * A span of days that states only its upper limit. Search engines require a minimum too;
+ * 0 is the lowest they accept and adds no promise, so the span reads "up to `maxDays` days".
+ */
+const upToDays = (maxDays: number) => ({
+  "@type": "QuantitativeValue",
+  minValue: 0,
+  maxValue: maxDays,
+  unitCode: "DAY",
+});
+
+/**
+ * Shipping as charged and promised: one rate per print size, to every country the shop
+ * ships to, with the longest it takes to make a piece and the longest it is in transit.
+ */
 function shippingDetails(variant: Variant) {
   return {
     "@type": "OfferShippingDetails",
     shippingRate: { "@type": "MonetaryAmount", value: unitShipping(variant.sizeId), currency: PRICE_CURRENCY },
     shippingDestination: COUNTRIES.map(country => ({ "@type": "DefinedRegion", addressCountry: country.value })),
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: upToDays(HANDLING_MAX_DAYS),
+      transitTime: upToDays(TRANSIT_MAX_DAYS),
+    },
   };
 }
 
 function variantProduct(poster: Poster, variant: Variant) {
-  const size = sizeFor(variant.sizeId);
-  const finish = finishFor(variant.finishId);
   const frame = frameFor(variant.frameId);
   return {
     "@type": "Product",
@@ -51,14 +99,16 @@ function variantProduct(poster: Poster, variant: Variant) {
     name: `${poster.title} – ${variantLabel(variant)}`,
     description: poster.blurb,
     image: absoluteUrl(poster.imagePath),
-    size: `${size.label} (${size.metric})`,
-    material: `${finish.label} – ${finish.description}`,
+    size: variantSize(variant),
+    material: variantMaterial(variant),
     additionalProperty: { "@type": "PropertyValue", name: "Framing", value: `${frame.label} – ${frame.description}` },
     offers: {
       "@type": "Offer",
       url: absoluteUrl(variantPath(poster, variant)),
       price: variantPrice(variant).toFixed(2),
       priceCurrency: PRICE_CURRENCY,
+      // Printed to order, so every variant can always be bought.
+      availability: `${SCHEMA}/InStock`,
       itemCondition: `${SCHEMA}/NewCondition`,
       seller: { "@id": ORGANIZATION_ID },
       shippingDetails: shippingDetails(variant),
@@ -68,8 +118,8 @@ function variantProduct(poster: Poster, variant: Variant) {
 
 /**
  * One poster and every variant it is sold in, plus its place in the site.
- * Holds only what the catalog and checkout state: no ratings, reviews, stock levels,
- * return terms or delivery times.
+ * Holds only what the catalog, checkout and stated policies say: no ratings, reviews
+ * or stock counts.
  */
 export function posterJsonLd(poster: Poster) {
   const url = absoluteUrl(posterPath(poster));

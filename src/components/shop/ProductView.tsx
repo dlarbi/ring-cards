@@ -19,6 +19,7 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowLeftIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
 import { SHIPPING_BY_SIZE } from "@/data/checkout";
+import { DELIVERY_MAX_DAYS, HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import {
   DEFAULT_FINISH,
   DEFAULT_FRAME,
@@ -237,7 +238,12 @@ export function ProductView({
                             {formatPrice(SHIPPING_BY_SIZE.s30x40)} for 30 × 40″) — same rate framed or unframed.
                           </Text>
                           <Text color="secondary">
-                            Standard tracked shipping · United States and Canada only · rate shown at checkout.
+                            Standard tracked shipping · United States and Canada only · delivered within{" "}
+                            {DELIVERY_MAX_DAYS} days of ordering · rate shown at checkout.
+                          </Text>
+                          <Text color="secondary" textWrap="pretty">
+                            We’re a small operation making your piece by hand: allow up to {HANDLING_MAX_DAYS} days
+                            to make it and up to {TRANSIT_MAX_DAYS} days in transit.
                           </Text>
                         </VStack>
                       </Collapsible>
