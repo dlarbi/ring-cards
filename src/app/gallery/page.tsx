@@ -5,7 +5,6 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
-import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { GALLERY_ITEMS, GALLERY_PATH } from "@/data/gallery";
 import { posterFor, posterPath } from "@/data/posters";
@@ -47,16 +46,16 @@ export default function GalleryPage() {
 
               return (
                 <VStack key={item.id} as="figure" gap={3}>
-                  <AspectRatio ratio={4 / 3} fit="cover">
-                    <Link href={posterHref} display="block">
-                      <Image
-                        src={item.imagePath}
-                        alt={item.alt}
-                        fill
-                        sizes="(min-width: 720px) 440px, 100vw"
-                      />
-                    </Link>
-                  </AspectRatio>
+                  <Link href={posterHref} display="block">
+                    <Image
+                      src={item.imagePath}
+                      alt={item.alt}
+                      width={item.width}
+                      height={item.height}
+                      sizes="(min-width: 720px) 440px, 100vw"
+                      style={{ width: "100%", height: "auto", objectFit: "contain" }}
+                    />
+                  </Link>
                   <Text as="p" display="block" type="supporting" textWrap="pretty">
                     {item.caption}{" "}
                     <Link href={posterHref} hasUnderline type="supporting">
