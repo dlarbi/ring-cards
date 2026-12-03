@@ -11,34 +11,27 @@ import { journalArticlePath } from "@/data/journal";
 import { posterFor, posterRatio } from "@/data/posters";
 import styles from "@/components/shop/shop.module.css";
 
+/** Built like the "More covers" cards on a product page: the cover, the text, and one link laid over the whole card. */
 export function JournalArticleCard({ article }: { article: JournalArticle }) {
   const poster = posterFor(article.indexPosterId);
   if (!poster) return null;
-  const href = journalArticlePath(article.slug);
 
   return (
-    <Card padding={0} height="100%" className={styles.tile}>
-      <Link href={href} color="inherit" display="block" className={styles.stretchedLink}>
-        <VStack height="100%" justify="between">
-          <AspectRatio ratio={posterRatio(poster)} fit="contain" className={styles.coverFrame}>
-            <Image
-              src={poster.image}
-              alt=""
-              fill
-              placeholder="blur"
-              sizes="(min-width: 900px) 360px, 85vw"
-              className={styles.poster}
-              style={{ objectFit: "contain" }}
-            />
-            <VisuallyHidden>{article.title}, read article</VisuallyHidden>
-          </AspectRatio>
-          <VStack gap={2} paddingInline={3} paddingBlock={3}>
-            <Heading level={2} textWrap="balance">
-              {article.title}
-            </Heading>
-            <Text textWrap="pretty">{article.description}</Text>
-          </VStack>
-        </VStack>
+    <Card padding={0} height="100%" className={styles.coverFrame}>
+      <AspectRatio ratio={posterRatio(poster)} fit="cover">
+        <Image src={poster.image} alt="" fill placeholder="blur" sizes="(min-width: 900px) 380px, 100vw" />
+      </AspectRatio>
+      <VStack gap={2} paddingInline={3} paddingBlock={3}>
+        <Heading level={2} textWrap="balance">
+          {article.title}
+        </Heading>
+        <Text textWrap="pretty">{article.description}</Text>
+        <Text weight="bold" className={styles.kicker}>
+          Read the article
+        </Text>
+      </VStack>
+      <Link href={journalArticlePath(article.slug)} color="inherit" display="block" className={styles.stretchedLink}>
+        <VisuallyHidden>{article.title}</VisuallyHidden>
       </Link>
     </Card>
   );

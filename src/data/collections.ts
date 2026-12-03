@@ -36,7 +36,7 @@ export const COLLECTIONS: readonly Collection[] = [
     title: "Framed Muay Thai Posters",
     h1: "Framed Muay Thai posters",
     intro:
-      "Thirteen vintage-inspired fight-magazine covers in a black wood frame, glazed and wired to hang. Each tile opens the A3 Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
+      "Thirteen vintage-inspired fight-magazine covers in a black wood frame, ready to hang. Each tile opens the A3 Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
     description:
       "Shop framed vintage-inspired Muay Thai posters: black wood frames, ready to hang, thirteen original fight-magazine cover designs from Ring Cards.",
     tileVariantKey: "a3-classic-framed",
