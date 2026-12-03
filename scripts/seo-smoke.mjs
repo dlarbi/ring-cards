@@ -31,6 +31,7 @@ const HOME_TITLE = "Vintage Muay Thai Posters & Wall Art | Ring Cards";
 const POSTER_TITLE_SUFFIX = " – Vintage Muay Thai Poster | Ring Cards";
 const SITE_TITLE_SUFFIX = " | Ring Cards";
 const RETURNS_URL = `${SITE_URL}/returns`;
+const PINTEREST_DOMAIN_VERIFY = "9974fd4ef0a0ed6f44087412990e898c";
 const HANDLING_MAX_DAYS = 5;
 const TRANSIT_MAX_DAYS = 5;
 const HAND_MADE_LINE = `making your piece by hand: allow up to ${HANDLING_MAX_DAYS} days to make it and up to ${TRANSIT_MAX_DAYS} days in transit`;
@@ -245,6 +246,11 @@ function checkSiteData(path, page) {
     `${returns?.merchantReturnDays} days, ${returns?.merchantReturnLink}`,
   );
   check(`${path} links to the returns page`, page.html.includes('href="/returns"'));
+  check(
+    `${path} Pinterest website claim tag`,
+    page.meta("p:domain_verify") === PINTEREST_DOMAIN_VERIFY,
+    String(page.meta("p:domain_verify")),
+  );
   if (organization?.logo) logoUrls.add(organization.logo);
 }
 
