@@ -29,8 +29,8 @@ export const GALLERY_ITEMS: readonly GalleryItem[] = [
   {
     id: "boxing-1974-wrap",
     imagePath: "/gallery/boxing-1974-wrap.jpg",
-    width: 1500,
-    height: 1372,
+    width: 1320,
+    height: 2347,
     alt: "Rungrit vs Thongnoi flat print in clear plastic wrap on a cardboard mailing mailer.",
     caption: "Rungrit vs Thongnoi, flat print in plastic wrap on the mailer.",
     posterId: "boxing-1974",
@@ -39,8 +39,8 @@ export const GALLERY_ITEMS: readonly GalleryItem[] = [
   {
     id: "six-four-1993-wall",
     imagePath: "/gallery/six-four-1993-wall.jpg",
-    width: 1196,
-    height: 2552,
+    width: 1320,
+    height: 2347,
     alt: "Framed Six Champions, Four Legends Ring Cards print on a wood-paneled wall.",
     caption: "Six Champions, Four Legends, framed and hung on a wood-paneled wall.",
     posterId: "six-four-1993",

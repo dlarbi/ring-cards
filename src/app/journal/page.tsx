@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Link } from "@astryxdesign/core/Link";
-import { Card } from "@astryxdesign/core/Card";
-import { Button } from "@astryxdesign/core/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { JOURNAL_ARTICLES, JOURNAL_PATH, journalArticlePath } from "@/data/journal";
+import { JOURNAL_ARTICLES, JOURNAL_PATH } from "@/data/journal";
 import { SITE_NAME, pageMetadata } from "@/data/site";
 import { journalIndexJsonLd } from "@/lib/structured-data";
 import { Thai } from "@/components/shop/Thai";
+import { JournalArticleCard } from "@/components/journal/JournalArticleCard";
 import styles from "@/components/shop/shop.module.css";
 
 const TITLE = "Journal";
@@ -39,38 +38,19 @@ export default function JournalIndexPage() {
             <Heading level={1} textWrap="balance">
               Journal
             </Heading>
-            <Text color="secondary" textWrap="pretty">
-              Short notes on sizes, framing, and cover layout. All thirteen prints in the catalog. No fight history or
-              venue names.
+            <Text textWrap="pretty">
+              Notes on sizing, framing, and cover layout for the thirteen vintage-inspired prints in the shop.
             </Text>
           </VStack>
 
-          <VStack as="ul" gap={4} padding={0}>
-            {JOURNAL_ARTICLES.map(article => (
-              <VStack key={article.slug} as="li">
-                <Card padding={4}>
-                <VStack gap={3}>
-                  <Heading level={2} textWrap="balance">
-                    <Link href={journalArticlePath(article.slug)} color="inherit" type="inherit">
-                      {article.title}
-                    </Link>
-                  </Heading>
-                  <Text color="secondary" textWrap="pretty">
-                    {article.description}
-                  </Text>
-                  <HStack>
-                    <Button
-                      label="Read article"
-                      variant="secondary"
-                      size="sm"
-                      href={journalArticlePath(article.slug)}
-                      width="fit"
-                    />
-                  </HStack>
+          <VStack as="ul" gap={0} padding={0} width="100%">
+            <Grid columns={{ minWidth: 260, max: 3 }} columnGap={4} rowGap={6}>
+              {JOURNAL_ARTICLES.map(article => (
+                <VStack key={article.slug} as="li">
+                  <JournalArticleCard article={article} />
                 </VStack>
-                </Card>
-              </VStack>
-            ))}
+              ))}
+            </Grid>
           </VStack>
         </VStack>
       </HStack>
