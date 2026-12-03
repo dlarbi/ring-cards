@@ -60,7 +60,7 @@ function feedDescription(poster: Poster, variant: Variant): string {
   const size = sizeFor(variant.sizeId);
   const finish = finishFor(variant.finishId);
   const frame = frameFor(variant.frameId);
-  return `${poster.blurb} Size ${size.label} (${size.metric}, ${size.imperial}). ${finish.label}: ${finish.description}. ${frame.label}: ${frame.description}.`;
+  return `${poster.description} Size ${size.label} (${size.metric}, ${size.imperial}). ${finish.label}: ${finish.description}. ${frame.label}: ${frame.description}.`;
 }
 
 function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): string {

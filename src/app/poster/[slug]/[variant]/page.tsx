@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/poster/[slug]/[va
   if (!found) return {};
   const { poster, variant } = found;
   const title = `${poster.title} – ${variantLabel(variant)}`;
-  const description = `${poster.title}: vintage-inspired Muay Thai poster print, ${variantLabel(variant)}, ${formatPrice(variantPrice(variant))}. ${poster.blurb}`;
+  const description = `${poster.title}: vintage-inspired Muay Thai poster print, ${variantLabel(variant)}, ${formatPrice(variantPrice(variant))}. ${poster.description}`;
   return {
     title,
     description,
