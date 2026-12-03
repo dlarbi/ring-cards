@@ -258,26 +258,40 @@ function checkSiteData(path, page) {
 const variantOffers = [];
 const logoUrls = new Set();
 
+const imageList = image => (Array.isArray(image) ? image : image ? [image] : []);
+
 function checkPosterData(path, url, page) {
   const group = ofType(page, "ProductGroup")[0];
   const variants = group?.hasVariant ?? [];
   const breadcrumb = ofType(page, "BreadcrumbList")[0]?.itemListElement ?? [];
-  check(`${path} ProductGroup`, group?.productGroupID === path.split("/")[2] && group?.url === url, String(group?.productGroupID));
+  const posterId = path.split("/")[2];
+  const images = imageList(group?.image);
+  const framedImage = `${SITE_URL}/posters/framed/${posterId}.jpg`;
+  check(`${path} ProductGroup`, group?.productGroupID === posterId && group?.url === url, String(group?.productGroupID));
   check(`${path} ProductGroup brand`, group?.brand?.name === "Ring Cards", String(group?.brand?.name));
-  check(`${path} ProductGroup image is the stable cover URL`, /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(group?.image ?? ""), String(group?.image));
+  check(
+    `${path} ProductGroup image leads with the stable cover URL`,
+    /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(images[0] ?? "") && !images[0].includes("/framed/"),
+    String(images[0]),
+  );
+  check(`${path} ProductGroup adds the framed photo`, images[1] === framedImage, String(images[1]));
+  check(`${path} shows the framed photo`, page.html.includes("poster in a black wood frame"));
   check(`${path} has variants`, variants.length > 0, `${variants.length} variants`);
   check(
     `${path} every variant has sku, name, image, size, price in USD and a landing URL`,
-    variants.every(
-      variant =>
+    variants.every(variant => {
+      const variantImages = imageList(variant.image);
+      return (
         variant.sku &&
         variant.name &&
         variant.size &&
-        variant.image === group.image &&
+        variantImages[0] === images[0] &&
+        variantImages[1] === framedImage &&
         Number(variant.offers?.price) > 0 &&
         variant.offers?.priceCurrency === "USD" &&
-        variant.offers?.url?.startsWith(`${url}/`),
-    ),
+        variant.offers?.url?.startsWith(`${url}/`)
+      );
+    }),
   );
   check(
     `${path} every variant is marked in stock and new`,
@@ -450,6 +464,8 @@ for (const [path, availability] of Object.entries(FEEDS)) {
     else if (field(item, "g:price") !== `${offer.price} USD`) problems.push(`${id}: price ${field(item, "g:price")}`);
     else if (field(item, "g:item_group_id") !== pathOf(offer.posterUrl).split("/")[2]) problems.push(`${id}: item_group_id`);
     else if (!imageUrls.includes(field(item, "g:image_link"))) problems.push(`${id}: image_link ${field(item, "g:image_link")}`);
+    else if (field(item, "g:additional_image_link") !== `${SITE_URL}/posters/framed/${field(item, "g:item_group_id")}.jpg`)
+      problems.push(`${id}: additional_image_link`);
     else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
     else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
     else if (field(item, "description").length < 50) problems.push(`${id}: description`);

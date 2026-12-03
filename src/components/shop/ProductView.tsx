@@ -28,6 +28,7 @@ import {
   finishFor,
   formatPrice,
   frameFor,
+  framedAlt,
   posterFor,
   posterRatio,
   priceFor,
@@ -101,6 +102,16 @@ export function ProductView({
   const [frameId, setFrameId] = useState<FrameId>(initialFrameId);
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
+  const [zoomKey, setZoomKey] = useState<"cover" | "framed">(initialFrameId === "framed" ? "framed" : "cover");
+  const coverShot = { key: "cover" as const, image: poster.image, alt: poster.alt, note: undefined };
+  const framedShot = {
+    key: "framed" as const,
+    image: poster.framedImage,
+    alt: framedAlt(poster),
+    note: "Shown in a black wood frame.",
+  };
+  const shots = initialFrameId === "framed" ? [framedShot, coverShot] : [coverShot, framedShot];
+  const zoomed = shots.find(shot => shot.key === zoomKey) ?? shots[0];
   const size = sizeFor(sizeId);
   const unitPrice = priceFor(sizeId, finishId, frameId);
 
@@ -127,29 +138,48 @@ export function ProductView({
                 </HStack>
                 <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} columnGap={10} rowGap={6}>
                   <VStack gap={3}>
-                    <ClickableCard
-                      label={`Zoom into ${poster.title}`}
-                      padding={0}
-                      onClick={() => setLightboxOpen(true)}
-                      className={styles.productFrame}>
-                      <Image
-                        src={poster.image}
-                        alt={poster.alt}
-                        placeholder="blur"
-                        quality={90}
-                        loading="eager"
-                        fetchPriority="high"
-                        sizes="(min-width: 1080px) 560px, (min-width: 700px) 50vw, 100vw"
-                        className={styles.productImage}
-                      />
-                    </ClickableCard>
+                    {shots.map((shot, index) => (
+                      <VStack key={shot.key} gap={2}>
+                        <ClickableCard
+                          label={
+                            shot.key === "framed"
+                              ? `Zoom into ${poster.title} in a black wood frame`
+                              : `Zoom into ${poster.title}`
+                          }
+                          padding={0}
+                          onClick={() => {
+                            setZoomKey(shot.key);
+                            setLightboxOpen(true);
+                          }}
+                          className={styles.productFrame}>
+                          <Image
+                            src={shot.image}
+                            alt={shot.alt}
+                            placeholder="blur"
+                            quality={90}
+                            loading={index === 0 ? "eager" : "lazy"}
+                            fetchPriority={index === 0 ? "high" : "low"}
+                            sizes="(min-width: 1080px) 560px, (min-width: 700px) 50vw, 100vw"
+                            className={styles.productImage}
+                          />
+                        </ClickableCard>
+                        {shot.note ? (
+                          <Text type="supporting" color="secondary">
+                            {shot.note}
+                          </Text>
+                        ) : null}
+                      </VStack>
+                    ))}
                     <HStack justify="center">
                       <Button
                         label="Tap to zoom"
                         variant="ghost"
                         size="sm"
                         icon={<Icon icon={ArrowsPointingOutIcon} />}
-                        onClick={() => setLightboxOpen(true)}
+                        onClick={() => {
+                          setZoomKey(shots[0].key);
+                          setLightboxOpen(true);
+                        }}
                       />
                     </HStack>
                   </VStack>
@@ -266,9 +296,12 @@ export function ProductView({
         onOpenChange={setLightboxOpen}
         hasZoom
         media={{
-          src: poster.image.src,
-          alt: poster.alt,
-          caption: `${poster.title} — ${poster.place}, ${poster.date}`,
+          src: zoomed.image.src,
+          alt: zoomed.alt,
+          caption:
+            zoomed.key === "framed"
+              ? `${poster.title} in a black wood frame`
+              : `${poster.title} — ${poster.place}, ${poster.date}`,
         }}
       />
     </>

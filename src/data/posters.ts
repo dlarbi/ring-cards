@@ -7,6 +7,13 @@ import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
 import dualFighters from "../../public/posters/06-dual-fighters-orange-green.jpg";
 import championGreen from "../../public/posters/07-champion-green.jpg";
+import boxing1974Framed from "../../public/posters/framed/boxing-1974.jpg";
+import phetsakJoFramed from "../../public/posters/framed/phetsak-jo-1986.jpg";
+import saengsakJaorueanFramed from "../../public/posters/framed/saengsak-jaoruean-1993.jpg";
+import sixFourFramed from "../../public/posters/framed/six-four-1993.jpg";
+import fighter195Framed from "../../public/posters/framed/fighter-195.jpg";
+import dualFightersFramed from "../../public/posters/framed/dual-fighters.jpg";
+import championGreenFramed from "../../public/posters/framed/champion-green.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
 
@@ -90,6 +97,9 @@ export type Poster = {
   /** The cover's file under `public/`: a URL that stays the same across builds, for share tags, the sitemap and feeds. */
   imagePath: string;
   alt: string;
+  /** The same artwork photographed in a black wood frame. One frame and one size; not every option. */
+  framedImage: StaticImageData;
+  framedImagePath: string;
   /** When false, catalog/PDP only — omitted from the home splash wall. Default true. */
   onHero?: boolean;
 };
@@ -109,6 +119,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork styled as a weekly fight-magazine cover — issue 91, Thursday 19 September 2517 (1974). Rungrit in red trunks and Thongnoi in yellow square up in front of the ropes, with four more fighters around them.",
     image: rungritThongnoi,
     imagePath: "/posters/01-boxing-1974.jpg",
+    framedImage: boxing1974Framed,
+    framedImagePath: "/posters/framed/boxing-1974.jpg",
     alt: "Original vintage-inspired fight-magazine artwork: two fighters in red and yellow trunks in front of the ring ropes, with four more fighters' portraits around them.",
   },
   {
@@ -123,6 +135,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork styled as a fight-magazine cover for Phetsak and Jo Muangchon, dated 25 November 2529 (1986). Both fighters stand full length in blue and red trunks, with ring photos between them.",
     image: phetsakJo,
     imagePath: "/posters/02-phetsak-jo-1986.jpg",
+    framedImage: phetsakJoFramed,
+    framedImagePath: "/posters/framed/phetsak-jo-1986.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with Phetsak in blue trunks and Jo Muangchon in red trunks.",
   },
   {
@@ -137,6 +151,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork styled as issue 416 — Saengsak and Jaoruean as a bantamweight title bout, Sunday 15 August 2536 (1993), with five more fighters along the bottom.",
     image: saengsakJaoruean,
     imagePath: "/posters/03-saengsak-jaoruean-1993.jpg",
+    framedImage: saengsakJaorueanFramed,
+    framedImagePath: "/posters/framed/saengsak-jaoruean-1993.jpg",
     alt: "Original vintage-inspired pink fight-magazine artwork with Saengsak and Jaoruean in garlands either side of a golden Buddha.",
   },
   {
@@ -151,6 +167,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork styled as issue 712, 27 September 2536 (1993): six belted champions across the top and four Thai medalists below.",
     image: sixFour,
     imagePath: "/posters/04-six-four-1993.jpg",
+    framedImage: sixFourFramed,
+    framedImagePath: "/posters/framed/six-four-1993.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with six belted champions above and four Thai fighters holding medals below.",
   },
   {
@@ -165,6 +183,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork styled as issue 195, with Saranyod and Saransak for Friday 25 November in Bangkok. Two fighters in garlands up top, and four more lined up across the main photo.",
     image: saranyodSaransak,
     imagePath: "/posters/05-fighter-195.jpg",
+    framedImage: fighter195Framed,
+    framedImagePath: "/posters/framed/fighter-195.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with two garlanded fighters in blue and pink trunks above four more fighters in garlands.",
   },
   {
@@ -179,6 +199,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork framed as a fight-magazine main-event cover — two fighters in yellow and purple trunks against orange, green and Thai-flag colour blocks.",
     image: dualFighters,
     imagePath: "/posters/06-dual-fighters-orange-green.jpg",
+    framedImage: dualFightersFramed,
+    framedImagePath: "/posters/framed/dual-fighters.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with two fighters in yellow and purple trunks against orange and green blocks.",
     onHero: false,
   },
@@ -194,6 +216,8 @@ export const POSTERS: readonly Poster[] = [
       "Original vintage-inspired artwork framed as a fight-magazine cover — a belted champion in blue trunks against a forest-green field and rainbow arcs, with a kick exchange inset beside him.",
     image: championGreen,
     imagePath: "/posters/07-champion-green.jpg",
+    framedImage: championGreenFramed,
+    framedImagePath: "/posters/framed/champion-green.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a belted champion in blue trunks on a green ground with rainbow arcs and a fight inset.",
     onHero: false,
   },
@@ -204,6 +228,9 @@ export const HERO_POSTERS: readonly Poster[] = POSTERS.filter(poster => poster.o
 
 /** Width over height of a cover; the covers don't all share one shape. */
 export const posterRatio = (poster: Poster) => poster.image.width / poster.image.height;
+
+/** The framed photograph shows this one frame, so the alt says so and nothing more. */
+export const framedAlt = (poster: Poster) => `${poster.title} poster in a black wood frame`;
 
 export function priceFor(sizeId: SizeId, finishId: FinishId, frameId: FrameId): number {
   return PRICES[frameId]?.[sizeId]?.[finishId] ?? 0;
