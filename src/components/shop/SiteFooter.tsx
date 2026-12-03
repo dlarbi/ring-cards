@@ -3,6 +3,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { CONTACT_EMAIL } from "@/data/checkout";
+import { RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
@@ -22,6 +23,11 @@ export function SiteFooter() {
           </Text>
           <Text type="supporting" color="secondary">
             Shipping: United States and Canada only.
+          </Text>
+          <Text type="supporting" color="secondary">
+            <Link href={RETURNS_PATH} hasUnderline color="secondary" type="supporting">
+              {RETURNS_TITLE}
+            </Link>
           </Text>
           <Text type="supporting" color="secondary">
             Contact:{" "}

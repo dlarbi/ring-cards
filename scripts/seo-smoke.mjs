@@ -1,8 +1,8 @@
 /**
  * SEO smoke check for a running shop: robots.txt, sitemap.xml, per-page title,
  * description, canonical and share tags, structured data (JSON-LD), every
- * variant landing page and its price, stable image URLs, real 404s and the
- * checkout noindex. Pages to check are read from the sitemap and variants from
+ * variant landing page and its price, the Google and Pinterest product feeds,
+ * the returns policy, stable image URLs, real 404s and the checkout noindex. Pages to check are read from the sitemap and variants from
  * each poster's structured data, so new posters, sizes and prices are covered
  * without editing this file.
  *
@@ -16,6 +16,9 @@
 const SITE_URL = "https://muaythairingcards.com";
 const HOME_TITLE = "Vintage Muay Thai Posters & Wall Art | Ring Cards";
 const POSTER_TITLE_SUFFIX = " – Vintage Muay Thai Poster | Ring Cards";
+const SITE_TITLE_SUFFIX = " | Ring Cards";
+const RETURNS_URL = `${SITE_URL}/returns`;
+const FEEDS = { "/feeds/google.xml": "in_stock", "/feeds/pinterest.xml": "in stock" };
 
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 let failures = 0;
@@ -132,6 +135,13 @@ function checkSiteData(path, page) {
   );
   check(`${path} WebSite`, website?.name === "Ring Cards" && website?.url === SITE_URL, `${website?.name} ${website?.url}`);
   check(`${path} has no ratings or reviews in markup`, !/"(aggregateRating|review)"/.test(JSON.stringify(page.entities)));
+  const returns = organization?.hasMerchantReturnPolicy;
+  check(
+    `${path} return policy markup`,
+    returns?.merchantReturnDays === 30 && returns?.merchantReturnLink === RETURNS_URL,
+    `${returns?.merchantReturnDays} days, ${returns?.merchantReturnLink}`,
+  );
+  check(`${path} links to the returns page`, page.html.includes('href="/returns"'));
   if (organization?.logo) logoUrls.add(organization.logo);
 }
 
@@ -159,6 +169,18 @@ function checkPosterData(path, url, page) {
         variant.offers?.priceCurrency === "USD" &&
         variant.offers?.url?.startsWith(`${url}/`),
     ),
+  );
+  check(
+    `${path} every variant is marked in stock and new`,
+    variants.every(
+      variant =>
+        variant.offers?.availability === "https://schema.org/InStock" &&
+        variant.offers?.itemCondition === "https://schema.org/NewCondition",
+    ),
+  );
+  check(
+    `${path} size and material tell every variant apart`,
+    new Set(variants.map(variant => `${variant.size}|${variant.material}`)).size === variants.length,
   );
   check(
     `${path} every variant states shipping cost and destinations`,
@@ -223,9 +245,12 @@ check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).star
 // Pages in the sitemap
 for (const url of pageUrls) {
   const isHome = withoutTrailingSlash(url) === SITE_URL;
-  await checkIndexablePage(url, title =>
-    isHome ? title === HOME_TITLE : title.endsWith(POSTER_TITLE_SUFFIX) && title.length > POSTER_TITLE_SUFFIX.length,
-  );
+  const isPoster = pathOf(url).startsWith("/poster/");
+  await checkIndexablePage(url, title => {
+    if (isHome) return title === HOME_TITLE;
+    const suffix = isPoster ? POSTER_TITLE_SUFFIX : SITE_TITLE_SUFFIX;
+    return title.endsWith(suffix) && title.length > suffix.length;
+  });
 }
 for (const url of imageUrls) await checkImage("sitemap image", url);
 
@@ -248,6 +273,45 @@ check(
   variantOffers.length > 0 && variantProblems.length === 0,
   variantProblems.slice(0, 5).join("; "),
 );
+
+// Returns page
+check("/sitemap.xml lists the returns page", pageUrls.includes(RETURNS_URL));
+
+// Product feeds: one item per variant, agreeing with the structured data and the landing pages
+const field = (item, name) => decode(item.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1] ?? "");
+const offersBySku = new Map(variantOffers.map(offer => [offer.sku, offer]));
+for (const [path, availability] of Object.entries(FEEDS)) {
+  const response = await get(path);
+  const type = response.headers.get("content-type") ?? "";
+  const xml = response.status === 200 ? await response.text() : "";
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(match => match[1]);
+  check(`${path} returns XML`, response.status === 200 && type.includes("xml"), `${response.status} ${type}`);
+  check(`${path} has one item per variant`, items.length > 0 && items.length === variantOffers.length, `${items.length} items`);
+  check(`${path} item ids are unique`, new Set(items.map(item => field(item, "g:id"))).size === items.length);
+  const problems = [];
+  for (const item of items) {
+    const id = field(item, "g:id");
+    const offer = offersBySku.get(id);
+    const shipping = item.match(/<g:shipping><g:country>US<\/g:country><g:price>([\d.]+) USD<\/g:price><\/g:shipping>/)?.[1];
+    if (!offer) problems.push(`${id}: not a known SKU`);
+    else if (field(item, "link") !== offer.url) problems.push(`${id}: link ${field(item, "link")}`);
+    else if (field(item, "g:canonical_link") !== offer.posterUrl) problems.push(`${id}: canonical_link`);
+    else if (field(item, "g:price") !== `${offer.price} USD`) problems.push(`${id}: price ${field(item, "g:price")}`);
+    else if (field(item, "g:item_group_id") !== pathOf(offer.posterUrl).split("/")[2]) problems.push(`${id}: item_group_id`);
+    else if (!imageUrls.includes(field(item, "g:image_link"))) problems.push(`${id}: image_link ${field(item, "g:image_link")}`);
+    else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
+    else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
+    else if (field(item, "description").length < 50) problems.push(`${id}: description`);
+    else if (field(item, "g:brand") !== "Ring Cards" || field(item, "g:condition") !== "new") problems.push(`${id}: brand or condition`);
+    else if (!(Number(shipping) > 0)) problems.push(`${id}: shipping`);
+  }
+  check(
+    `${path} items match the landing pages (link, price, group, image, availability, shipping)`,
+    items.length > 0 && problems.length === 0,
+    problems.slice(0, 5).join("; "),
+  );
+  check(`${path} has no ratings or reviews`, !/rating|review/i.test(xml));
+}
 
 // Unknown posters and variants are real 404s
 const firstPosterPath = posterUrls.length > 0 ? pathOf(posterUrls[0]) : "/poster/none";

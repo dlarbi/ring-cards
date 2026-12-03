@@ -1,11 +1,41 @@
 import { CONTACT_EMAIL, COUNTRIES, CURRENCY, unitShipping } from "@/data/checkout";
-import { finishFor, frameFor, posterPath, sizeFor, type Poster } from "@/data/posters";
+import { RETURNS_PATH, RETURN_WINDOW_DAYS } from "@/data/policies";
+import { frameFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
-import { VARIANTS, variantLabel, variantPath, variantPrice, variantSku, type Variant } from "@/data/variants";
+import {
+  VARIANTS,
+  variantLabel,
+  variantMaterial,
+  variantPath,
+  variantPrice,
+  variantSize,
+  variantSku,
+  type Variant,
+} from "@/data/variants";
 
 const SCHEMA = "https://schema.org";
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const PRICE_CURRENCY = CURRENCY.toUpperCase();
+
+/**
+ * The returns page in the terms search engines read: 30 days from delivery, by mail;
+ * the customer pays return shipping for a change of mind, nothing for a damaged or
+ * wrong item, and there is no restocking fee.
+ */
+function returnPolicy() {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: COUNTRIES.map(country => country.value),
+    returnPolicyCategory: `${SCHEMA}/MerchantReturnFiniteReturnWindow`,
+    merchantReturnDays: RETURN_WINDOW_DAYS,
+    merchantReturnLink: absoluteUrl(RETURNS_PATH),
+    returnMethod: `${SCHEMA}/ReturnByMail`,
+    returnFees: `${SCHEMA}/ReturnFeesCustomerResponsibility`,
+    customerRemorseReturnFees: `${SCHEMA}/ReturnFeesCustomerResponsibility`,
+    itemDefectReturnFees: `${SCHEMA}/FreeReturn`,
+    restockingFee: { "@type": "MonetaryAmount", value: 0, currency: PRICE_CURRENCY },
+  };
+}
 
 /** Who runs the shop and what the site is called. Rendered once, in the root layout. */
 export function siteJsonLd() {
@@ -19,6 +49,7 @@ export function siteJsonLd() {
         url: SITE_URL,
         logo: absoluteUrl(SITE_LOGO),
         email: CONTACT_EMAIL,
+        hasMerchantReturnPolicy: returnPolicy(),
       },
       {
         "@type": "WebSite",
@@ -32,7 +63,11 @@ export function siteJsonLd() {
   };
 }
 
-/** Shipping cost as charged at checkout: one rate per print size, to every country the shop ships to. */
+/**
+ * Shipping cost as charged at checkout: one rate per print size, to every country the shop ships to.
+ * Delivery time is left out: it is known only as a total (see DELIVERY_MAX_DAYS), and this
+ * markup takes handling and transit as separate numbers.
+ */
 function shippingDetails(variant: Variant) {
   return {
     "@type": "OfferShippingDetails",
@@ -42,8 +77,6 @@ function shippingDetails(variant: Variant) {
 }
 
 function variantProduct(poster: Poster, variant: Variant) {
-  const size = sizeFor(variant.sizeId);
-  const finish = finishFor(variant.finishId);
   const frame = frameFor(variant.frameId);
   return {
     "@type": "Product",
@@ -51,14 +84,16 @@ function variantProduct(poster: Poster, variant: Variant) {
     name: `${poster.title} – ${variantLabel(variant)}`,
     description: poster.blurb,
     image: absoluteUrl(poster.imagePath),
-    size: `${size.label} (${size.metric})`,
-    material: `${finish.label} – ${finish.description}`,
+    size: variantSize(variant),
+    material: variantMaterial(variant),
     additionalProperty: { "@type": "PropertyValue", name: "Framing", value: `${frame.label} – ${frame.description}` },
     offers: {
       "@type": "Offer",
       url: absoluteUrl(variantPath(poster, variant)),
       price: variantPrice(variant).toFixed(2),
       priceCurrency: PRICE_CURRENCY,
+      // Printed to order, so every variant can always be bought.
+      availability: `${SCHEMA}/InStock`,
       itemCondition: `${SCHEMA}/NewCondition`,
       seller: { "@id": ORGANIZATION_ID },
       shippingDetails: shippingDetails(variant),
@@ -68,8 +103,8 @@ function variantProduct(poster: Poster, variant: Variant) {
 
 /**
  * One poster and every variant it is sold in, plus its place in the site.
- * Holds only what the catalog and checkout state: no ratings, reviews, stock levels,
- * return terms or delivery times.
+ * Holds only what the catalog, checkout and stated policies say: no ratings, reviews,
+ * stock counts or delivery times.
  */
 export function posterJsonLd(poster: Poster) {
   const url = absoluteUrl(posterPath(poster));
