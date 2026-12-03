@@ -228,6 +228,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: dualFightersFramed,
     framedImagePath: "/posters/framed/dual-fighters.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with two fighters in yellow and purple trunks against orange and green blocks.",
+    onHero: false,
   },
   {
     id: "champion-green",
@@ -246,6 +247,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: championGreenFramed,
     framedImagePath: "/posters/framed/champion-green.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a belted champion in blue trunks on a green ground with rainbow arcs and a fight inset.",
+    onHero: false,
   },
   {
     id: "champ-muay-162",
