@@ -2,15 +2,28 @@
  * SEO smoke check for a running shop: robots.txt, sitemap.xml, per-page title,
  * description, canonical and share tags, structured data (JSON-LD), every
  * variant landing page and its price, the Google and Pinterest product feeds,
- * the returns policy, stable image URLs, real 404s and the checkout noindex. Pages to check are read from the sitemap and variants from
- * each poster's structured data, so new posters, sizes and prices are covered
- * without editing this file.
+ * the returns policy, stable image URLs, real 404s and the checkout noindex.
+ * Pages to check are read from the sitemap and variants from each poster's
+ * structured data, so new posters, sizes and prices are covered without editing
+ * this file.
  *
- * Run: node scripts/seo-smoke.mjs [baseUrl]        (default http://localhost:3000)
- *      node scripts/seo-smoke.mjs https://muaythairingcards.com
+ * Run: node scripts/seo-smoke.mjs [baseUrl] [--sampled] [--max-requests=N]
+ *      (baseUrl defaults to http://localhost:3000)
+ *
+ * Two modes, chosen by the host:
+ *  - full: every page, image and variant landing page. Local builds only
+ *    (localhost, 127.0.0.1).
+ *  - sampled: every other host, production included. The production server is
+ *    small, so this mode checks a fixed sample, sends one request at a time with
+ *    a pause in between, and never sends more than 40 requests: it stops rather
+ *    than go over, and it stops if the host is slow to answer. There is no way to
+ *    run the full mode against production. See .cursor/rules/smoke-request-limit.mdc.
+ *    `--sampled` runs this mode against a local build; `--max-requests=N` lowers
+ *    the limit.
  *
  * Canonicals and sitemap entries must always name the production origin, even
- * when the build is served from localhost. Exits 1 if any check fails.
+ * when the build is served from localhost. Exits 1 if any check fails and 2 if
+ * the run was stopped.
  */
 
 const SITE_URL = "https://muaythairingcards.com";
@@ -23,15 +36,91 @@ const TRANSIT_MAX_DAYS = 5;
 const HAND_MADE_LINE = `making your piece by hand: allow up to ${HANDLING_MAX_DAYS} days to make it and up to ${TRANSIT_MAX_DAYS} days in transit`;
 const FEEDS = { "/feeds/google.xml": "in_stock", "/feeds/pinterest.xml": "in stock" };
 
-const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
+/** The most requests one run may send to a host that is not a local build. */
+const SAMPLED_REQUEST_LIMIT = 40;
+const REQUEST_TIMEOUT_MS = 20_000;
+
+const args = process.argv.slice(2);
+const flags = args.filter(arg => arg.startsWith("--"));
+const unknownFlag = flags.find(flag => flag !== "--sampled" && !/^--max-requests=\d+$/.test(flag));
+if (unknownFlag) {
+  console.error(`Unknown option ${unknownFlag}. Usage: node scripts/seo-smoke.mjs [baseUrl] [--sampled] [--max-requests=N]`);
+  process.exit(2);
+}
+const baseUrl = (args.find(arg => !arg.startsWith("--")) ?? "http://localhost:3000").replace(/\/$/, "");
+const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(baseUrl).hostname);
+const isSampled = !isLocal || flags.includes("--sampled");
+const requestedLimit = Number(flags.find(flag => flag.startsWith("--max-requests="))?.split("=")[1] ?? Infinity);
+
+/**
+ * What one run may do. Sampled mode plans for at most 35 requests (robots 1, sitemap 1,
+ * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1),
+ * under the hard limit of 40.
+ */
+const LIMITS = isSampled
+  ? {
+      requests: Math.min(SAMPLED_REQUEST_LIMIT, requestedLimit),
+      pauseMs: 500,
+      slowMs: 8_000,
+      otherPages: 3,
+      posters: 7,
+      images: 9,
+      variants: 6,
+    }
+  : {
+      requests: requestedLimit,
+      pauseMs: 0,
+      slowMs: Infinity,
+      otherPages: Infinity,
+      posters: Infinity,
+      images: Infinity,
+      variants: Infinity,
+    };
+
 let failures = 0;
+let requestCount = 0;
 
 function check(name, ok, detail = "") {
   if (!ok) failures += 1;
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 }
 
-const get = (path, options = {}) => fetch(`${baseUrl}${path}`, { redirect: "manual", ...options });
+const requestSummary = () =>
+  isSampled
+    ? `Requests sent: ${requestCount} of ${LIMITS.requests} allowed (sampled mode).`
+    : `Requests sent: ${requestCount} (full mode, local build).`;
+
+/** Ends the run without sending anything further. */
+function stop(reason) {
+  console.log(`\nSTOPPED  ${reason}`);
+  console.log(requestSummary());
+  process.exit(2);
+}
+
+/** The only place a request is sent from: counted, limited, one at a time, never following redirects. */
+async function request(url) {
+  if (requestCount >= LIMITS.requests) stop(`The limit of ${LIMITS.requests} requests is reached; not sending another.`);
+  if (requestCount > 0 && LIMITS.pauseMs > 0) await new Promise(resolve => setTimeout(resolve, LIMITS.pauseMs));
+  requestCount += 1;
+  const started = Date.now();
+  let response;
+  try {
+    response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  } catch (error) {
+    stop(`${url} did not answer (${error.name}).`);
+  }
+  const elapsed = Date.now() - started;
+  if (elapsed > LIMITS.slowMs) stop(`${url} took ${elapsed} ms to answer; the host is struggling, so the run ends here.`);
+  return response;
+}
+
+const get = path => request(`${baseUrl}${path}`);
+
+/** At most `max` items, spread evenly over the list and always the same ones. */
+function sample(list, max) {
+  if (list.length <= max) return list;
+  return Array.from({ length: max }, (_, index) => list[Math.floor((index * list.length) / max)]);
+}
 
 /** A production URL's path, so it can be fetched from whichever host is under test. */
 const pathOf = url => url.slice(SITE_URL.length) || "/";
@@ -83,14 +172,25 @@ function readPage(html) {
   };
 }
 
+/** Each image is requested once, however many pages name it. */
+const imageResults = new Map();
+
 async function checkImage(label, url) {
   if (!url?.startsWith(`${SITE_URL}/`)) {
     check(`${label} is on ${SITE_URL}`, false, String(url));
     return;
   }
-  const response = await get(pathOf(url));
-  const type = response.headers.get("content-type") ?? "";
-  check(`${label} loads`, response.status === 200 && type.startsWith("image/"), `${response.status} ${pathOf(url)}`);
+  if (!imageResults.has(url)) {
+    if (imageResults.size >= LIMITS.images) {
+      console.log(`SKIP  ${label}  (${LIMITS.images} images already checked this run)`);
+      return;
+    }
+    const response = await get(pathOf(url));
+    imageResults.set(url, { status: response.status, type: response.headers.get("content-type") ?? "" });
+    await response.body?.cancel();
+  }
+  const { status, type } = imageResults.get(url);
+  check(`${label} loads`, status === 200 && type.startsWith("image/"), `${status} ${pathOf(url)}`);
 }
 
 async function checkIndexablePage(url, isExpectedTitle) {
@@ -235,7 +335,12 @@ async function checkVariantPage(offer) {
   return null;
 }
 
-console.log(`SEO smoke: ${baseUrl}\n`);
+console.log(`SEO smoke: ${baseUrl}`);
+console.log(
+  isSampled
+    ? `Sampled mode: at most ${LIMITS.requests} requests, one at a time, ${LIMITS.pauseMs} ms apart.\n`
+    : "Full mode (local build): every page, image and variant.\n",
+);
 
 // robots.txt
 const robots = await get("/robots.txt");
@@ -263,7 +368,14 @@ check("/sitemap.xml has an image for every poster", imageUrls.length === posterU
 check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).startsWith("/checkout")));
 
 // Pages in the sitemap
-for (const url of pageUrls) {
+const otherUrls = pageUrls.filter(url => !posterUrls.includes(url));
+const checkedPosterUrls = sample(posterUrls, LIMITS.posters);
+const checkedPageUrls = [...sample(otherUrls, LIMITS.otherPages), ...checkedPosterUrls];
+const allPostersChecked = checkedPosterUrls.length === posterUrls.length;
+if (checkedPageUrls.length < pageUrls.length) {
+  console.log(`NOTE  checking ${checkedPageUrls.length} of ${pageUrls.length} sitemap pages`);
+}
+for (const url of checkedPageUrls) {
   const isHome = withoutTrailingSlash(url) === SITE_URL;
   const isPoster = pathOf(url).startsWith("/poster/");
   await checkIndexablePage(url, title => {
@@ -272,13 +384,14 @@ for (const url of pageUrls) {
     return title.endsWith(suffix) && title.length > suffix.length;
   });
 }
-for (const url of imageUrls) await checkImage("sitemap image", url);
+for (const url of sample(imageUrls, LIMITS.posters)) await checkImage("sitemap image", url);
 
 for (const url of logoUrls) await checkImage("Organization logo", url);
 
 // Variant landing pages named in the structured data
 const variantProblems = [];
-for (const offer of variantOffers) {
+const checkedOffers = sample(variantOffers, LIMITS.variants);
+for (const offer of checkedOffers) {
   const problem = await checkVariantPage(offer);
   if (problem) variantProblems.push(problem);
 }
@@ -289,8 +402,8 @@ check(
   !variantOffers.some(offer => pageUrls.includes(offer.url)),
 );
 check(
-  `all ${variantOffers.length} variant pages load, canonical to their poster and show the advertised price`,
-  variantOffers.length > 0 && variantProblems.length === 0,
+  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster and show the advertised price`,
+  checkedOffers.length > 0 && variantProblems.length === 0,
   variantProblems.slice(0, 5).join("; "),
 );
 
@@ -306,16 +419,27 @@ for (const [path, availability] of Object.entries(FEEDS)) {
   const xml = response.status === 200 ? await response.text() : "";
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(match => match[1]);
   check(`${path} returns XML`, response.status === 200 && type.includes("xml"), `${response.status} ${type}`);
-  check(`${path} has one item per variant`, items.length > 0 && items.length === variantOffers.length, `${items.length} items`);
-  check(`${path} item ids are unique`, new Set(items.map(item => field(item, "g:id"))).size === items.length);
+  const ids = new Set(items.map(item => field(item, "g:id")));
+  if (allPostersChecked) {
+    check(`${path} has one item per variant`, items.length > 0 && items.length === variantOffers.length, `${items.length} items`);
+  } else {
+    check(
+      `${path} has an item for every variant of the checked posters`,
+      variantOffers.length > 0 && variantOffers.every(offer => ids.has(offer.sku)),
+      `${items.length} items`,
+    );
+  }
+  check(`${path} item ids are unique`, ids.size === items.length);
   const problems = [];
   for (const item of items) {
     const id = field(item, "g:id");
     const offer = offersBySku.get(id);
     const shippingBlock = item.match(/<g:shipping>([\s\S]*?)<\/g:shipping>/)?.[1] ?? "";
     const shipping = field(shippingBlock, "g:country") === "US" ? field(shippingBlock, "g:price").match(/^([\d.]+) USD$/)?.[1] : undefined;
-    if (!offer) problems.push(`${id}: not a known SKU`);
-    else if (field(item, "link") !== offer.url) problems.push(`${id}: link ${field(item, "link")}`);
+    if (!offer) {
+      // An item of a poster this run did not open cannot be compared with anything.
+      if (allPostersChecked || checkedPosterUrls.includes(field(item, "g:canonical_link"))) problems.push(`${id}: not a known SKU`);
+    } else if (field(item, "link") !== offer.url) problems.push(`${id}: link ${field(item, "link")}`);
     else if (field(item, "g:canonical_link") !== offer.posterUrl) problems.push(`${id}: canonical_link`);
     else if (field(item, "g:price") !== `${offer.price} USD`) problems.push(`${id}: price ${field(item, "g:price")}`);
     else if (field(item, "g:item_group_id") !== pathOf(offer.posterUrl).split("/")[2]) problems.push(`${id}: item_group_id`);
@@ -358,7 +482,7 @@ for (const path of ["/checkout", "/checkout/confirmation"]) {
 
 // Production only: www must redirect to the apex host
 if (baseUrl === SITE_URL) {
-  const www = await fetch(SITE_URL.replace("://", "://www."), { redirect: "manual" });
+  const www = await request(SITE_URL.replace("://", "://www."));
   const location = www.headers.get("location") ?? "";
   check(
     "www redirects to the apex host",
@@ -368,4 +492,5 @@ if (baseUrl === SITE_URL) {
 }
 
 console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
+console.log(requestSummary());
 process.exit(failures === 0 ? 0 : 1);
