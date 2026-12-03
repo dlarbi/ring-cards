@@ -70,7 +70,7 @@ function MoreCovers({ poster }: { poster: Poster }) {
               </Text>
             </VStack>
             <Link href={`/poster/${other.id}`} color="inherit" display="block" className={styles.stretchedLink}>
-              <VisuallyHidden>{other.title} — view print</VisuallyHidden>
+              <VisuallyHidden>{other.title}, view print</VisuallyHidden>
             </Link>
           </Card>
         ))}

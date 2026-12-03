@@ -1,0 +1,32 @@
+---
+description: Plain shop copy — no em dashes or AI-sounding phrases
+alwaysApply: true
+---
+
+# Ring Cards copy style
+
+Applies to all **shop and marketing copy**: journal, gallery, collections, product blurbs and descriptions, gym owners, homepage, footer, meta descriptions, feeds, and Project pin sheets.
+
+## No em dashes
+
+Do not use the em dash character (U+2014) in customer-facing text. Rephrase the sentence. Do not substitute a hyphen, en dash, or double hyphen.
+
+Code comments, generated theme files, and the **Returns & Refunds** policy text (`src/data/policies.ts`) are exempt unless Dean asks to change them.
+
+## No AI tropes
+
+Write like a small shop that prints these covers by hand: short, specific sentences about sizes, frames, walls, and what is on the artwork.
+
+Avoid:
+
+- "Not just X, but Y" and similar contrast framing
+- "Whether you are A or B"
+- Rhetorical questions as openers
+- Three-adjective runs ("bold, vibrant, iconic")
+- Words such as *elevate*, *timeless*, *bold statement*, *perfect for*
+- Closing paragraphs that restate the article
+- Reviews, ratings, gift wrap, or rarity claims
+
+## Facts the catalog supports
+
+Posters are **original vintage-inspired artwork**, not real events. Never name Rajadamnern, Lumpini, or other trademarked stadiums or promotions. Brand is **Ring Cards**. Never use Dean Larbi. Match poster counts to `src/data/posters.ts` (currently thirteen covers).

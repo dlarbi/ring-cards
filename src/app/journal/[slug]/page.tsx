@@ -4,6 +4,7 @@ import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
+import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { JournalBody } from "@/components/journal/JournalBody";
@@ -55,17 +56,19 @@ export default async function JournalArticlePage({ params }: PageProps<"/journal
 
           <Divider />
 
-          <VStack gap={2}>
-            <Heading level={2}>
+          <VStack as="section" gap={3} aria-labelledby="journal-related">
+            <Heading level={2} id="journal-related">
               Shop related prints
             </Heading>
-            <VStack gap={1}>
-              {article.related.map(item => (
-                <Link key={item.href} href={item.href} hasUnderline>
-                  {item.label}
-                </Link>
-              ))}
-            </VStack>
+            <Card padding={3} variant="pink">
+              <VStack gap={2}>
+                {article.related.map(item => (
+                  <Link key={item.href} href={item.href} hasUnderline weight="semibold">
+                    {item.label}
+                  </Link>
+                ))}
+              </VStack>
+            </Card>
           </VStack>
         </VStack>
       </HStack>

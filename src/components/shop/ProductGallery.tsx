@@ -37,7 +37,7 @@ export function ProductGallery({ poster }: { poster: Poster }) {
       alt: poster.alt,
       thumbLabel: "Print on its own",
       zoomLabel: `Zoom into ${poster.title}`,
-      caption: `${poster.title} — ${poster.place}, ${poster.date}`,
+      caption: `${poster.title} · ${poster.place}, ${poster.date}`,
     },
   ];
   const [shotKey, setShotKey] = useState<ShotKey>("framed");

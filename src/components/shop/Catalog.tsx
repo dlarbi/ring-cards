@@ -63,7 +63,7 @@ export function PosterTile({ poster, href: hrefOverride, priceLabel }: PosterTil
             className={styles.poster}
           />
           <Link href={href} color="inherit" display="block" className={styles.stretchedLink}>
-            <VisuallyHidden>{poster.title} — view print</VisuallyHidden>
+            <VisuallyHidden>{poster.title}, view print</VisuallyHidden>
           </Link>
         </AspectRatio>
         <VStack gap={3} paddingInline={3} paddingBlock={3} height="100%" justify="between">

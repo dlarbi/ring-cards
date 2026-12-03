@@ -152,7 +152,7 @@ export function SizeSheet() {
         media={{
           src: poster.image.src,
           alt: poster.alt,
-          caption: `${poster.title} — ${poster.place}, ${poster.date}`,
+          caption: `${poster.title} · ${poster.place}, ${poster.date}`,
         }}
       />
     </>

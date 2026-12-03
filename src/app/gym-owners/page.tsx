@@ -36,9 +36,9 @@ export default function GymOwnersPage() {
               Muay Thai gym wall art for owners
             </Heading>
             <Text as="p" display="block" textWrap="pretty">
-              Ring Cards prints are original vintage-inspired fight-magazine cover artwork — thirteen designs you can
-              hang above bags, along a corridor, or behind the front desk. Checkout covers standard orders; use the
-              sizes below for a single statement wall.
+              Ring Cards prints are original vintage-inspired fight-magazine cover artwork. Thirteen designs hang above
+              bags, along a corridor, or behind the front desk. Checkout covers standard orders; use the sizes below
+              for a single statement wall.
             </Text>
           </VStack>
 
@@ -48,10 +48,10 @@ export default function GymOwnersPage() {
             </Heading>
             <List listStyle="disc" density="compact">
               <ListItem
-                label={`${a1.label} (${a1.metric}, ${a1.imperial}) — unframed from ${formatPrice(priceFor("a1", DEFAULT_FINISH, "unframed"))}, framed from ${formatPrice(priceFor("a1", DEFAULT_FINISH, "framed"))}`}
+                label={`${a1.label} (${a1.metric}, ${a1.imperial}): unframed from ${formatPrice(priceFor("a1", DEFAULT_FINISH, "unframed"))}, framed from ${formatPrice(priceFor("a1", DEFAULT_FINISH, "framed"))}`}
               />
               <ListItem
-                label={`${large.label} (${large.metric}, ${large.imperial}) — unframed from ${formatPrice(priceFor("s30x40", DEFAULT_FINISH, "unframed"))}, framed from ${formatPrice(priceFor("s30x40", DEFAULT_FINISH, "framed"))}`}
+                label={`${large.label} (${large.metric}, ${large.imperial}): unframed from ${formatPrice(priceFor("s30x40", DEFAULT_FINISH, "unframed"))}, framed from ${formatPrice(priceFor("s30x40", DEFAULT_FINISH, "framed"))}`}
               />
             </List>
             <Text color="secondary" textWrap="pretty">
@@ -65,7 +65,7 @@ export default function GymOwnersPage() {
               Shop the gym collection
             </Heading>
             <Text textWrap="pretty">
-              Browse all thirteen covers sized for gym walls — tiles open A1 Classic unframed so you can compare finishes
+              Browse all thirteen covers sized for gym walls. Tiles open A1 Classic unframed so you can compare finishes
               and framing on each product page. For room shots of framed prints above training corners, see the{" "}
               <Link href="/gallery" hasUnderline>
                 gallery
@@ -86,7 +86,7 @@ export default function GymOwnersPage() {
             </Heading>
             <Text textWrap="pretty">
               Checkout accepts up to {MAX_QUANTITY} prints per line item. If you need more for a gym fit-out, email us
-              with the poster titles, sizes, finishes, and quantities — we will arrange payment and shipping by email.
+              with the poster titles, sizes, finishes, and quantities. We will arrange payment and shipping by email.
             </Text>
             <Text>
               Contact:{" "}
