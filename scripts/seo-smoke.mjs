@@ -54,12 +54,12 @@ const isSampled = !isLocal || flags.includes("--sampled");
 const requestedLimit = Number(flags.find(flag => flag.startsWith("--max-requests="))?.split("=")[1] ?? Infinity);
 
 /**
- * What one run may do. Sampled mode plans for at most 40 requests (robots 1, sitemap 1,
+ * What one run may do. Sampled mode plans for at most 39 requests (robots 1, sitemap 1,
  * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1,
- * the returns page 1, the gallery page 1, Phase 2 pages 3), which is the hard limit of 40,
- * so a new check has to read something already loaded or take the place of another request.
- * A page or image is asked for once however many checks read it. Every image check, the
- * gallery's included, shares the nine images.
+ * the returns page 1, the gallery page 1, Phase 2 pages 2), one under the hard limit of 40.
+ * A page or image is asked for once however many checks read it, so a new check on
+ * something already loaded costs nothing. Every image check, the gallery's included,
+ * shares the nine images.
  */
 const LIMITS = isSampled
   ? {
@@ -70,7 +70,7 @@ const LIMITS = isSampled
       posters: 7,
       images: 9,
       variants: 6,
-      phase2Pages: 3,
+      phase2Pages: 2,
     }
   : {
       requests: requestedLimit,
