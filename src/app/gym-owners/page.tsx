@@ -36,7 +36,7 @@ export default function GymOwnersPage() {
               Muay Thai gym wall art for owners
             </Heading>
             <Text as="p" display="block" textWrap="pretty">
-              Ring Cards prints are original vintage-inspired fight-magazine cover artwork — seven designs you can
+              Ring Cards prints are original vintage-inspired fight-magazine cover artwork — thirteen designs you can
               hang above bags, along a corridor, or behind the front desk. Checkout covers standard orders; use the
               sizes below for a single statement wall.
             </Text>
@@ -65,7 +65,7 @@ export default function GymOwnersPage() {
               Shop the gym collection
             </Heading>
             <Text textWrap="pretty">
-              Browse all seven covers sized for gym walls — tiles open A1 Classic unframed so you can compare finishes
+              Browse all thirteen covers sized for gym walls — tiles open A1 Classic unframed so you can compare finishes
               and framing on each product page. For room shots of framed prints above training corners, see the{" "}
               <Link href="/gallery" hasUnderline>
                 gallery

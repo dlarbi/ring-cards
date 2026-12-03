@@ -32,7 +32,7 @@ export default function JournalIndexPage() {
             </Heading>
             <Text color="secondary" textWrap="pretty">
               Short guides drawn from the Ring Cards catalog — sizes, framing, and the fight-magazine cover style behind
-              the seven prints. No fight history or venue names; only what we sell.
+              the thirteen prints. No fight history or venue names; only what we sell.
             </Text>
           </VStack>
           <VStack gap={6} as="ul" padding={0}>
