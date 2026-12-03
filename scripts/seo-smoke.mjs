@@ -54,9 +54,10 @@ const isSampled = !isLocal || flags.includes("--sampled");
 const requestedLimit = Number(flags.find(flag => flag.startsWith("--max-requests="))?.split("=")[1] ?? Infinity);
 
 /**
- * What one run may do. Sampled mode plans for at most 35 requests (robots 1, sitemap 1,
- * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1),
- * under the hard limit of 40.
+ * What one run may do. Sampled mode plans for at most 39 requests (robots 1, sitemap 1,
+ * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1,
+ * the returns page 1, Phase 2 pages 3), under the hard limit of 40. A page is asked for
+ * once however many checks read it, so a new check on a page already loaded costs nothing.
  */
 const LIMITS = isSampled
   ? {
@@ -67,6 +68,7 @@ const LIMITS = isSampled
       posters: 7,
       images: 9,
       variants: 6,
+      phase2Pages: 3,
     }
   : {
       requests: requestedLimit,
@@ -76,6 +78,7 @@ const LIMITS = isSampled
       posters: Infinity,
       images: Infinity,
       variants: Infinity,
+      phase2Pages: Infinity,
     };
 
 let failures = 0;
@@ -116,6 +119,21 @@ async function request(url) {
 }
 
 const get = path => request(`${baseUrl}${path}`);
+
+/** Every page and feed this run has loaded, by path. A later check reads the copy; nothing is asked for twice. */
+const loaded = new Map();
+
+async function load(path) {
+  if (!loaded.has(path)) {
+    const response = await get(path);
+    const type = response.headers.get("content-type") ?? "";
+    let text = "";
+    if (response.status === 200) text = await response.text();
+    else await response.body?.cancel();
+    loaded.set(path, { status: response.status, type, text });
+  }
+  return loaded.get(path);
+}
 
 /** At most `max` items, spread evenly over the list and always the same ones. */
 function sample(list, max) {
@@ -196,10 +214,10 @@ async function checkImage(label, url) {
 
 async function checkIndexablePage(url, isExpectedTitle) {
   const path = pathOf(url);
-  const response = await get(path);
+  const response = await load(path);
   check(`${path} returns 200`, response.status === 200, String(response.status));
   if (response.status !== 200) return;
-  const page = readPage(await response.text());
+  const page = readPage(response.text);
 
   check(`${path} title`, isExpectedTitle(page.title), page.title);
   check(`${path} description`, (page.description ?? "").length >= 50, `${(page.description ?? "").length} chars`);
@@ -362,9 +380,9 @@ function checkPosterData(path, url, page) {
 /** A variant landing page: loads, points its canonical at the poster page, shows the advertised price and shows the framed photo alone. */
 async function checkVariantPage(offer) {
   const path = pathOf(offer.url);
-  const response = await get(path);
+  const response = await load(path);
   if (response.status !== 200) return `${path} returned ${response.status}`;
-  const page = readPage(await response.text());
+  const page = readPage(response.text);
   if (page.canonical !== offer.posterUrl) return `${path} canonical is ${page.canonical}`;
   if (/noindex/i.test(page.robots ?? "")) return `${path} is noindex`;
   if (!page.html.includes(`Add to bag — $${offer.price}<`)) return `${path} does not show $${offer.price}`;
@@ -453,9 +471,8 @@ check("/sitemap.xml lists the returns page", pageUrls.includes(RETURNS_URL));
 const field = (item, name) => decode(item.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1] ?? "");
 const offersBySku = new Map(variantOffers.map(offer => [offer.sku, offer]));
 for (const [path, availability] of Object.entries(FEEDS)) {
-  const response = await get(path);
-  const type = response.headers.get("content-type") ?? "";
-  const xml = response.status === 200 ? await response.text() : "";
+  const response = await load(path);
+  const { type, text: xml } = response;
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(match => match[1]);
   check(`${path} returns XML`, response.status === 200 && type.includes("xml"), `${response.status} ${type}`);
   const ids = new Set(items.map(item => field(item, "g:id")));
@@ -517,8 +534,8 @@ for (const path of [
 
 // Checkout stays out of the index
 for (const path of ["/checkout", "/checkout/confirmation"]) {
-  const response = await get(path);
-  const page = readPage(response.status === 200 ? await response.text() : "");
+  const response = await load(path);
+  const page = readPage(response.text);
   check(`${path} is noindex`, response.status === 200 && /noindex/i.test(page.robots ?? ""), `${response.status} ${page.robots ?? ""}`);
 }
 
@@ -533,7 +550,7 @@ if (baseUrl === SITE_URL) {
   );
 }
 
-/** Phase 2 routes — checked when present in the build (404 skips without failing). */
+/** Phase 2 routes. One the sitemap lists must load; one it does not list is a build from before Phase 2 and is skipped. */
 const PHASE2_PATHS = [
   "/collections/framed-muay-thai-posters",
   "/collections/muay-thai-gym-wall-art",
@@ -556,45 +573,47 @@ const REGRESSION_PATHS = [
   "/poster/champion-green/a1-premium-framed",
 ];
 
+const isVariantPath = path => /^\/poster\/[^/]+\/[^/]+$/.test(path);
+
+// A local build has loaded every one of these by now, so this costs it nothing. Production has
+// loaded most; of the rest it opens the pages and leaves the variants to the variant sample above.
 console.log("\nRegression: core URLs still return 200");
 for (const path of REGRESSION_PATHS) {
-  const response = await get(path);
-  const ok = response.status === 200;
-  if (response.status !== 200) await response.body?.cancel();
-  else if (path.endsWith(".xml")) await response.body?.cancel();
-  else await response.text();
-  check(`${path} regression`, ok, String(response.status));
+  if (isSampled && isVariantPath(path) && !loaded.has(path)) {
+    console.log(`SKIP  ${path} regression  (sampled: ${checkedOffers.length} other variant pages were opened)`);
+    continue;
+  }
+  const response = await load(path);
+  check(`${path} regression`, response.status === 200, String(response.status));
 }
 
-console.log("\nPhase 2 URLs (skip if not in this build)");
+// Production reads the Phase 2 pages the sitemap sample already loaded and opens a few of the others.
+console.log("\nPhase 2 URLs");
+const phase2NotLoaded = PHASE2_PATHS.filter(path => !loaded.has(path));
+const phase2Opened = sample(phase2NotLoaded, LIMITS.phase2Pages);
 let phase2Checked = 0;
 for (const path of PHASE2_PATHS) {
-  const response = await get(path);
-  if (response.status === 404) {
+  if (!loaded.has(path) && !phase2Opened.includes(path)) {
+    console.log(`SKIP  ${path}  (sampled: not opened this run)`);
+    continue;
+  }
+  const response = await load(path);
+  if (response.status === 404 && !pageUrls.includes(`${SITE_URL}${path}`)) {
     console.log(`SKIP  ${path}  (not in this build)`);
-    await response.body?.cancel();
     continue;
   }
   phase2Checked += 1;
-  const body = response.status === 200 ? await response.text() : "";
   check(`${path} returns 200`, response.status === 200, String(response.status));
-  if (response.status === 200 && path.startsWith("/collections/")) {
-    const page = readPage(body);
-    check(`${path} ItemList JSON-LD`, ofType(page, "ItemList").length > 0);
-  }
-  if (response.status === 200 && path.startsWith("/journal/") && path !== "/journal") {
-    const page = readPage(body);
-    check(`${path} Article JSON-LD`, ofType(page, "Article").length > 0);
-  }
-  if (response.status === 200 && path === "/journal") {
-    const page = readPage(body);
-    check(`${path} has one h1`, page.h1Count === 1);
-  }
+  if (response.status !== 200) continue;
+  const page = readPage(response.text);
+  if (path.startsWith("/collections/")) check(`${path} ItemList JSON-LD`, ofType(page, "ItemList").length > 0);
+  else if (path.startsWith("/journal/")) check(`${path} Article JSON-LD`, ofType(page, "Article").length > 0);
+  else if (path === "/journal") check(`${path} has one h1`, page.h1Count === 1);
 }
 check(
   "Phase 2 spot-check ran",
-  !isLocal || isSampled || phase2Checked === PHASE2_PATHS.length,
-  isLocal && !isSampled ? `checked ${phase2Checked} of ${PHASE2_PATHS.length}` : "sampled or remote",
+  isSampled || phase2Checked === PHASE2_PATHS.length,
+  `checked ${phase2Checked} of ${PHASE2_PATHS.length}${isSampled ? " (sampled)" : ""}`,
 );
 
 const posterUrlSet = new Set(posterUrls.map(url => withoutTrailingSlash(url)));
