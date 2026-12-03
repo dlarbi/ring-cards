@@ -94,10 +94,10 @@ export type Poster = {
   date: string;
   blurb: string;
   image: StaticImageData;
-  /** The cover's file under `public/`: a URL that stays the same across builds, for share tags, the sitemap and feeds. */
+  /** The cover's file under `public/`: a URL that stays the same across builds. Share tags and the sitemap use it; feeds and structured data list it second. */
   imagePath: string;
   alt: string;
-  /** The same artwork photographed in a black wood frame. One frame and one size; not every option. */
+  /** The same artwork photographed in a black wood frame. One frame and one size; not every option. The lead image on product pages, in feeds and in structured data. */
   framedImage: StaticImageData;
   framedImagePath: string;
   /** When false, catalog/PDP only — omitted from the home splash wall. Default true. */

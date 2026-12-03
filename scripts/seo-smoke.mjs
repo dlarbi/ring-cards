@@ -260,6 +260,17 @@ const logoUrls = new Set();
 
 const imageList = image => (Array.isArray(image) ? image : image ? [image] : []);
 
+/** On a poster or variant page the framed photograph is the first product shot and the flat cover follows it. */
+function showsFramedPhotoFirst(page) {
+  const coverUrl = imageList(ofType(page, "ProductGroup")[0]?.image)[1] ?? "";
+  const coverName = coverUrl.split("/").pop()?.replace(/\.jpg$/, "");
+  if (!coverName) return false;
+  const shots = page.html.match(/<img\b[^>]*>/g) ?? [];
+  const framedAt = shots.findIndex(shot => shot.includes("poster in a black wood frame"));
+  const coverAt = shots.findIndex(shot => shot.includes(coverName));
+  return framedAt >= 0 && coverAt > framedAt;
+}
+
 function checkPosterData(path, url, page) {
   const group = ofType(page, "ProductGroup")[0];
   const variants = group?.hasVariant ?? [];
@@ -269,13 +280,13 @@ function checkPosterData(path, url, page) {
   const framedImage = `${SITE_URL}/posters/framed/${posterId}.jpg`;
   check(`${path} ProductGroup`, group?.productGroupID === posterId && group?.url === url, String(group?.productGroupID));
   check(`${path} ProductGroup brand`, group?.brand?.name === "Ring Cards", String(group?.brand?.name));
+  check(`${path} ProductGroup image leads with the framed photo`, images[0] === framedImage, String(images[0]));
   check(
-    `${path} ProductGroup image leads with the stable cover URL`,
-    /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(images[0] ?? "") && !images[0].includes("/framed/"),
-    String(images[0]),
+    `${path} ProductGroup adds the stable cover URL`,
+    /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(images[1] ?? ""),
+    String(images[1]),
   );
-  check(`${path} ProductGroup adds the framed photo`, images[1] === framedImage, String(images[1]));
-  check(`${path} shows the framed photo`, page.html.includes("poster in a black wood frame"));
+  check(`${path} shows the framed photo ahead of the cover`, showsFramedPhotoFirst(page));
   check(`${path} has variants`, variants.length > 0, `${variants.length} variants`);
   check(
     `${path} every variant has sku, name, image, size, price in USD and a landing URL`,
@@ -285,8 +296,8 @@ function checkPosterData(path, url, page) {
         variant.sku &&
         variant.name &&
         variant.size &&
-        variantImages[0] === images[0] &&
-        variantImages[1] === framedImage &&
+        variantImages[0] === framedImage &&
+        variantImages[1] === images[1] &&
         Number(variant.offers?.price) > 0 &&
         variant.offers?.priceCurrency === "USD" &&
         variant.offers?.url?.startsWith(`${url}/`)
@@ -341,7 +352,7 @@ function checkPosterData(path, url, page) {
   for (const variant of variants) variantOffers.push({ posterUrl: url, sku: variant.sku, url: variant.offers.url, price: variant.offers.price });
 }
 
-/** A variant landing page: loads, points its canonical at the poster page, and shows the advertised price. */
+/** A variant landing page: loads, points its canonical at the poster page, shows the advertised price and leads with the framed photo. */
 async function checkVariantPage(offer) {
   const path = pathOf(offer.url);
   const response = await get(path);
@@ -350,6 +361,7 @@ async function checkVariantPage(offer) {
   if (page.canonical !== offer.posterUrl) return `${path} canonical is ${page.canonical}`;
   if (/noindex/i.test(page.robots ?? "")) return `${path} is noindex`;
   if (!page.html.includes(`Add to bag — $${offer.price}<`)) return `${path} does not show $${offer.price}`;
+  if (!showsFramedPhotoFirst(page)) return `${path} does not show the framed photo ahead of the cover`;
   const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
   if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
   return null;
@@ -422,7 +434,7 @@ check(
   !variantOffers.some(offer => pageUrls.includes(offer.url)),
 );
 check(
-  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster and show the advertised price`,
+  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the advertised price and lead with the framed photo`,
   checkedOffers.length > 0 && variantProblems.length === 0,
   variantProblems.slice(0, 5).join("; "),
 );
@@ -463,9 +475,10 @@ for (const [path, availability] of Object.entries(FEEDS)) {
     else if (field(item, "g:canonical_link") !== offer.posterUrl) problems.push(`${id}: canonical_link`);
     else if (field(item, "g:price") !== `${offer.price} USD`) problems.push(`${id}: price ${field(item, "g:price")}`);
     else if (field(item, "g:item_group_id") !== pathOf(offer.posterUrl).split("/")[2]) problems.push(`${id}: item_group_id`);
-    else if (!imageUrls.includes(field(item, "g:image_link"))) problems.push(`${id}: image_link ${field(item, "g:image_link")}`);
-    else if (field(item, "g:additional_image_link") !== `${SITE_URL}/posters/framed/${field(item, "g:item_group_id")}.jpg`)
-      problems.push(`${id}: additional_image_link`);
+    else if (field(item, "g:image_link") !== `${SITE_URL}/posters/framed/${field(item, "g:item_group_id")}.jpg`)
+      problems.push(`${id}: image_link ${field(item, "g:image_link")}`);
+    else if (!imageUrls.includes(field(item, "g:additional_image_link")))
+      problems.push(`${id}: additional_image_link ${field(item, "g:additional_image_link")}`);
     else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
     else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
     else if (field(item, "description").length < 50) problems.push(`${id}: description`);
