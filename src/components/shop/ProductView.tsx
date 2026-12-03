@@ -102,15 +102,16 @@ export function ProductView({
   const [frameId, setFrameId] = useState<FrameId>(initialFrameId);
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
-  const [zoomKey, setZoomKey] = useState<"cover" | "framed">(initialFrameId === "framed" ? "framed" : "cover");
-  const coverShot = { key: "cover" as const, image: poster.image, alt: poster.alt, note: undefined };
-  const framedShot = {
-    key: "framed" as const,
-    image: poster.framedImage,
-    alt: framedAlt(poster),
-    note: "Shown in a black wood frame.",
-  };
-  const shots = initialFrameId === "framed" ? [framedShot, coverShot] : [coverShot, framedShot];
+  const [zoomKey, setZoomKey] = useState<"cover" | "framed">("framed");
+  const shots = [
+    {
+      key: "framed" as const,
+      image: poster.framedImage,
+      alt: framedAlt(poster),
+      note: "Shown in a black wood frame.",
+    },
+    { key: "cover" as const, image: poster.image, alt: poster.alt, note: undefined },
+  ];
   const zoomed = shots.find(shot => shot.key === zoomKey) ?? shots[0];
   const size = sizeFor(sizeId);
   const unitPrice = priceFor(sizeId, finishId, frameId);

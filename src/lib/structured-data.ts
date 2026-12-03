@@ -91,9 +91,9 @@ function shippingDetails(variant: Variant) {
   };
 }
 
-/** Cover first, then the framed photograph. The first stays the image feeds and share tags use. */
+/** The framed photograph first, then the flat cover: the same order as the product page and the feeds. */
 function productImages(poster: Poster): string[] {
-  return [absoluteUrl(poster.imagePath), absoluteUrl(poster.framedImagePath)];
+  return [absoluteUrl(poster.framedImagePath), absoluteUrl(poster.imagePath)];
 }
 
 function variantProduct(poster: Poster, variant: Variant) {
