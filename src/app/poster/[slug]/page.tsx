@@ -17,7 +17,7 @@ export function generateStaticParams() {
 /** Leads with what is for sale (search results cut long descriptions), then describes the artwork. */
 function metaDescription(poster: Poster): string {
   const sizeRange = `${SIZES[0].label} to ${SIZES[SIZES.length - 1].imperial}`;
-  return `${poster.title}: vintage-inspired Muay Thai poster print, ${sizeRange}, framed or unframed, from ${formatPrice(FROM_PRICE)}. ${poster.blurb}`;
+  return `${poster.title}: vintage-inspired Muay Thai poster print, ${sizeRange}, framed or unframed, from ${formatPrice(FROM_PRICE)}. ${poster.description}`;
 }
 
 export async function generateMetadata({ params }: PageProps<"/poster/[slug]">): Promise<Metadata> {

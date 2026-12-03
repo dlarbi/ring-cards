@@ -183,7 +183,7 @@ export function ProductView({
                         </Heading>
                       }>
                       <VStack gap={4}>
-                        <Text textWrap="pretty">{poster.blurb}</Text>
+                        <Text textWrap="pretty">{poster.description}</Text>
 
                         <MetadataList>
                           <MetadataListItem label="Series">{poster.series}</MetadataListItem>
