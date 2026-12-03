@@ -228,7 +228,6 @@ export const POSTERS: readonly Poster[] = [
     framedImage: dualFightersFramed,
     framedImagePath: "/posters/framed/dual-fighters.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with two fighters in yellow and purple trunks against orange and green blocks.",
-    onHero: false,
   },
   {
     id: "champion-green",
@@ -247,7 +246,6 @@ export const POSTERS: readonly Poster[] = [
     framedImage: championGreenFramed,
     framedImagePath: "/posters/framed/champion-green.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a belted champion in blue trunks on a green ground with rainbow arcs and a fight inset.",
-    onHero: false,
   },
   {
     id: "champ-muay-162",
@@ -266,6 +264,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: champMuay162Framed,
     framedImagePath: "/posters/framed/champ-muay-162.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with a gym crew, a belted champion in red gloves, and a knee-strike inset.",
+    onHero: false,
   },
   {
     id: "yod-muay-186",
@@ -284,6 +283,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: yodMuay186Framed,
     framedImagePath: "/posters/framed/yod-muay-186.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with a high knee strike, a belted fighter portrait, and a gym crew photo.",
+    onHero: false,
   },
   {
     id: "muay-thai-158",
@@ -302,6 +302,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: muayThai158Framed,
     framedImagePath: "/posters/framed/muay-thai-158.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a belted fighter in green shorts, with a roundhouse-kick inset.",
+    onHero: false,
   },
   {
     id: "champ-23",
@@ -320,6 +321,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: champ23Framed,
     framedImagePath: "/posters/framed/champ-23.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with a ring punch exchange, a trophy-belted champion, and a kick inset.",
+    onHero: false,
   },
   {
     id: "muay-thai-28",
@@ -338,6 +340,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: muayThai28Framed,
     framedImagePath: "/posters/framed/muay-thai-28.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with a seated fighter in red gloves at an outdoor camp and sidebar action photos.",
+    onHero: false,
   },
   {
     id: "phap-muay-32",
@@ -356,6 +359,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: phapMuay32Framed,
     framedImagePath: "/posters/framed/phap-muay-32.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with two fighters in gloves posing beside a gold trophy in a ring.",
+    onHero: false,
   },
 ];
 
