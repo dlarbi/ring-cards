@@ -5,6 +5,12 @@ export const SITE_URL = "https://muaythairingcards.com";
 
 export const SITE_NAME = "Ring Cards";
 
+/** The longer name the shop also goes by; tells search engines both names mean this site. */
+export const SITE_ALTERNATE_NAME = "Muay Thai Ring Cards";
+
+/** Square brand mark under `public/`, for the Organization entry in structured data. */
+export const SITE_LOGO = "/marketing/ring-cards-logo.jpg";
+
 export const HOME_TITLE = `Vintage Muay Thai Posters & Wall Art | ${SITE_NAME}`;
 
 export const HOME_DESCRIPTION =

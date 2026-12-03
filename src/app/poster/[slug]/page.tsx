@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { ProductView } from "@/components/shop/ProductView";
 import { FROM_PRICE, POSTERS, SIZES, formatPrice, posterFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_NAME, pageMetadata } from "@/data/site";
+import { posterJsonLd } from "@/lib/structured-data";
 
 // Every poster page is built ahead of time, so an unknown slug is answered with a real 404
 // instead of a page that starts streaming with status 200.
@@ -38,5 +40,10 @@ export async function generateMetadata({ params }: PageProps<"/poster/[slug]">):
 export default async function PosterPage({ params }: PageProps<"/poster/[slug]">) {
   const poster = posterFor((await params).slug);
   if (!poster) notFound();
-  return <ProductView posterId={poster.id} />;
+  return (
+    <>
+      <JsonLd data={posterJsonLd(poster)} />
+      <ProductView posterId={poster.id} />
+    </>
+  );
 }
