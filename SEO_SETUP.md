@@ -46,7 +46,7 @@ price change there changes all three on the next deploy.
 ## 3. Pinterest
 
 1. Create or convert to a [Pinterest Business](https://business.pinterest.com/) account named **Ring Cards**.
-2. **Settings → Claimed accounts → Websites** → claim `muaythairingcards.com` with the TXT record option, added in the Lightsail DNS zone.
+2. **Settings → Claimed accounts → Websites** → claim `muaythairingcards.com` with the HTML tag option. The tag Pinterest issued (`p:domain_verify`) is already in the head of every page (`PINTEREST_DOMAIN_VERIFY` in `src/data/site.ts`), so press **Verify** once it is deployed.
 3. **Catalogs → Data sources → Add** → URL `https://muaythairingcards.com/feeds/pinterest.xml`, format XML, country United States, currency USD, daily.
 
 ## 4. Link Search Console to GA4

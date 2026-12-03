@@ -9,7 +9,14 @@ import { BagSheet } from "@/components/shop/BagSheet";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SizeSheet } from "@/components/shop/SizeSheet";
-import { HOME_DESCRIPTION, HOME_TITLE, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/data/site";
+import {
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  PINTEREST_DOMAIN_VERIFY,
+  SHARE_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/data/site";
 import { siteJsonLd } from "@/lib/structured-data";
 import styles from "@/components/shop/shop.module.css";
 import { Providers } from "./providers";
@@ -29,6 +36,7 @@ export const metadata: Metadata = {
     images: [SHARE_IMAGE],
   },
   twitter: { card: "summary_large_image" },
+  verification: { other: { "p:domain_verify": PINTEREST_DOMAIN_VERIFY } },
 };
 
 export const viewport: Viewport = {

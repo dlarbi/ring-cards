@@ -11,6 +11,9 @@ export const SITE_ALTERNATE_NAME = "Muay Thai Ring Cards";
 /** Square brand mark under `public/`, for the Organization entry in structured data. */
 export const SITE_LOGO = "/marketing/ring-cards-logo.jpg";
 
+/** Pinterest's website-claim code for this domain, issued in Pinterest's claim settings. Public, not a secret. */
+export const PINTEREST_DOMAIN_VERIFY = "9974fd4ef0a0ed6f44087412990e898c";
+
 export const HOME_TITLE = `Vintage Muay Thai Posters & Wall Art | ${SITE_NAME}`;
 
 export const HOME_DESCRIPTION =
