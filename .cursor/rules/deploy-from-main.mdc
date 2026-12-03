@@ -1,0 +1,17 @@
+---
+description: Merge to main first; Lightsail is always built and deployed from main
+alwaysApply: true
+---
+
+# Deploy from `main`
+
+`main` is the source of truth for `muaythairingcards.com` (Lightsail instance `ring-cards`).
+
+1. **Merge to `main` first.** Finish the change on its branch, merge it into `main`, and push `main` before any build or deploy.
+2. **Build and deploy from `main`.** Build from a clean checkout of `origin/main` at the commit you are shipping, and note that commit SHA in the deploy report.
+3. **Lightsail never runs another branch** unless it is truly necessary (for example an urgent fix that cannot wait for a merge). If it must:
+   - Say so explicitly before deploying: which branch, which commit, and why.
+   - Get `main` caught up right after, so `main` again matches what is live.
+4. **Never leave prod ahead of `main`.** If the live site has changes that are not in `main`, landing them in `main` comes before any new work.
+
+Every deploy still follows `preserve-stripe-ga-live.mdc` (pre-smoke, live keys in process env only, bake check, rollback copy, post-smoke).
