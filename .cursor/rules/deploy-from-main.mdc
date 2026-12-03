@@ -14,4 +14,24 @@ alwaysApply: true
    - Get `main` caught up right after, so `main` again matches what is live.
 4. **Never leave prod ahead of `main`.** If the live site has changes that are not in `main`, landing them in `main` comes before any new work.
 
-Every deploy still follows `preserve-stripe-ga-live.mdc` (pre-smoke, live keys in process env only, bake check, rollback copy, post-smoke).
+## How to deploy
+
+After `main` is pushed, run one command from this repo on `main`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy.ps1
+```
+
+It does every step of `preserve-stripe-ga-live.mdc` and `smoke-request-limit.mdc` and prints the time each one took:
+
+- Resets the kept build checkout `..\ring-cards-deploy` (a git worktree) to `origin/main`; `npm ci` runs only when `package-lock.json` changed. Never build in the everyday checkout, which may hold `.env.local` test keys.
+- Builds with the `NEXT_PUBLIC_` values read from the server `.env`, in the build's process environment only, while the Stripe/GA pre-smoke runs on production.
+- Checks the bake, then uploads the package while the Stripe/GA and full SEO smokes run against the same build served locally.
+- Swaps the build in (`scripts/deploy/remote-swap.sh`): the server `.env` is carried over at mode 600 and the build that was live becomes `/home/admin/backups/ring-cards-prev`.
+- Post pass on production, at most 75 requests: Stripe/GA smoke, then the sampled SEO smoke. If the Stripe/GA smoke fails, the script puts the rollback copy back by itself (`scripts/deploy/remote-rollback.sh`) and checks it.
+
+Exit codes: `0` live and checked; `1` stopped before the swap, production untouched; `2` rolled back; `3` live, but the SEO smoke failed or was stopped (decide by hand).
+
+`-DryRun` runs everything up to the upload: no request to production and nothing changes on the server. Use it after changing the deploy scripts.
+
+Do the steps by hand only if the script itself is broken, and then follow `preserve-stripe-ga-live.mdc` exactly.

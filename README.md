@@ -41,6 +41,8 @@ read from the catalog. Account setup is in [SEO_SETUP.md](./SEO_SETUP.md).
 | --- | --- |
 | `npm run astryx -- <cmd>` | Project Astryx CLI (`component --list`, `docs`, `doctor --built .`) |
 | `node scripts/seo-smoke.mjs http://localhost:3000` | SEO checks against a running shop: robots.txt, sitemap.xml, titles, canonicals, share tags, structured data, variant pages, product feeds, image URLs, 404s; exits 1 on a failure. Against localhost it checks everything; against any other host, production included, it checks a sample, one request at a time, and stops itself at 40 requests (a whole production smoke pass is limited to 75, see `.cursor/rules/smoke-request-limit.mdc`) |
+| `node scripts/stripe-ga-smoke.mjs http://localhost:3000 --skip-intent` | Stripe/GA checks against a running shop: GA on the home page, a live Stripe publishable key and no test or secret key in the checkout scripts, and (without `--skip-intent`) one priced payment intent. Against production it sends one request at a time and stops itself at 35 |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy.ps1` | Deploys `origin/main` to the Lightsail instance: builds in the kept checkout beside this repo (`..\ring-cards-deploy`) with the server's public values, checks the bake, smokes the build locally, swaps it in, smokes production and rolls back by itself if Stripe, GA or the payment intent fails. `-DryRun` does everything up to the upload and changes nothing on the server. Rules: `.cursor/rules/deploy-from-main.mdc` |
 | `node scripts/screenshots.mjs http://localhost:3000 screenshots` | Mobile (390×844 @3x) shots of the home page, a product page and checkout; `SHOOT_FLOWS=1` adds the size sheet, bag, Apple Pay sheet and receipt |
 
 ## Where things live

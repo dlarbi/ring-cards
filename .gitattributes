@@ -1,0 +1,2 @@
+# Piped to bash on the server by scripts/deploy.ps1; must stay LF on Windows checkouts.
+scripts/deploy/*.sh text eol=lf
