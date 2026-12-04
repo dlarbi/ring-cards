@@ -441,7 +441,13 @@ check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).star
 
 // Pages in the sitemap
 const otherUrls = pageUrls.filter(url => !posterUrls.includes(url));
-const checkedPosterUrls = sample(posterUrls, LIMITS.posters);
+/** One new catalog poster kept inside the seven-poster sample so regression reuses it (no extra request). */
+const NEW_POSTER_SAMPLE_PATH = "/poster/kickwave-91";
+const newPosterSampleUrl = `${SITE_URL}${NEW_POSTER_SAMPLE_PATH}`;
+let checkedPosterUrls = sample(posterUrls, LIMITS.posters);
+if (isSampled && posterUrls.includes(newPosterSampleUrl) && !checkedPosterUrls.includes(newPosterSampleUrl)) {
+  checkedPosterUrls = [...checkedPosterUrls.slice(0, -1), newPosterSampleUrl];
+}
 const checkedPageUrls = [...sample(otherUrls, LIMITS.otherPages), ...checkedPosterUrls];
 const allPostersChecked = checkedPosterUrls.length === posterUrls.length;
 if (checkedPageUrls.length < pageUrls.length) {
@@ -592,18 +598,21 @@ const PHASE4_PATHS = [
   "/collections/muay-thai-home-gym-posters",
 ];
 
-/** Existing paths that must keep returning 200 after Phase 2 changes.
- * Poster slots rotate toward the newest catalog entries so sampled production
- * covers new product URLs without raising the 40-request cap. */
+/**
+ * Core URLs that must keep returning 200. Shared paths are reused from earlier
+ * loads (feeds, gallery, home). Sampled production keeps exactly one new poster
+ * here (`NEW_POSTER_SAMPLE_PATH`), already forced into the seven-poster sitemap
+ * sample above, so it costs no extra request. Full local mode still opens every
+ * poster via the unlimited poster sample; ring-hit-94 and ring-shot-94 are covered
+ * there without raising the production cap.
+ */
 const REGRESSION_PATHS = [
   "/",
   "/returns",
   "/feeds/google.xml",
   "/feeds/pinterest.xml",
   "/gallery",
-  "/poster/kickwave-91",
-  "/poster/ring-hit-94",
-  "/poster/ring-shot-94",
+  NEW_POSTER_SAMPLE_PATH,
 ];
 
 const isVariantPath = path => /^\/poster\/[^/]+\/[^/]+$/.test(path);
