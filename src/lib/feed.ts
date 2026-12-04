@@ -44,7 +44,7 @@ const tag = (name: string, value: string) => `<${name}>${escapeXml(value)}</${na
 const shippingFields = (variant: Variant) =>
   [
     tag("g:country", FEED_COUNTRY),
-    tag("g:price", money(unitShipping(variant.sizeId))),
+    tag("g:price", money(unitShipping(variant.sizeId, variant.frameId, "US"))),
     tag("g:max_handling_time", String(HANDLING_MAX_DAYS)),
     tag("g:max_transit_time", String(TRANSIT_MAX_DAYS)),
   ].join("");

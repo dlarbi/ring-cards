@@ -59,6 +59,12 @@ export function OrderSummary({ totals, shippingLabel }: { totals: OrderTotals; s
           label={`Subtotal · ${totals.itemCount} ${totals.itemCount === 1 ? "print" : "prints"}`}
           amount={totals.subtotal}
         />
+        {totals.discount > 0 ? (
+          <HStack justify="between" vAlign="center" gap={3}>
+            <Text color="secondary">Offer</Text>
+            <Text hasTabularNumbers>−{formatPrice(totals.discount)}</Text>
+          </HStack>
+        ) : null}
         <TotalRow label={`Shipping · ${shippingLabel}`} amount={totals.shipping} />
         {totals.handling > 0 ? <TotalRow label="Framing & handling" amount={totals.handling} /> : null}
       </VStack>

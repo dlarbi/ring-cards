@@ -99,14 +99,14 @@ const BUDGET_PATH = "/collections/muay-thai-gifts-by-budget";
 const OFFICE_PATH = "/collections/muay-thai-office-decor";
 const HOME_GYM_PATH = "/collections/muay-thai-home-gym-posters";
 
-const a3 = sizeFor("a3");
+const mid = sizeFor("s13x19");
 const a2 = sizeFor("a2");
-const a3ClassicFramed = priceFor("a3", DEFAULT_FINISH, "framed");
+const midClassicFramed = priceFor("s13x19", DEFAULT_FINISH, "framed");
 const a2ClassicFramed = priceFor("a2", DEFAULT_FINISH, "framed");
 const a2ClassicUnframed = priceFor("a2", DEFAULT_FINISH, "unframed");
-const a3ClassicUnframed = priceFor("a3", DEFAULT_FINISH, "unframed");
+const midClassicUnframed = priceFor("s13x19", DEFAULT_FINISH, "unframed");
 const a4ClassicUnframed = priceFor("a4", DEFAULT_FINISH, "unframed");
-const a3FramedDelivered = a3ClassicFramed + unitShipping("a3");
+const midFramedDelivered = midClassicFramed + unitShipping("s13x19", "framed", "US");
 
 export const COLLECTIONS: readonly Collection[] = [
   {
@@ -114,11 +114,11 @@ export const COLLECTIONS: readonly Collection[] = [
     title: "Framed Muay Thai Posters",
     h1: "Framed Muay Thai posters",
     intro:
-      "Fifteen vintage-inspired fight-magazine covers in a black wood frame, ready to hang. Each tile opens the A3 Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
+      "Fifteen vintage-inspired fight-magazine covers in a black wood frame, ready to hang. Each tile opens the 13 × 19″ Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
     description:
       "Shop framed vintage-inspired Muay Thai posters: black wood frames, ready to hang, fifteen original fight-magazine cover designs from Ring Cards.",
-    tileVariantKey: "a3-classic-framed",
-    tilePriceLabel: `A3 framed from ${formatPrice(priceFor("a3", DEFAULT_FINISH, "framed"))}`,
+    tileVariantKey: "s13x19-classic-framed",
+    tilePriceLabel: `13 × 19″ framed from ${formatPrice(priceFor("s13x19", DEFAULT_FINISH, "framed"))}`,
   },
   {
     slug: "muay-thai-gym-wall-art",
@@ -147,10 +147,10 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: GIFTS_SLUG,
     title: "Muay Thai Gifts",
     h1: "Muay Thai gifts",
-    intro: `Smaller sizes for a desk or shelf, or to give as a gift: A4 and A3 unframed prints of the same fifteen covers. Delivered within ${DELIVERY_MAX_DAYS} days of ordering; 30-day returns on every print.`,
-    description: `Muay Thai gifts: vintage-inspired fight poster prints in A4 and A3, framed or unframed, with delivery within ${DELIVERY_MAX_DAYS} days and 30-day returns.`,
-    tileVariantKey: "a3-classic-unframed",
-    tilePriceLabel: `A4 from ${formatPrice(priceFor("a4", DEFAULT_FINISH, "unframed"))} · A3 from ${formatPrice(priceFor("a3", DEFAULT_FINISH, "unframed"))}`,
+    intro: `Smaller sizes for a desk or shelf, or to give as a gift: A4 and 13 × 19″ unframed prints of the same fifteen covers. Delivered within ${DELIVERY_MAX_DAYS} days of ordering; 30-day returns on every print.`,
+    description: `Muay Thai gifts: vintage-inspired fight poster prints in A4 and 13 × 19″, framed or unframed, with delivery within ${DELIVERY_MAX_DAYS} days and 30-day returns.`,
+    tileVariantKey: "s13x19-classic-unframed",
+    tilePriceLabel: `A4 from ${formatPrice(priceFor("a4", DEFAULT_FINISH, "unframed"))} · 13 × 19″ from ${formatPrice(priceFor("s13x19", DEFAULT_FINISH, "unframed"))}`,
     sections: [
       {
         paragraphs: [
@@ -171,11 +171,11 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: "muay-thai-gifts-for-coaches",
     title: "Muay Thai Gifts for Coaches",
     h1: "Muay Thai gifts for coaches",
-    intro: `Four covers that show a camp, a trainer, or a trophy. Tiles open the A3 Classic framed option at ${formatPrice(a3ClassicFramed)}, ready to hang. For a gym office wall, A2 Classic framed is ${formatPrice(a2ClassicFramed)}. One framed A3 with shipping totals ${formatPrice(a3FramedDelivered)}.`,
+    intro: `Four covers that show a camp, a trainer, or a trophy. Tiles open the 13 × 19″ Classic framed option at ${formatPrice(midClassicFramed)}, ready to hang. For a gym office wall, A2 Classic framed is ${formatPrice(a2ClassicFramed)}. One framed 13 × 19″ with free US shipping totals ${formatPrice(midFramedDelivered)}.`,
     description:
-      "Muay Thai gifts for coaches: four vintage-inspired fight-magazine covers with camp, trainer, and trophy scenes, framed A3 prints from Ring Cards.",
-    tileVariantKey: "a3-classic-framed",
-    tilePriceLabel: `A3 framed ${formatPrice(a3ClassicFramed)}`,
+      "Muay Thai gifts for coaches: four vintage-inspired fight-magazine covers with camp, trainer, and trophy scenes, framed 13 × 19″ prints from Ring Cards.",
+    tileVariantKey: "s13x19-classic-framed",
+    tilePriceLabel: `13 × 19″ framed ${formatPrice(midClassicFramed)}`,
     posterIds: [
       {
         id: "champ-muay-162",
@@ -244,11 +244,11 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: "muay-thai-gifts-by-budget",
     title: "Muay Thai Gifts Under $50 and Under $100",
     h1: "Muay Thai gifts under $50 and under $100",
-    intro: `Print price, shipping, and total for one print. Shipping is by size and is the same framed or unframed. Tiles open A3 Classic unframed at ${formatPrice(a3ClassicUnframed)}; A4 Classic unframed starts at ${formatPrice(a4ClassicUnframed)}.`,
+    intro: `Print price, shipping, and total for one print in the United States. A4 and 13 × 19″ include free standard US shipping. Tiles open 13 × 19″ Classic unframed at ${formatPrice(midClassicUnframed)}; A4 Classic unframed starts at ${formatPrice(a4ClassicUnframed)}.`,
     description:
       "Muay Thai gifts under $50 and under $100: print price, shipping, and delivered total for every Ring Cards size and finish that stays under each budget.",
-    tileVariantKey: "a3-classic-unframed",
-    tilePriceLabel: `A3 unframed ${formatPrice(a3ClassicUnframed)}`,
+    tileVariantKey: "s13x19-classic-unframed",
+    tilePriceLabel: `13 × 19″ unframed ${formatPrice(midClassicUnframed)}`,
     parentSlug: GIFTS_SLUG,
     priceTable: { caps: [50, 100] },
     inFooter: false,
@@ -256,7 +256,7 @@ export const COLLECTIONS: readonly Collection[] = [
       {
         heading: "Why shipping changes the list",
         paragraphs: [
-          "An A2 Classic unframed print looks like an under-$50 gift on the print price alone. Once shipping is added, the delivered total sits in the under-$100 group instead. The tables use the same rates checkout charges.",
+          "An A2 Classic unframed print looks like an under-$50 gift on the print price alone. Once shipping is added, the delivered total sits in the under-$100 group instead. The tables use United States delivered totals, the same math checkout charges for a US address.",
         ],
       },
       {
@@ -288,11 +288,11 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: "muay-thai-office-decor",
     title: "Muay Thai Office Decor",
     h1: "Muay Thai office decor",
-    intro: `Four covers whose product copy already names a desk, home office, or reception desk. Tiles open the A3 Classic framed option (${a3.metric}, ${a3.imperial}) at ${formatPrice(a3ClassicFramed)}, ready to hang. For a wider office wall, switch to A2 framed (${a2.metric}, ${a2.imperial}) at ${formatPrice(a2ClassicFramed)} on the product page.`,
+    intro: `Four covers whose product copy already names a desk, home office, or reception desk. Tiles open the 13 × 19″ Classic framed option (${mid.metric}, ${mid.imperial}) at ${formatPrice(midClassicFramed)}, ready to hang. For a wider office wall, switch to A2 framed (${a2.metric}, ${a2.imperial}) at ${formatPrice(a2ClassicFramed)} on the product page.`,
     description:
       "Muay Thai office decor: four framed vintage-inspired fight poster prints for a desk, home office, or reception wall, from Ring Cards.",
-    tileVariantKey: "a3-classic-framed",
-    tilePriceLabel: `A3 framed ${formatPrice(a3ClassicFramed)}`,
+    tileVariantKey: "s13x19-classic-framed",
+    tilePriceLabel: `13 × 19″ framed ${formatPrice(midClassicFramed)}`,
     parentSlug: "framed-muay-thai-posters",
     inFooter: false,
     posterIds: [
@@ -317,7 +317,7 @@ export const COLLECTIONS: readonly Collection[] = [
       {
         heading: "Desk and office wall sizes",
         paragraphs: [
-          `A3 is ${a3.metric} (${a3.imperial}). Framed at ${formatPrice(a3ClassicFramed)}, it fits above a desk or on a short office wall where you stand close to the print. A2 is ${a2.metric} (${a2.imperial}). Framed at ${formatPrice(a2ClassicFramed)}, it suits a wider wall when the headline needs to carry from the doorway.`,
+          `13 × 19″ is ${mid.metric} (${mid.imperial}). Framed at ${formatPrice(midClassicFramed)}, it fits above a desk or on a short office wall where you stand close to the print. A2 is ${a2.metric} (${a2.imperial}). Framed at ${formatPrice(a2ClassicFramed)}, it suits a wider wall when the headline needs to carry from the doorway.`,
           [
             "More on picking a size is in ",
             {
@@ -491,7 +491,7 @@ export function budgetOptions(): readonly BudgetOption[] {
     for (const finish of FINISHES) {
       for (const frame of FRAMES) {
         const print = priceFor(size.id, finish.id, frame.id);
-        const shipping = unitShipping(size.id);
+        const shipping = unitShipping(size.id, frame.id, "US");
         rows.push({
           id: `${size.id}-${finish.id}-${frame.id}`,
           sizeId: size.id,
@@ -532,7 +532,7 @@ export function sizeComparisonRows(): readonly SizeComparisonRow[] {
     imperial: size.imperial,
     unframedFrom: Math.min(...FINISHES.map(finish => priceFor(size.id, finish.id, "unframed"))),
     framedFrom: Math.min(...FINISHES.map(finish => priceFor(size.id, finish.id, "framed"))),
-    shipping: unitShipping(size.id),
+    shipping: unitShipping(size.id, "unframed", "US"),
   }));
 }
 

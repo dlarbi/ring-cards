@@ -348,11 +348,19 @@ function checkPosterData(path, url, page) {
   check(
     `${path} every variant states shipping cost and destinations`,
     variants.every(variant => {
-      const shipping = variant.offers?.shippingDetails;
+      const details = variant.offers?.shippingDetails;
+      const blocks = Array.isArray(details) ? details : details ? [details] : [];
       return (
-        Number(shipping?.shippingRate?.value) > 0 &&
-        shipping?.shippingRate?.currency === "USD" &&
-        (shipping?.shippingDestination ?? []).length > 0
+        blocks.length > 0 &&
+        blocks.every(shipping => {
+          const destination = shipping?.shippingDestination;
+          const destinations = Array.isArray(destination) ? destination : destination ? [destination] : [];
+          return (
+            Number(shipping?.shippingRate?.value) >= 0 &&
+            shipping?.shippingRate?.currency === "USD" &&
+            destinations.length > 0
+          );
+        })
       );
     }),
   );
@@ -365,8 +373,12 @@ function checkPosterData(path, url, page) {
   check(
     `${path} every variant states delivery time (up to ${HANDLING_MAX_DAYS} days handling, ${TRANSIT_MAX_DAYS} days transit)`,
     variants.every(variant => {
-      const delivery = variant.offers?.shippingDetails?.deliveryTime;
-      return isUpTo(delivery?.handlingTime, HANDLING_MAX_DAYS) && isUpTo(delivery?.transitTime, TRANSIT_MAX_DAYS);
+      const details = variant.offers?.shippingDetails;
+      const blocks = Array.isArray(details) ? details : details ? [details] : [];
+      return blocks.every(block => {
+        const delivery = block?.deliveryTime;
+        return isUpTo(delivery?.handlingTime, HANDLING_MAX_DAYS) && isUpTo(delivery?.transitTime, TRANSIT_MAX_DAYS);
+      });
     }),
   );
   check(
@@ -529,7 +541,7 @@ for (const [path, availability] of Object.entries(FEEDS)) {
     else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
     else if (field(item, "description").length < 50) problems.push(`${id}: description`);
     else if (field(item, "g:brand") !== "Ring Cards" || field(item, "g:condition") !== "new") problems.push(`${id}: brand or condition`);
-    else if (!(Number(shipping) > 0)) problems.push(`${id}: shipping`);
+    else if (!(Number(shipping) >= 0) || shipping === undefined) problems.push(`${id}: shipping`);
     else if (field(shippingBlock, "g:max_handling_time") !== String(HANDLING_MAX_DAYS)) problems.push(`${id}: max_handling_time`);
     else if (field(shippingBlock, "g:max_transit_time") !== String(TRANSIT_MAX_DAYS)) problems.push(`${id}: max_transit_time`);
     else if (/min_(handling|transit)_time/.test(item)) problems.push(`${id}: states a minimum time`);
@@ -544,7 +556,7 @@ for (const [path, availability] of Object.entries(FEEDS)) {
 
 // Unknown posters and variants are real 404s
 const firstPosterPath = posterUrls.length > 0 ? pathOf(posterUrls[0]) : "/poster/none";
-const firstVariantKey = variantOffers.length > 0 ? variantOffers[0].url.split("/").pop() : "a3-classic-unframed";
+const firstVariantKey = variantOffers.length > 0 ? variantOffers[0].url.split("/").pop() : "s13x19-classic-unframed";
 for (const path of [
   "/poster/not-a-real-poster",
   `${firstPosterPath}/not-a-real-variant`,
@@ -710,8 +722,8 @@ for (const path of PHASE4_PATHS) {
     if (path === "/collections/muay-thai-gifts-by-budget") {
       check(`${path} lists under $50`, /Under \$50/.test(page.html));
       check(`${path} lists under $100`, /Under \$100/.test(page.html));
-      // Three options stay under $50 with shipping at today's prices.
-      check(`${path} under-$50 group is non-empty`, /3 options stay under this total/.test(page.html));
+      // US free shipping on A4 / 13 × 19 puts seven options under $50.
+      check(`${path} under-$50 group is non-empty`, /7 options stay under this total/.test(page.html));
     }
     if (path === "/collections/muay-thai-office-decor") {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));

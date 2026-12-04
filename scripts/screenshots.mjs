@@ -25,7 +25,7 @@ const chrome =
 const PDP_SLUG = 'boxing-1974';
 const DEMO_BAG = [
   { posterId: 'boxing-1974', sizeId: 'a2', quantity: 1 },
-  { posterId: 'saengsak-jaoruean-1993', sizeId: 'a3', quantity: 2 },
+  { posterId: 'saengsak-jaoruean-1993', sizeId: 's13x19', quantity: 2 },
 ];
 const DEMO_ADDRESS = {
   email: 'buyer@example.com',

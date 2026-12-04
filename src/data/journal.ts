@@ -59,7 +59,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       {
         heading: "Size comparison",
         paragraphs: [
-          "Print prices below are the lowest Classic or Premium Matte price for that size. Shipping is by size and is the same framed or unframed.",
+          "Print prices below are the lowest Classic or Premium Matte price for that size. United States shipping is free on A4 and 13 × 19″; Canada and larger sizes use the size-based rate, the same framed or unframed.",
         ],
         sizeComparisonTable: true,
       },
@@ -67,9 +67,9 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Desk, shelf, and hallway",
         paragraphs: [
           [
-            "A4 is 21 × 29.7 cm and A3 is 29.7 × 42 cm, which suits a desk, a shelf, or a narrow hallway where you stand close to the print. The ",
+            "A4 is 21 × 29.7 cm and 13 × 19″ is 33 × 48.3 cm, which suits a desk, a shelf, or a narrow hallway where you stand close to the print. The ",
             { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
-            " collection opens each cover in A3, and you can change the size on any product page, for example on ",
+            " collection opens each cover in 13 × 19″, and you can change the size on any product page, for example on ",
             { href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" },
             ". Delivered totals under $50 and under $100 are listed on ",
             { href: "/collections/muay-thai-gifts-by-budget", label: "gifts by budget" },
@@ -141,7 +141,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
           [
             "The ",
             { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
-            " collection opens each cover as a framed A3 on Classic paper. From there you can change the size and the paper on the product page.",
+            " collection opens each cover as a framed 13 × 19″ on Classic paper. From there you can change the size and the paper on the product page.",
           ],
         ],
       },
@@ -149,7 +149,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Shipping",
         paragraphs: [
           [
-            "Shipping is priced by the size of the print, and the rate is the same framed or unframed. We ship to the United States and Canada, and orders arrive within ten days of ordering. Our 30-day return policy is on the ",
+            "A4 and 13 × 19″ ship free in the United States. Canada and larger sizes use the size-based rate, the same framed or unframed. We ship to the United States and Canada, and orders arrive within ten days of ordering. Our 30-day return policy is on the ",
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],
@@ -277,7 +277,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Size",
         paragraphs: [
           [
-            "Measure the wall first. Our sizes run from A4 (21 × 29.7 cm) to 30 × 40″ (76.2 × 101.6 cm). A desk or shelf usually wants A4 or A3. A sofa wall or training room usually wants A2 or A1. A full gym wall can take A1 or 30 × 40″. The ",
+            "Measure the wall first. Our sizes run from A4 (21 × 29.7 cm) to 30 × 40″ (76.2 × 101.6 cm). A desk or shelf usually wants A4 or 13 × 19″. A sofa wall or training room usually wants A2 or A1. A full gym wall can take A1 or 30 × 40″. The ",
             { href: "/journal/choosing-poster-size-for-your-wall", label: "poster size guide" },
             " walks through each size with room examples.",
           ],
@@ -293,11 +293,11 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Frame",
         paragraphs: [
           [
-            "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed. Shipping is priced by print size, and the rate is the same framed or unframed. The ",
+            "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed. A4 and 13 × 19″ ship free in the US; other sizes use the size-based rate, the same framed or unframed. The ",
             { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed guide" },
             " covers when each option makes sense, and the ",
             { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
-            " collection opens every cover as a framed A3.",
+            " collection opens every cover as a framed 13 × 19″.",
           ],
         ],
       },
@@ -324,7 +324,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
           [
             "If you are buying as a gift, the ",
             { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
-            " collection opens each cover in A3. For a coach or trainer, start with ",
+            " collection opens each cover in 13 × 19″. For a coach or trainer, start with ",
             { href: "/collections/muay-thai-gifts-for-coaches", label: "gifts for coaches" },
             ". For a price cap that includes shipping, use ",
             { href: "/collections/muay-thai-gifts-by-budget", label: "gifts by budget" },

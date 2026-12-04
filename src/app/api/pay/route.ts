@@ -6,6 +6,7 @@ import {
   type FinalizeResponse,
   type Order,
 } from "@/data/checkout";
+import { verifyOfferClaim } from "@/data/offers-server";
 import { getStripe, hasStripeSecret } from "@/lib/stripe";
 
 const fail = (message: string, status = 400) =>
@@ -52,7 +53,16 @@ export async function POST(request: Request) {
     return fail("The payment reference is missing.", 402);
   }
 
-  const checkout = validateCheckout(body);
+  let offer = body.offer ?? null;
+  if (offer) {
+    const lines = Array.isArray(body.lines) ? body.lines : [];
+    const country = body.address?.country === "CA" ? "CA" : "US";
+    const verified = verifyOfferClaim(offer, lines as FinalizeRequest["lines"], country);
+    if (!verified.ok) return fail(verified.message);
+    offer = verified.claim;
+  }
+
+  const checkout = validateCheckout({ ...body, offer });
   if (!checkout.ok) return fail(checkout.message);
 
   const { totals, address, shippingMethod } = checkout;

@@ -31,7 +31,7 @@ import phapMuay32Framed from "../../public/posters/framed/phap-muay-32.jpg";
 import kickwave91Framed from "../../public/posters/framed/kickwave-91.jpg";
 import ringShot94Framed from "../../public/posters/framed/ring-shot-94.jpg";
 
-export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
+export type SizeId = "a4" | "s13x19" | "a2" | "a1" | "s30x40";
 
 export type PrintSize = {
   id: SizeId;
@@ -42,13 +42,14 @@ export type PrintSize = {
 
 export const SIZES: readonly PrintSize[] = [
   { id: "a4", label: "A4", metric: "21 × 29.7 cm", imperial: "8.3 × 11.7 in" },
-  { id: "a3", label: "A3", metric: "29.7 × 42 cm", imperial: "11.7 × 16.5 in" },
+  { id: "s13x19", label: "13 × 19″", metric: "33 × 48.3 cm", imperial: "13 × 19 in" },
   { id: "a2", label: "A2", metric: "42 × 59.4 cm", imperial: "16.5 × 23.4 in" },
   { id: "a1", label: "A1", metric: "59.4 × 84.1 cm", imperial: "23.4 × 33.1 in" },
   { id: "s30x40", label: '30 × 40″', metric: "76.2 × 101.6 cm", imperial: "30 × 40 in" },
 ];
 
-export const DEFAULT_SIZE: SizeId = "a3";
+/** Generic PDP / size-sheet entry: A4 Classic unframed (finish and frame defaults stay classic / unframed). */
+export const DEFAULT_SIZE: SizeId = "a4";
 
 export type FinishId = "classic" | "premium";
 
@@ -83,15 +84,15 @@ export const DEFAULT_FRAME: FrameId = "unframed";
 // Prices in USD by frame → size → finish, matching the published price list.
 const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
   unframed: {
-    a4: { classic: 19.99, premium: 24.99 },
-    a3: { classic: 29.99, premium: 39.99 },
+    a4: { classic: 14.99, premium: 19.99 },
+    s13x19: { classic: 24.99, premium: 34.99 },
     a2: { classic: 39.99, premium: 64.99 },
     a1: { classic: 54.99, premium: 84.99 },
     s30x40: { classic: 69.99, premium: 109.99 },
   },
   framed: {
-    a4: { classic: 39.99, premium: 44.99 },
-    a3: { classic: 54.99, premium: 64.99 },
+    a4: { classic: 34.99, premium: 39.99 },
+    s13x19: { classic: 49.99, premium: 59.99 },
     a2: { classic: 89.99, premium: 114.99 },
     a1: { classic: 129.99, premium: 159.99 },
     s30x40: { classic: 159.99, premium: 199.99 },

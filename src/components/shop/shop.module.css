@@ -441,6 +441,25 @@
   }
 }
 
+/* Mobile sticky purchase bar after the main CTA scrolls away. */
+.stickyBuy {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 30;
+  padding: var(--spacing-3) var(--spacing-4);
+  padding-block-end: calc(var(--spacing-3) + env(safe-area-inset-bottom));
+  background-color: var(--color-background-body);
+  border-block-start: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-1) calc(var(--spacing-1) * -1) 0 var(--color-text-primary);
+}
+
+@media (min-width: 768px) {
+  .stickyBuy {
+    display: none;
+  }
+}
+
 /* ── Reduced motion: change at once, or cross-fade only ── */
 @media (prefers-reduced-motion: reduce) {
   .wordLine,

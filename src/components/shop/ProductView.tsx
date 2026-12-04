@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -15,8 +15,9 @@ import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { ArrowLeftIcon } from "@heroicons/react/20/solid";
-import { SHIPPING_BY_SIZE } from "@/data/checkout";
+import { catalogShipping, deliveredPrice } from "@/data/checkout";
 import { DELIVERY_MAX_DAYS, HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import {
   DEFAULT_FINISH,
@@ -28,7 +29,6 @@ import {
   frameFor,
   posterFor,
   posterRatio,
-  priceFor,
   sizeFor,
   type FinishId,
   type FrameId,
@@ -37,6 +37,7 @@ import {
 } from "@/data/posters";
 import { trackViewItem } from "@/lib/analytics";
 import { InTheBox } from "./InTheBox";
+import { PdpStallOffer } from "./PdpStallOffer";
 import { ProductGallery } from "./ProductGallery";
 import { SizePicker } from "./SizePicker";
 import { Thai } from "./Thai";
@@ -95,14 +96,22 @@ export function ProductView({
 }: ProductViewProps) {
   const poster = posterFor(posterId) ?? POSTERS[0];
   const addToBag = useAddToBag();
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const [sizeId, setSizeId] = useState<SizeId>(initialSizeId);
   const [finishId, setFinishId] = useState<FinishId>(initialFinishId);
   const [frameId, setFrameId] = useState<FrameId>(initialFrameId);
   const [quantity, setQuantity] = useState(1);
+  const [optionChanges, setOptionChanges] = useState(0);
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const [viewedAt, setViewedAt] = useState(0);
+  const buyRef = useRef<HTMLDivElement>(null);
   const size = sizeFor(sizeId);
-  const unitPrice = priceFor(sizeId, finishId, frameId);
+  const us = deliveredPrice(sizeId, finishId, frameId, quantity, "US");
+  const caShip = catalogShipping(sizeId) * quantity;
+  const variantLabel = `${size.label} · ${finishFor(finishId).label} · ${frameFor(frameId).label}`;
 
   useEffect(() => {
+    setViewedAt(Date.now());
     trackViewItem({
       posterId: poster.id,
       sizeId: initialSizeId,
@@ -110,6 +119,20 @@ export function ProductView({
       frameId: initialFrameId,
     });
   }, [poster.id, initialSizeId, initialFinishId, initialFrameId]);
+
+  useEffect(() => {
+    if (!isMobile || !buyRef.current) return;
+    const node = buyRef.current;
+    const observer = new IntersectionObserver(([entry]) => setStickyVisible(!entry.isIntersecting), {
+      threshold: 0,
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isMobile]);
+
+  const bumpOptions = () => setOptionChanges(count => count + 1);
+
+  const handleAdd = () => addToBag({ posterId: poster.id, sizeId, finishId, frameId, quantity });
 
   return (
     <Layout
@@ -136,35 +159,87 @@ export function ProductView({
                     <Text color="secondary">
                       {poster.series} · {poster.place} · {poster.date}
                     </Text>
-                    <HStack gap={2} vAlign="end">
+                    <HStack gap={2} vAlign="end" wrap="wrap">
                       <Text type="large" weight="bold" hasTabularNumbers>
-                        {formatPrice(unitPrice)}
+                        {formatPrice(us.total)}
                       </Text>
                       <Text color="secondary">
-                        {size.label} · {finishFor(finishId).label} · {frameFor(frameId).label}
+                        {variantLabel}
+                        {us.shipping === 0 ? " · delivered in the US" : ""}
                       </Text>
                     </HStack>
+                    {us.shipping === 0 ? (
+                      <Text type="supporting" color="secondary" textWrap="pretty">
+                        Canada: {formatPrice(us.print)} + {formatPrice(caShip)} shipping ={" "}
+                        {formatPrice(us.print + caShip)} at checkout.
+                      </Text>
+                    ) : (
+                      <Text type="supporting" color="secondary" textWrap="pretty">
+                        Print {formatPrice(us.print)} · shipping {formatPrice(us.shipping)} in the US · Canada adds the
+                        same size-based rate at checkout.
+                      </Text>
+                    )}
                   </VStack>
+
+                  <HStack gap={2} wrap="wrap">
+                    <Button
+                      label="Popular: A4 desk"
+                      variant={sizeId === "a4" ? "primary" : "secondary"}
+                      size="sm"
+                      onClick={() => {
+                        setSizeId("a4");
+                        bumpOptions();
+                      }}
+                    />
+                    <Button
+                      label="Popular: 13 × 19 wall"
+                      variant={sizeId === "s13x19" ? "primary" : "secondary"}
+                      size="sm"
+                      onClick={() => {
+                        setSizeId("s13x19");
+                        bumpOptions();
+                      }}
+                    />
+                  </HStack>
 
                   <SizePicker
                     posterTitle={poster.title}
                     sizeId={sizeId}
-                    onSizeChange={setSizeId}
+                    onSizeChange={id => {
+                      setSizeId(id);
+                      bumpOptions();
+                    }}
                     finishId={finishId}
-                    onFinishChange={setFinishId}
+                    onFinishChange={id => {
+                      setFinishId(id);
+                      bumpOptions();
+                    }}
                     frameId={frameId}
-                    onFrameChange={setFrameId}
+                    onFrameChange={id => {
+                      setFrameId(id);
+                      bumpOptions();
+                    }}
                     quantity={quantity}
                     onQuantityChange={setQuantity}
                   />
 
-                  <VStack gap={2}>
+                  <PdpStallOffer
+                    posterId={poster.id}
+                    sizeId={sizeId}
+                    finishId={finishId}
+                    frameId={frameId}
+                    optionChanges={optionChanges}
+                    viewedAt={viewedAt}
+                    onAddWithOffer={() => addToBag({ posterId: poster.id, sizeId, finishId, frameId, quantity: 1 })}
+                  />
+
+                  <VStack gap={2} ref={buyRef}>
                     <Button
-                      label={`Add to bag · ${formatPrice(unitPrice * quantity)}`}
+                      label={`Add to bag · ${formatPrice(us.total)}`}
                       variant="primary"
                       size="lg"
                       width="100%"
-                      onClick={() => addToBag({ posterId: poster.id, sizeId, finishId, frameId, quantity })}
+                      onClick={handleAdd}
                     />
                     <Text type="supporting" color="secondary" textWrap="pretty">
                       {frameId === "framed"
@@ -173,7 +248,7 @@ export function ProductView({
                     </Text>
                   </VStack>
 
-                  <CollapsibleGroup type="multiple" defaultValue={["about"]}>
+                  <CollapsibleGroup type="multiple" defaultValue={isMobile ? ["about", "shipping"] : ["about"]}>
                     <Divider />
                     <Collapsible
                       value="about"
@@ -195,7 +270,7 @@ export function ProductView({
                     <Divider />
                     <Collapsible
                       value="shipping"
-                      defaultIsOpen={false}
+                      defaultIsOpen={isMobile}
                       trigger={
                         <Heading level={3} accessibilityLevel={2}>
                           Print &amp; shipping
@@ -204,17 +279,17 @@ export function ProductView({
                       <VStack gap={2}>
                         <Text textWrap="pretty">
                           Printed edge to edge on heavyweight matte stock. Unframed prints ship rolled in a tube;
-                          framed prints come in a black wood frame and ship boxed. Shipping is sized to the print
-                          (from {formatPrice(SHIPPING_BY_SIZE.a4)} for A4 up to{" "}
-                          {formatPrice(SHIPPING_BY_SIZE.s30x40)} for 30 × 40″), and the rate is the same framed or unframed.
+                          framed prints come in a black wood frame and ship boxed. A4 and 13 × 19″ ship free in the
+                          United States. Canada and larger sizes use the size-based rates shown at checkout (from{" "}
+                          {formatPrice(catalogShipping("a4"))} up to {formatPrice(catalogShipping("s30x40"))}).
                         </Text>
                         <Text color="secondary">
                           Standard tracked shipping · United States and Canada only · delivered within{" "}
-                          {DELIVERY_MAX_DAYS} days of ordering · rate shown at checkout.
+                          {DELIVERY_MAX_DAYS} days of ordering.
                         </Text>
                         <Text color="secondary" textWrap="pretty">
-                          We’re a small operation making your piece by hand: allow up to {HANDLING_MAX_DAYS} days
-                          to make it and up to {TRANSIT_MAX_DAYS} days in transit.
+                          We’re a small operation making your piece by hand: allow up to {HANDLING_MAX_DAYS} days to
+                          make it and up to {TRANSIT_MAX_DAYS} days in transit.
                         </Text>
                       </VStack>
                     </Collapsible>
@@ -228,6 +303,18 @@ export function ProductView({
 
             <MoreCovers poster={poster} />
           </VStack>
+
+          {isMobile && stickyVisible ? (
+            <HStack className={styles.stickyBuy} gap={3} vAlign="center" justify="between">
+              <VStack gap={0.5} width="100%">
+                <Text weight="semibold">{poster.title}</Text>
+                <Text type="supporting" color="secondary">
+                  {variantLabel} · {formatPrice(us.total)}
+                </Text>
+              </VStack>
+              <Button label="Add to bag" variant="primary" size="md" onClick={handleAdd} />
+            </HStack>
+          ) : null}
         </LayoutContent>
       }
     />

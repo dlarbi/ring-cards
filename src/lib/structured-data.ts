@@ -88,20 +88,24 @@ const upToDays = (maxDays: number) => ({
 });
 
 /**
- * Shipping as charged and promised: one rate per print size, to every country the shop
- * ships to, with the longest it takes to make a piece and the longest it is in transit.
+ * Shipping as charged per destination: US A4 / 13 × 19 are $0; Canada and large sizes
+ * use the catalog table. Each country gets its own OfferShippingDetails block.
  */
 function shippingDetails(variant: Variant) {
-  return {
+  return COUNTRIES.map(country => ({
     "@type": "OfferShippingDetails",
-    shippingRate: { "@type": "MonetaryAmount", value: unitShipping(variant.sizeId), currency: PRICE_CURRENCY },
-    shippingDestination: COUNTRIES.map(country => ({ "@type": "DefinedRegion", addressCountry: country.value })),
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: unitShipping(variant.sizeId, variant.frameId, country.value),
+      currency: PRICE_CURRENCY,
+    },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: country.value },
     deliveryTime: {
       "@type": "ShippingDeliveryTime",
       handlingTime: upToDays(HANDLING_MAX_DAYS),
       transitTime: upToDays(TRANSIT_MAX_DAYS),
     },
-  };
+  }));
 }
 
 /** The framed photograph first, then the flat cover: the same order as the product page and the feeds. */

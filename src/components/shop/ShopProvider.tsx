@@ -10,8 +10,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { MAX_QUANTITY, type BagLine } from "@/data/checkout";
+import { MAX_QUANTITY, normalizeBagLine, type BagLine } from "@/data/checkout";
+import { migrateSizeId } from "@/data/legacy";
+import type { OfferClaim } from "@/data/offers";
 import { FINISHES, FRAMES, POSTERS, SIZES, priceFor, type FinishId, type FrameId, type SizeId } from "@/data/posters";
+import { clearActiveOfferClaim, noteBagLeave, readActiveOfferClaim } from "./offersClient";
 
 export { MAX_QUANTITY, type BagLine };
 // v2: lines now carry a finish and a frame, so the older flat shape is dropped on load.
@@ -76,15 +79,22 @@ function readStoredBag(): BagLine[] {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
     if (!Array.isArray(parsed)) return [];
     return parsed
+      .map(line => {
+        if (!line || typeof line !== "object") return null;
+        const sizeId = migrateSizeId(String((line as BagLine).sizeId ?? ""));
+        if (!sizeId) return null;
+        return { ...(line as BagLine), sizeId };
+      })
       .filter(
         (line): line is BagLine =>
-          POSTERS.some(poster => poster.id === line?.posterId) &&
-          SIZES.some(size => size.id === line?.sizeId) &&
-          FINISHES.some(finish => finish.id === line?.finishId) &&
-          FRAMES.some(frame => frame.id === line?.frameId) &&
-          Number.isFinite(line?.quantity),
+          !!line &&
+          POSTERS.some(poster => poster.id === line.posterId) &&
+          SIZES.some(size => size.id === line.sizeId) &&
+          FINISHES.some(finish => finish.id === line.finishId) &&
+          FRAMES.some(frame => frame.id === line.frameId) &&
+          Number.isFinite(line.quantity),
       )
-      .map(line => ({ ...line, quantity: clampQuantity(line.quantity) }));
+      .map(line => normalizeBagLine({ ...line, quantity: clampQuantity(line.quantity) }));
   } catch {
     return [];
   }
@@ -105,6 +115,9 @@ type ShopContextValue = {
   closePoster: () => void;
   isBagOpen: boolean;
   setBagOpen: (isOpen: boolean) => void;
+  /** Signed merchandise offer claim, if any (PDP $2 or returning-bag $3). */
+  offerClaim: OfferClaim | null;
+  setOfferClaim: (claim: OfferClaim | null) => void;
 };
 
 const ShopContext = createContext<ShopContextValue | null>(null);
@@ -112,10 +125,12 @@ const ShopContext = createContext<ShopContextValue | null>(null);
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [{ lines, isLoaded }, dispatch] = useReducer(bagReducer, { lines: [], isLoaded: false });
   const [activePosterId, setActivePosterId] = useState<string | null>(null);
-  const [isBagOpen, setBagOpen] = useState(false);
+  const [isBagOpen, setIsBagOpen] = useState(false);
+  const [offerClaim, setOfferClaimState] = useState<OfferClaim | null>(null);
 
   useEffect(() => {
     dispatch({ type: "load", lines: readStoredBag() });
+    setOfferClaimState(readActiveOfferClaim());
   }, []);
 
   useEffect(() => {
@@ -127,10 +142,44 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }
   }, [isLoaded, lines]);
 
-  const addToBag = useCallback((line: BagLine) => dispatch({ type: "add", line }), []);
+  useEffect(() => {
+    if (!offerClaim) return;
+    const stillMatches = lines.some(
+      line =>
+        line.posterId === offerClaim.posterId &&
+        line.sizeId === offerClaim.sizeId &&
+        line.finishId === offerClaim.finishId &&
+        line.frameId === offerClaim.frameId &&
+        line.quantity === 1,
+    );
+    if (!stillMatches) {
+      setOfferClaimState(null);
+      clearActiveOfferClaim();
+    }
+  }, [lines, offerClaim]);
+
+  const setOfferClaim = useCallback((claim: OfferClaim | null) => {
+    setOfferClaimState(claim);
+    if (!claim) clearActiveOfferClaim();
+  }, []);
+
+  const setBagOpen = useCallback(
+    (isOpen: boolean) => {
+      setIsBagOpen(current => {
+        if (current && !isOpen) noteBagLeave(lines, false);
+        return isOpen;
+      });
+    },
+    [lines],
+  );
+
+  const addToBag = useCallback((line: BagLine) => dispatch({ type: "add", line: normalizeBagLine(line) }), []);
   const setQuantity = useCallback((key: LineKey, quantity: number) => dispatch({ type: "set", key, quantity }), []);
   const removeFromBag = useCallback((key: LineKey) => dispatch({ type: "remove", key }), []);
-  const clearBag = useCallback(() => dispatch({ type: "clear" }), []);
+  const clearBag = useCallback(() => {
+    dispatch({ type: "clear" });
+    setOfferClaim(null);
+  }, [setOfferClaim]);
   const openPoster = useCallback((posterId: string) => setActivePosterId(posterId), []);
   const closePoster = useCallback(() => setActivePosterId(null), []);
 
@@ -149,8 +198,24 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       closePoster,
       isBagOpen,
       setBagOpen,
+      offerClaim,
+      setOfferClaim,
     }),
-    [isLoaded, lines, addToBag, setQuantity, removeFromBag, clearBag, activePosterId, openPoster, closePoster, isBagOpen],
+    [
+      isLoaded,
+      lines,
+      addToBag,
+      setQuantity,
+      removeFromBag,
+      clearBag,
+      activePosterId,
+      openPoster,
+      closePoster,
+      isBagOpen,
+      setBagOpen,
+      offerClaim,
+      setOfferClaim,
+    ],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
