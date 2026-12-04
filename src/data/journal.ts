@@ -97,6 +97,14 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
             { href: "/gym-owners", label: "gym owners" },
             " page has our email address, and we will arrange payment and shipping with you directly.",
           ],
+          [
+            "For a bag or rack at home, see ",
+            {
+              href: "/collections/muay-thai-home-gym-posters",
+              label: "Muay Thai home gym posters",
+            },
+            ".",
+          ],
         ],
       },
     ],
@@ -105,6 +113,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       { href: "/collections/muay-thai-gym-wall-art", label: "Muay Thai gym wall art" },
       { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
       { href: "/collections/muay-thai-gifts-by-budget", label: "Muay Thai gifts by budget" },
+      { href: "/collections/muay-thai-home-gym-posters", label: "Muay Thai home gym posters" },
     ],
   },
   {

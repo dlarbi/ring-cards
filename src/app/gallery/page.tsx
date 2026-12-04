@@ -55,6 +55,10 @@ function GalleryFigure({ item }: { item: GalleryItem }) {
                 <Link href="/collections/muay-thai-gym-wall-art" hasUnderline type="supporting">
                   Gym wall art
                 </Link>
+                {" · "}
+                <Link href="/collections/muay-thai-home-gym-posters" hasUnderline type="supporting">
+                  Home gym posters
+                </Link>
               </>
             ) : null}
           </Text>
@@ -103,7 +107,11 @@ export default function GalleryPage() {
             </Heading>
             <Text as="p" display="block" textWrap="pretty">
               Photos from real orders: framed prints on wood paneling and sheets in plastic wrap on the mailer. These are
-              the same thirteen covers you can order in the shop.
+              the same thirteen covers you can order in the shop. Covers for a training corner at home are in{" "}
+              <Link href="/collections/muay-thai-home-gym-posters" hasUnderline>
+                Muay Thai home gym posters
+              </Link>
+              .
             </Text>
           </VStack>
 

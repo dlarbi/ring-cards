@@ -582,6 +582,8 @@ const PHASE2_PATHS = [
 const PHASE4_PATHS = [
   "/collections/muay-thai-gifts-for-coaches",
   "/collections/muay-thai-gifts-by-budget",
+  "/collections/muay-thai-office-decor",
+  "/collections/muay-thai-home-gym-posters",
 ];
 
 /** Existing paths that must keep returning 200 after Phase 2 changes. */
@@ -673,6 +675,12 @@ for (const path of PHASE4_PATHS) {
       check(`${path} lists under $100`, /Under \$100/.test(page.html));
       // Three options stay under $50 with shipping at today's prices.
       check(`${path} under-$50 group is non-empty`, /3 options stay under this total/.test(page.html));
+    }
+    if (path === "/collections/muay-thai-office-decor") {
+      check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));
+    }
+    if (path === "/collections/muay-thai-home-gym-posters") {
+      check(`${path} ItemList has six covers`, Number(itemList?.numberOfItems) === 6, String(itemList?.numberOfItems));
     }
   }
 }

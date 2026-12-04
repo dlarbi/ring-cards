@@ -8,6 +8,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BudgetPriceTables } from "@/components/shop/BudgetPriceTable";
 import { CollectionSections } from "@/components/shop/CollectionCopy";
+import { CollectionGallery } from "@/components/shop/CollectionGallery";
 import { CollectionTrack } from "@/components/shop/CollectionTrack";
 import { PosterTile } from "@/components/shop/Catalog";
 import {
@@ -75,6 +76,8 @@ export default async function CollectionPage({ params }: PageProps<"/collections
           </VStack>
 
           {collection.priceTable ? <BudgetPriceTables caps={collection.priceTable.caps} /> : null}
+
+          <CollectionGallery collection={collection} />
 
           <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>
             {posters.map(poster => {

@@ -1,4 +1,5 @@
 import { MAX_QUANTITY, unitShipping } from "@/data/checkout";
+import { GALLERY_ITEMS } from "@/data/gallery";
 import { DELIVERY_MAX_DAYS } from "@/data/policies";
 import {
   DEFAULT_FINISH,
@@ -26,6 +27,8 @@ export const COLLECTION_SLUGS = [
   "muay-thai-gifts",
   "muay-thai-gifts-for-coaches",
   "muay-thai-gifts-by-budget",
+  "muay-thai-office-decor",
+  "muay-thai-home-gym-posters",
 ] as const;
 
 export type CollectionSlug = (typeof COLLECTION_SLUGS)[number];
@@ -50,6 +53,13 @@ export type CollectionPriceTable = {
   caps: readonly number[];
 };
 
+/** Existing gallery photo reused on a collection page (no new image files). */
+export type CollectionGalleryShot = {
+  galleryId: string;
+  /** Caption for this page only; falls back to the gallery caption. */
+  caption?: string;
+};
+
 export type Collection = {
   slug: CollectionSlug;
   /** Browser tab and share title (without site name suffix). */
@@ -69,6 +79,8 @@ export type Collection = {
   priceTable?: CollectionPriceTable;
   /** Extra heading and paragraph blocks below the intro. */
   sections?: readonly CollectionSection[];
+  /** Live gallery wall or wrap photos to show on the page. */
+  galleryShots?: readonly CollectionGalleryShot[];
   /** When false, omit from the footer Shop links. Defaults to true. */
   inFooter?: boolean;
 };
@@ -84,9 +96,14 @@ export const collectionPath = (collection: Collection) => `/collections/${collec
 const GIFTS_SLUG = "muay-thai-gifts" as const;
 const COACHES_PATH = "/collections/muay-thai-gifts-for-coaches";
 const BUDGET_PATH = "/collections/muay-thai-gifts-by-budget";
+const OFFICE_PATH = "/collections/muay-thai-office-decor";
+const HOME_GYM_PATH = "/collections/muay-thai-home-gym-posters";
 
+const a3 = sizeFor("a3");
+const a2 = sizeFor("a2");
 const a3ClassicFramed = priceFor("a3", DEFAULT_FINISH, "framed");
 const a2ClassicFramed = priceFor("a2", DEFAULT_FINISH, "framed");
+const a2ClassicUnframed = priceFor("a2", DEFAULT_FINISH, "unframed");
 const a3ClassicUnframed = priceFor("a3", DEFAULT_FINISH, "unframed");
 const a4ClassicUnframed = priceFor("a4", DEFAULT_FINISH, "unframed");
 const a3FramedDelivered = a3ClassicFramed + unitShipping("a3");
@@ -113,6 +130,18 @@ export const COLLECTIONS: readonly Collection[] = [
       "Large-format Muay Thai gym wall art: vintage-inspired fight poster prints in A1 and 30 × 40″, unframed or framed, for boxing and martial arts spaces.",
     tileVariantKey: "a1-classic-unframed",
     tilePriceLabel: `A1 from ${formatPrice(priceFor("a1", DEFAULT_FINISH, "unframed"))} · 30 × 40″ from ${formatPrice(priceFor("s30x40", DEFAULT_FINISH, "unframed"))}`,
+    sections: [
+      {
+        heading: "Home gym walls",
+        paragraphs: [
+          [
+            "Training at home? Six covers whose copy already names a home gym, bag-work wall, or training corner are on ",
+            { href: HOME_GYM_PATH, label: "Muay Thai home gym posters" },
+            ", with the live wall photos from the gallery. This page keeps A1 and 30 × 40″ for all thirteen covers.",
+          ],
+        ],
+      },
+    ],
   },
   {
     slug: GIFTS_SLUG,
@@ -130,6 +159,8 @@ export const COLLECTIONS: readonly Collection[] = [
             { href: COACHES_PATH, label: "Muay Thai gifts for coaches" },
             ". For print price, shipping, and total under $50 or $100, see ",
             { href: BUDGET_PATH, label: "Muay Thai gifts by budget" },
+            ". Desk and office walls are under ",
+            { href: OFFICE_PATH, label: "Muay Thai office decor" },
             ".",
           ],
         ],
@@ -246,6 +277,154 @@ export const COLLECTIONS: readonly Collection[] = [
             ". Frame versus tube shipping is covered in ",
             { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed" },
             ". Returns are on the ",
+            { href: "/returns", label: "Returns & Refunds" },
+            " page.",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    slug: "muay-thai-office-decor",
+    title: "Muay Thai Office Decor",
+    h1: "Muay Thai office decor",
+    intro: `Four covers whose product copy already names a desk, home office, or reception desk. Tiles open the A3 Classic framed option (${a3.metric}, ${a3.imperial}) at ${formatPrice(a3ClassicFramed)}, ready to hang. For a wider office wall, switch to A2 framed (${a2.metric}, ${a2.imperial}) at ${formatPrice(a2ClassicFramed)} on the product page.`,
+    description:
+      "Muay Thai office decor: four framed vintage-inspired fight poster prints for a desk, home office, or reception wall, from Ring Cards.",
+    tileVariantKey: "a3-classic-framed",
+    tilePriceLabel: `A3 framed ${formatPrice(a3ClassicFramed)}`,
+    parentSlug: "framed-muay-thai-posters",
+    inFooter: false,
+    posterIds: [
+      {
+        id: "boxing-1974",
+        reason: "Product copy names a home office among the rooms it suits.",
+      },
+      {
+        id: "fighter-195",
+        reason: "Product copy pairs it with a sofa wall or a reception desk.",
+      },
+      {
+        id: "champion-green",
+        reason: "The single-fighter layout is written for a narrow wall beside a desk.",
+      },
+      {
+        id: "muay-thai-28",
+        reason: "Product copy places it in a desk nook or locker-room wall.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Desk and office wall sizes",
+        paragraphs: [
+          `A3 is ${a3.metric} (${a3.imperial}). Framed at ${formatPrice(a3ClassicFramed)}, it fits above a desk or on a short office wall where you stand close to the print. A2 is ${a2.metric} (${a2.imperial}). Framed at ${formatPrice(a2ClassicFramed)}, it suits a wider wall when the headline needs to carry from the doorway.`,
+          [
+            "More on picking a size is in ",
+            {
+              href: "/journal/choosing-poster-size-for-your-wall",
+              label: "choosing a poster size for your wall or gym",
+            },
+            ". Framed versus rolled shipping is covered in ",
+            {
+              href: "/journal/framed-or-unframed-muay-thai-posters",
+              label: "framed or unframed",
+            },
+            ".",
+          ],
+          [
+            "Every cover is also in the ",
+            { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
+            " collection. Room photos of framed prints are in the ",
+            { href: "/gallery", label: "gallery" },
+            "; none of those photos are office shots.",
+          ],
+        ],
+      },
+      {
+        heading: "Shipping and returns",
+        paragraphs: [
+          [
+            `We ship to the United States and Canada. Orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. The 30-day return policy is on the `,
+            { href: "/returns", label: "Returns & Refunds" },
+            " page.",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    slug: "muay-thai-home-gym-posters",
+    title: "Muay Thai Home Gym Posters",
+    h1: "Muay Thai home gym posters",
+    intro: `Six covers whose product copy already names a home gym, training corner, bag-work wall, or heavy bag. Tiles open the A2 Classic unframed option (${a2.metric}, ${a2.imperial}) at ${formatPrice(a2ClassicUnframed)}. The gym wall art collection keeps A1 and 30 × 40″ for all thirteen covers.`,
+    description:
+      "Muay Thai home gym posters: six vintage-inspired fight-magazine covers for a training corner or bag-work wall, with real framed wall photos from Ring Cards.",
+    tileVariantKey: "a2-classic-unframed",
+    tilePriceLabel: `A2 from ${formatPrice(a2ClassicUnframed)}`,
+    parentSlug: "muay-thai-gym-wall-art",
+    inFooter: false,
+    posterIds: [
+      {
+        id: "six-four-1993",
+        reason: "Product copy places the stacked portraits above a bag-work area.",
+      },
+      {
+        id: "boxing-1974",
+        reason: "Product copy lists a training corner among the rooms it suits.",
+      },
+      {
+        id: "dual-fighters",
+        reason: "Product copy names a home gym accent wall.",
+      },
+      {
+        id: "champ-muay-162",
+        reason: "Product copy suits a home gym corner or hallway.",
+      },
+      {
+        id: "yod-muay-186",
+        reason: "Product copy calls out a studio or bag-work wall.",
+      },
+      {
+        id: "champ-23",
+        reason: "Product copy places it above a heavy bag or sofa wall.",
+      },
+    ],
+    galleryShots: [
+      {
+        galleryId: "boxing-1974-wall",
+        caption: "Framed Rungrit vs Thongnoi on a wood-paneled wall, beside boxing gloves.",
+      },
+      {
+        galleryId: "six-four-1993-wall",
+        caption: "Framed Six Champions, Four Legends on a wood-paneled wall, beside a hanging bag.",
+      },
+    ],
+    sections: [
+      {
+        heading: "Size for a training corner",
+        paragraphs: [
+          [
+            `A2 at ${formatPrice(a2ClassicUnframed)} unframed is the opening size here. Add the black wood frame or step up to A1 or 30 × 40″ on the product page. Full size steps are in `,
+            {
+              href: "/journal/choosing-poster-size-for-your-wall",
+              label: "choosing a poster size for your wall or gym",
+            },
+            ".",
+          ],
+          [
+            "Commercial gyms ordering more than ten of the same print should use the ",
+            { href: "/gym-owners", label: "gym owners" },
+            " page. More wall and packaging photos are in the ",
+            { href: "/gallery", label: "gallery" },
+            ".",
+          ],
+        ],
+      },
+      {
+        heading: "Shipping and returns",
+        paragraphs: [
+          [
+            `We ship to the United States and Canada. Orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. The 30-day return policy is on the `,
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],
@@ -379,6 +558,14 @@ function assertCollections() {
         const rows = budgetOptionsUnder(cap);
         if (rows.length === 0) {
           throw new Error(`Collection ${collection.slug} price table cap $${cap} has no options`);
+        }
+      }
+    }
+
+    if (collection.galleryShots) {
+      for (const shot of collection.galleryShots) {
+        if (!GALLERY_ITEMS.some(item => item.id === shot.galleryId)) {
+          throw new Error(`Unknown gallery id ${shot.galleryId} on collection ${collection.slug}`);
         }
       }
     }
