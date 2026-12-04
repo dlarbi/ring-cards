@@ -592,16 +592,18 @@ const PHASE4_PATHS = [
   "/collections/muay-thai-home-gym-posters",
 ];
 
-/** Existing paths that must keep returning 200 after Phase 2 changes. */
+/** Existing paths that must keep returning 200 after Phase 2 changes.
+ * Poster slots rotate toward the newest catalog entries so sampled production
+ * covers new product URLs without raising the 40-request cap. */
 const REGRESSION_PATHS = [
   "/",
   "/returns",
   "/feeds/google.xml",
   "/feeds/pinterest.xml",
   "/gallery",
-  "/poster/boxing-1974",
-  "/poster/saengsak-jaoruean-1993/a3-classic-unframed",
-  "/poster/champion-green/a1-premium-framed",
+  "/poster/kickwave-91",
+  "/poster/ring-hit-94",
+  "/poster/ring-shot-94",
 ];
 
 const isVariantPath = path => /^\/poster\/[^/]+\/[^/]+$/.test(path);
@@ -689,7 +691,7 @@ for (const path of PHASE4_PATHS) {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));
     }
     if (path === "/collections/muay-thai-home-gym-posters") {
-      check(`${path} ItemList has six covers`, Number(itemList?.numberOfItems) === 6, String(itemList?.numberOfItems));
+      check(`${path} ItemList has eight covers`, Number(itemList?.numberOfItems) === 8, String(itemList?.numberOfItems));
     }
   }
 }

@@ -31,6 +31,9 @@ const COUNT_WORDS = [
   "Eleven",
   "Twelve",
   "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
 ];
 
 /** The catalog's size in words, so the line under the heading follows the catalog. */

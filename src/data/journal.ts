@@ -52,7 +52,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       {
         heading: "Sizes in the shop",
         paragraphs: [
-          "Ring Cards sells thirteen covers, all original vintage-inspired artwork laid out like Thai fight-magazine covers. Every cover comes in five sizes, from A4 up to 30 × 40″, and you can order any of them framed or unframed.",
+          "Ring Cards sells sixteen covers, all original vintage-inspired artwork laid out like Thai fight-magazine covers. Every cover comes in five sizes, from A4 up to 30 × 40″, and you can order any of them framed or unframed.",
           "The easiest way to choose is to stand where people will look at the print from and measure how much wall you have. Then pick the size that still leaves some bare wall on each side.",
         ],
       },
@@ -179,14 +179,14 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     title: "The Look of Thai Fight-Magazine Covers",
     h1: "What Thai fight-magazine covers look like in these prints",
     description:
-      "The lettering, date lines, and blocks of colour that run through the thirteen Ring Cards covers.",
+      "The lettering, date lines, and blocks of colour that run through the sixteen Ring Cards covers.",
     datePublished: "2026-12-01",
     indexPosterId: "boxing-1974",
     lead: { kind: "poster", posterId: "boxing-1974" },
     blocks: [
       {
         paragraphs: [
-          "Our thirteen covers are original vintage-inspired artwork, drawn in the style of the Thai fight weeklies of the 1970s, 1980s, and 1990s. A few things come up again and again across them, and they are worth knowing before you pick one for a wall.",
+          "Our sixteen covers are original vintage-inspired artwork, drawn in the style of the Thai fight weeklies of the 1970s, 1980s, and 1990s. A few things come up again and again across them, and they are worth knowing before you pick one for a wall.",
         ],
       },
       {
@@ -241,7 +241,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
             " are both styled after the 1990s and dated 1993. The other nine covers use an issue number or no year.",
           ],
           [
-            "You can see all thirteen covers in the ",
+            "You can see all sixteen covers in the ",
             { href: "/#cards", label: "catalog" },
             ", or start with the smaller sizes in the ",
             { href: "/collections/muay-thai-gifts", label: "gifts collection" },
@@ -270,7 +270,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     blocks: [
       {
         paragraphs: [
-          "Ring Cards sells thirteen covers of original vintage-inspired artwork, printed to order. Before you buy any Muay Thai poster online, check six things: size, paper, frame, shipping country, delivery time, and returns. This list is written for what we sell, not for other shops.",
+          "Ring Cards sells sixteen covers of original vintage-inspired artwork, printed to order. Before you buy any Muay Thai poster online, check six things: size, paper, frame, shipping country, delivery time, and returns. This list is written for what we sell, not for other shops.",
         ],
       },
       {
@@ -365,7 +365,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
           [
             "The ",
             { href: "/journal/thai-fight-magazine-cover-look", label: "cover look article" },
-            " walks through the lettering, date lines, and colour blocks that run through the thirteen covers.",
+            " walks through the lettering, date lines, and colour blocks that run through the sixteen covers.",
           ],
         ],
       },
