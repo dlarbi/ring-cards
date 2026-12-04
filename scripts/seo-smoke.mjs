@@ -15,7 +15,7 @@
  *    (localhost, 127.0.0.1).
  *  - sampled: every other host, production included. The production server is
  *    small, so this mode checks a fixed sample, sends one request at a time with
- *    a pause in between, and never sends more than 40 requests: it stops rather
+ *    a pause in between, and never sends more than 35 requests: it stops rather
  *    than go over, and it stops if the host is slow to answer. There is no way to
  *    run the full mode against production. See .cursor/rules/smoke-request-limit.mdc.
  *    `--sampled` runs this mode against a local build; `--max-requests=N` lowers
@@ -38,7 +38,7 @@ const HAND_MADE_LINE = `making your piece by hand: allow up to ${HANDLING_MAX_DA
 const FEEDS = { "/feeds/google.xml": "in_stock", "/feeds/pinterest.xml": "in stock" };
 
 /** The most requests one run may send to a host that is not a local build. */
-const SAMPLED_REQUEST_LIMIT = 40;
+const SAMPLED_REQUEST_LIMIT = 35;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 const args = process.argv.slice(2);
@@ -54,12 +54,12 @@ const isSampled = !isLocal || flags.includes("--sampled");
 const requestedLimit = Number(flags.find(flag => flag.startsWith("--max-requests="))?.split("=")[1] ?? Infinity);
 
 /**
- * What one run may do. Sampled mode plans for at most 39 requests (robots 1, sitemap 1,
- * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1,
+ * What one run may do. Sampled mode plans for at most 34 requests (robots 1, sitemap 1,
+ * other pages 3, posters 5, images 7, variants 5, feeds 2, 404s 3, checkout 2, www 1,
  * the returns page 1, the gallery page 1, Phase 2 pages 1, Phase 4 pages 1), one under
- * the hard limit of 40. A page or image is asked for once however many checks read it,
+ * the hard limit of 35. A page or image is asked for once however many checks read it,
  * so a new check on something already loaded costs nothing. Every image check, the
- * gallery's included, shares the nine images.
+ * gallery's included, shares the seven images.
  */
 const LIMITS = isSampled
   ? {
@@ -67,9 +67,9 @@ const LIMITS = isSampled
       pauseMs: 500,
       slowMs: 8_000,
       otherPages: 3,
-      posters: 7,
-      images: 9,
-      variants: 6,
+      posters: 5,
+      images: 7,
+      variants: 5,
       phase2Pages: 1,
       phase4Pages: 1,
     }
@@ -485,7 +485,7 @@ check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).star
 
 // Pages in the sitemap
 const otherUrls = pageUrls.filter(url => !posterUrls.includes(url));
-/** One new catalog poster kept inside the seven-poster sample so regression reuses it (no extra request). */
+/** One new catalog poster kept inside the five-poster sample so regression reuses it (no extra request). */
 const NEW_POSTER_SAMPLE_PATH = "/poster/kickwave-91";
 const newPosterSampleUrl = `${SITE_URL}${NEW_POSTER_SAMPLE_PATH}`;
 let checkedPosterUrls = sample(posterUrls, LIMITS.posters);
@@ -599,7 +599,7 @@ for (const path of [
 }
 
 // Retired Knee Strike: permanent redirect to gifts. Local full mode only so sampled
-// production stays at the 39-request plan.
+// production stays at the 34-request plan.
 if (!isSampled) {
   for (const path of ["/poster/ring-hit-94", "/poster/ring-hit-94/a3-classic-unframed"]) {
     const response = await get(path);
@@ -662,7 +662,7 @@ const PHASE4_PATHS = [
 /**
  * Core URLs that must keep returning 200. Shared paths are reused from earlier
  * loads (feeds, gallery, home). Sampled production keeps exactly one new poster
- * here (`NEW_POSTER_SAMPLE_PATH`), already forced into the seven-poster sitemap
+ * here (`NEW_POSTER_SAMPLE_PATH`), already forced into the five-poster sitemap
  * sample above, so it costs no extra request. Full local mode still opens every
  * poster via the unlimited poster sample; ring-shot-94 is covered there without
  * raising the production cap.

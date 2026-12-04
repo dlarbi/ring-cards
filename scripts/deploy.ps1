@@ -48,8 +48,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $PassRequestLimit = 75
-$StripeGaRequestLimit = 35
-$SeoRequestLimit = 40
+$StripeGaRequestLimit = 38
+$SeoRequestLimit = 35
 $RemoteEnvFile = '/home/admin/ring-cards/.env'
 
 # ---------------------------------------------------------------- helpers
