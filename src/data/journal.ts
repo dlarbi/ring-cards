@@ -258,6 +258,156 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       { href: "/collections/muay-thai-gifts-for-coaches", label: "Muay Thai gifts for coaches" },
     ],
   },
+  {
+    slug: "muay-thai-poster-buying-checklist",
+    title: "Buying Checklist for a Muay Thai Poster Online",
+    h1: "What to check before buying a Muay Thai poster online",
+    description:
+      "A short checklist for size, paper, frame, shipping country, delivery time, and returns before you order a Muay Thai poster print.",
+    datePublished: "2026-12-03",
+    indexPosterId: "dual-fighters",
+    lead: { kind: "gallery", galleryId: "boxing-1974-wrap" },
+    blocks: [
+      {
+        paragraphs: [
+          "Ring Cards sells thirteen covers of original vintage-inspired artwork, printed to order. Before you buy any Muay Thai poster online, check six things: size, paper, frame, shipping country, delivery time, and returns. This list is written for what we sell, not for other shops.",
+        ],
+      },
+      {
+        heading: "Size",
+        paragraphs: [
+          [
+            "Measure the wall first. Our sizes run from A4 (21 × 29.7 cm) to 30 × 40″ (76.2 × 101.6 cm). A desk or shelf usually wants A4 or A3. A sofa wall or training room usually wants A2 or A1. A full gym wall can take A1 or 30 × 40″. The ",
+            { href: "/journal/choosing-poster-size-for-your-wall", label: "poster size guide" },
+            " walks through each size with room examples.",
+          ],
+        ],
+      },
+      {
+        heading: "Paper",
+        paragraphs: [
+          "Every cover is offered on two papers. Classic is a heavyweight matte poster stock. Premium Matte is a museum-weight matte that is heavier and smoother. Both are matte, so glare is low under room lights. You pick the paper on the product page; it is not a separate product.",
+        ],
+      },
+      {
+        heading: "Frame",
+        paragraphs: [
+          [
+            "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed. Shipping is priced by print size, and the rate is the same framed or unframed. The ",
+            { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed guide" },
+            " covers when each option makes sense, and the ",
+            { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
+            " collection opens every cover as a framed A3.",
+          ],
+        ],
+      },
+      {
+        heading: "Shipping country",
+        paragraphs: [
+          "We ship to the United States and Canada only. If your address is outside those two countries, we cannot take the order. Confirm the country at checkout before you pay.",
+        ],
+      },
+      {
+        heading: "Delivery time",
+        paragraphs: [
+          "Orders arrive within ten days of ordering. That window covers making the print and transit together. If you need a gift for a fixed date, order at least ten days ahead.",
+        ],
+      },
+      {
+        heading: "Returns",
+        paragraphs: [
+          [
+            "You can return a print within 30 days of delivery. That covers framed and unframed prints in every size and paper we sell. For a change of mind, you pay return shipping; original shipping is not refunded. Damaged or wrong items are handled under the same window. The full wording is on the ",
+            { href: "/returns", label: "Returns & Refunds" },
+            " page.",
+          ],
+          [
+            "If you are buying as a gift, the ",
+            { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
+            " collection opens each cover in A3. For a coach or trainer, start with ",
+            { href: "/collections/muay-thai-gifts-for-coaches", label: "gifts for coaches" },
+            ". For a price cap that includes shipping, use ",
+            { href: "/collections/muay-thai-gifts-by-budget", label: "gifts by budget" },
+            ". You can change size, paper, and frame on any product page before you add it to the bag.",
+          ],
+        ],
+      },
+    ],
+    relatedPosterIds: ["dual-fighters", "boxing-1974", "champion-green", "phetsak-jo-1986"],
+    related: [
+      { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
+      { href: "/collections/muay-thai-gifts-for-coaches", label: "Muay Thai gifts for coaches" },
+      { href: "/collections/muay-thai-gifts-by-budget", label: "Muay Thai gifts by budget" },
+      { href: "/collections/framed-muay-thai-posters", label: "Framed Muay Thai posters" },
+      { href: "/journal/choosing-poster-size-for-your-wall", label: "Choosing a poster size" },
+      { href: "/journal/framed-or-unframed-muay-thai-posters", label: "Framed or unframed" },
+    ],
+  },
+  {
+    slug: "original-thai-fight-magazines-or-new-prints",
+    title: "Original Magazines or New Prints",
+    h1: "Original magazines or new prints",
+    description:
+      "Ring Cards sells new prints of original vintage-inspired artwork, not old magazines. How that differs from collecting period covers.",
+    datePublished: "2026-12-03",
+    indexPosterId: "champ-muay-162",
+    lead: { kind: "poster", posterId: "champ-muay-162" },
+    blocks: [
+      {
+        paragraphs: [
+          "People looking for Thai fight covers often start with the same question: do I want an old magazine, or a new print for the wall? Ring Cards sells the second. Every cover here is original vintage-inspired artwork, drawn in the look of fight weeklies from the 1970s, 1980s, and 1990s. We print them to order. We do not sell period magazines, cut covers, or used issues.",
+        ],
+      },
+      {
+        heading: "What a new print is",
+        paragraphs: [
+          "A Ring Cards print is a fresh sheet made when you order. You choose the size, the paper, and whether it ships framed or rolled. The artwork is ours: fighters, city or country lines, and date or issue marks laid out like a cover, not a scan of someone else's magazine.",
+          [
+            "The ",
+            { href: "/journal/thai-fight-magazine-cover-look", label: "cover look article" },
+            " walks through the lettering, date lines, and colour blocks that run through the thirteen covers.",
+          ],
+        ],
+      },
+      {
+        heading: "What an original magazine is",
+        paragraphs: [
+          "An original magazine is a paper issue printed years ago for newsstands. Collectors buy those for the object itself: the paper stock, the fold, the ads, and the wear. Condition, completeness, and provenance matter. Prices move with scarcity, and each copy is unique. That market is separate from wall art. We do not stock those issues, and this page does not tell you where to find them.",
+        ],
+      },
+      {
+        heading: "How to choose",
+        paragraphs: [
+          "Buy a new print when you want a cover-style piece sized for a desk, sofa wall, or gym, with a clear frame or tube option and a return window. Buy an original magazine when you want the period object for a collection, and you are ready to judge condition yourself.",
+          [
+            "If a new print is what you want, start with the ",
+            { href: "/#cards", label: "catalog" },
+            " or the smaller sizes in the ",
+            { href: "/collections/muay-thai-gifts", label: "gifts collection" },
+            ". For a coach gift, see ",
+            { href: "/collections/muay-thai-gifts-for-coaches", label: "gifts for coaches" },
+            "; for a delivered-price cap, see ",
+            { href: "/collections/muay-thai-gifts-by-budget", label: "gifts by budget" },
+            ". For hang-ready pieces, open the ",
+            { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
+            " collection. Size and frame choices are covered in the ",
+            { href: "/journal/choosing-poster-size-for-your-wall", label: "size guide" },
+            " and the ",
+            { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed guide" },
+            ".",
+          ],
+        ],
+      },
+    ],
+    relatedPosterIds: ["champ-muay-162", "yod-muay-186", "boxing-1974", "muay-thai-158"],
+    related: [
+      { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
+      { href: "/collections/muay-thai-gifts-for-coaches", label: "Muay Thai gifts for coaches" },
+      { href: "/collections/muay-thai-gifts-by-budget", label: "Muay Thai gifts by budget" },
+      { href: "/collections/framed-muay-thai-posters", label: "Framed Muay Thai posters" },
+      { href: "/journal/thai-fight-magazine-cover-look", label: "The cover look" },
+    ],
+  },
 ];
 
 export function journalArticleFor(slug: string): JournalArticle | undefined {

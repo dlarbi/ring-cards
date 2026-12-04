@@ -566,7 +566,11 @@ if (baseUrl === SITE_URL) {
   );
 }
 
-/** Phase 2 routes. One the sitemap lists must load; one it does not list is a build from before Phase 2 and is skipped. */
+/**
+ * Phase 2 and Phase 4 routes. Sampled mode still opens at most LIMITS.phase2Pages of the
+ * ones the sitemap sample has not already loaded, so new journal URLs get coverage without
+ * raising the production request cap.
+ */
 const PHASE2_PATHS = [
   "/collections/framed-muay-thai-posters",
   "/collections/muay-thai-gym-wall-art",
@@ -576,6 +580,8 @@ const PHASE2_PATHS = [
   "/journal/choosing-poster-size-for-your-wall",
   "/journal/framed-or-unframed-muay-thai-posters",
   "/journal/thai-fight-magazine-cover-look",
+  "/journal/muay-thai-poster-buying-checklist",
+  "/journal/original-thai-fight-magazines-or-new-prints",
 ];
 
 /** Phase 4 collection pages. Sampled production opens one; full local mode opens both. */
@@ -631,6 +637,9 @@ for (const path of PHASE2_PATHS) {
   check(`${path} returns 200`, response.status === 200, String(response.status));
   if (response.status !== 200) continue;
   const page = readPage(response.text);
+  if (path.startsWith("/collections/") || path.startsWith("/journal")) {
+    check(`${path} has no em dash`, !page.html.includes("\u2014"));
+  }
   if (path.startsWith("/collections/")) check(`${path} ItemList JSON-LD`, ofType(page, "ItemList").length > 0);
   else if (path.startsWith("/journal/")) check(`${path} Article JSON-LD`, ofType(page, "Article").length > 0);
   else if (path === "/journal") check(`${path} has one h1`, page.h1Count === 1);
