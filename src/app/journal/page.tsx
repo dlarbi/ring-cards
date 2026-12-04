@@ -39,7 +39,7 @@ export default function JournalIndexPage() {
               Journal
             </Heading>
             <Text textWrap="pretty">
-              Notes on sizing, framing, buying checks, and cover layout for the sixteen vintage-inspired prints in the
+              Notes on sizing, framing, buying checks, and cover layout for the fifteen vintage-inspired prints in the
               shop.
             </Text>
           </VStack>
