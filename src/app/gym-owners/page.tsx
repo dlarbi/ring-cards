@@ -74,6 +74,14 @@ export default function GymOwnersPage() {
               <Link href="/collections/muay-thai-gifts-for-coaches" hasUnderline>
                 Muay Thai gifts for coaches
               </Link>
+              . Home training corners are listed under{" "}
+              <Link href="/collections/muay-thai-home-gym-posters" hasUnderline>
+                Muay Thai home gym posters
+              </Link>
+              . Desk and office walls are under{" "}
+              <Link href="/collections/muay-thai-office-decor" hasUnderline>
+                Muay Thai office decor
+              </Link>
               .
             </Text>
             <Button
