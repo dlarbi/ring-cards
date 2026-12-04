@@ -111,6 +111,15 @@ export const EMPTY_ADDRESS: ShippingAddress = {
 const OPTIONAL_FIELDS: readonly ShippingField[] = ["line2"];
 const MAX_FIELD_LENGTH = 120;
 
+/** Shared email check for checkout and giveaway entry. */
+export function emailProblem(email: string): string | undefined {
+  const value = email.trim();
+  if (!value) return "Required";
+  if (value.length > MAX_FIELD_LENGTH) return "Too long";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Enter an email like name@example.com";
+  return undefined;
+}
+
 /** Field → message for whatever is missing or malformed; empty when the address can ship. */
 export function addressProblems(address: ShippingAddress): Partial<Record<ShippingField, string>> {
   const problems: Partial<Record<ShippingField, string>> = {};
@@ -119,9 +128,8 @@ export function addressProblems(address: ShippingAddress): Partial<Record<Shippi
     if (!value && !OPTIONAL_FIELDS.includes(field)) problems[field] = "Required";
     else if (value.length > MAX_FIELD_LENGTH) problems[field] = "Too long";
   }
-  if (!problems.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address.email.trim())) {
-    problems.email = "Enter an email like name@example.com";
-  }
+  const emailIssue = emailProblem(address.email);
+  if (emailIssue) problems.email = emailIssue;
   if (!COUNTRIES.some(country => country.value === address.country)) problems.country = "Choose a country";
   return problems;
 }

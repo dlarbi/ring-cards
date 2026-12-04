@@ -39,6 +39,9 @@ yarn-error.log*
 .env*
 !.env.local.example
 
+# giveaway email entries (written by POST /api/giveaway)
+/data/
+
 # vercel
 .vercel
 
