@@ -31,11 +31,11 @@ const GA_ID = "G-5VST6E1HEK";
 const REQUEST_LIMIT = 35;
 const REQUEST_TIMEOUT_MS = 20_000;
 
-/** One A3 and one 30 × 40 print, unframed: 29.99 + 69.99, plus 15 + 89 shipping. */
+/** One A4 and one 13 × 19 Classic unframed: 14.99 + 24.99, US shipping $0 → 3998 cents. */
 const INTENT_ORDER = {
   lines: [
-    { posterId: "dual-fighters", sizeId: "a3", finishId: "classic", frameId: "unframed", quantity: 1 },
-    { posterId: "champion-green", sizeId: "s30x40", finishId: "classic", frameId: "unframed", quantity: 1 },
+    { posterId: "dual-fighters", sizeId: "a4", finishId: "classic", frameId: "unframed", quantity: 1 },
+    { posterId: "champion-green", sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 },
   ],
   shippingMethod: "standard",
   address: {
@@ -49,7 +49,7 @@ const INTENT_ORDER = {
     country: "US",
   },
 };
-const INTENT_AMOUNT_CENTS = 20398;
+const INTENT_AMOUNT_CENTS = 3998;
 
 const USAGE = "Usage: node scripts/stripe-ga-smoke.mjs [baseUrl] [--static-dir=<path>] [--skip-intent] [--max-requests=N]";
 const args = process.argv.slice(2);
@@ -180,7 +180,7 @@ if (skipIntent) {
     body.status === "ready" ? String(intent.status) : `${intent.status} ${withoutKeys(body.message)}`.trim(),
   );
   check(
-    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A3 + 30 × 40, $104 shipping)`,
+    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A4 + 13 × 19, free US shipping)`,
     body.amount === INTENT_AMOUNT_CENTS,
     `${Number(body.amount) || 0} cents`,
   );

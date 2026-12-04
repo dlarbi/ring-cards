@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { BottomSheet } from "@astryxdesign/core/BottomSheet";
@@ -13,14 +14,46 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { Card } from "@astryxdesign/core/Card";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
+import { deliveredPrice, priceOrder } from "@/data/checkout";
+import { offerCopy } from "@/data/offers";
 import { finishFor, formatPrice, frameFor, posterFor, posterRatio, priceFor, sizeFor } from "@/data/posters";
 import { QuantityStepper } from "./QuantityStepper";
+import { requestOfferQuote, returningBagEligible, saveActiveOfferClaim } from "./offersClient";
 import { useShop } from "./ShopProvider";
 
 export function BagSheet() {
-  const { lines, itemCount, subtotal, isBagOpen, setBagOpen, setQuantity, removeFromBag } = useShop();
+  const { lines, itemCount, isBagOpen, setBagOpen, setQuantity, removeFromBag, offerClaim, setOfferClaim } = useShop();
+  const [returningVisible, setReturningVisible] = useState(false);
+  const [returningBusy, setReturningBusy] = useState(false);
   const close = () => setBagOpen(false);
+
+  const totals = priceOrder(lines, "standard", { country: "US", offer: offerClaim });
+  const showReturning =
+    returningVisible &&
+    returningBagEligible(lines) &&
+    !(offerClaim?.campaignId === "pdp_stall") &&
+    !(offerClaim?.campaignId === "returning_bag");
+
+  useEffect(() => {
+    if (!isBagOpen) return;
+    setReturningVisible(returningBagEligible(lines));
+  }, [isBagOpen, lines]);
+
+  const applyReturning = async () => {
+    if (lines.length !== 1) return;
+    setReturningBusy(true);
+    try {
+      const claim = await requestOfferQuote("returning_bag", lines[0]);
+      if (!claim) return;
+      saveActiveOfferClaim(claim);
+      setOfferClaim(claim);
+      setReturningVisible(false);
+    } finally {
+      setReturningBusy(false);
+    }
+  };
 
   return (
     <BottomSheet isOpen={isBagOpen} onOpenChange={setBagOpen} label="Your bag" padding={5}>
@@ -45,6 +78,7 @@ export function BagSheet() {
                 if (!poster) return null;
                 const size = sizeFor(line.sizeId);
                 const unitPrice = priceFor(line.sizeId, line.finishId, line.frameId);
+                const lineDelivered = deliveredPrice(line.sizeId, line.finishId, line.frameId, line.quantity, "US");
                 const lineKey = {
                   posterId: line.posterId,
                   sizeId: line.sizeId,
@@ -75,6 +109,11 @@ export function BagSheet() {
                           {size.label} · {finishFor(line.finishId).label} · {frameFor(line.frameId).label} ·{" "}
                           {formatPrice(unitPrice)} each
                         </Text>
+                        <Text type="supporting" color="secondary">
+                          {lineDelivered.shipping === 0
+                            ? `${formatPrice(lineDelivered.total)} delivered in the US`
+                            : `Print ${formatPrice(lineDelivered.print)} · ship ${formatPrice(lineDelivered.shipping)}`}
+                        </Text>
                         <HStack gap={2} vAlign="center" wrap="wrap">
                           <QuantityStepper
                             size="sm"
@@ -101,6 +140,26 @@ export function BagSheet() {
               })}
             </List>
 
+            {showReturning ? (
+              <Card padding={4}>
+                <VStack gap={3}>
+                  <Text weight="semibold" textWrap="pretty">
+                    {offerCopy("returning_bag", "s13x19").headline}
+                  </Text>
+                  <Text type="supporting" color="secondary" textWrap="pretty">
+                    {offerCopy("returning_bag", "s13x19").detail}
+                  </Text>
+                  <Button
+                    label={returningBusy ? "Applying…" : offerCopy("returning_bag", "s13x19").cta}
+                    variant="primary"
+                    size="md"
+                    isDisabled={returningBusy}
+                    onClick={() => void applyReturning()}
+                  />
+                </VStack>
+              </Card>
+            ) : null}
+
             <Divider />
 
             <VStack gap={1}>
@@ -109,11 +168,35 @@ export function BagSheet() {
                   Subtotal · {itemCount} {itemCount === 1 ? "print" : "prints"}
                 </Text>
                 <Text type="large" weight="bold" hasTabularNumbers>
-                  {formatPrice(subtotal)}
+                  {formatPrice(totals.subtotal)}
+                </Text>
+              </HStack>
+              {totals.discount > 0 ? (
+                <HStack justify="between" vAlign="center">
+                  <Text type="supporting" color="secondary">
+                    Offer
+                  </Text>
+                  <Text type="supporting" color="secondary" hasTabularNumbers>
+                    −{formatPrice(totals.discount)}
+                  </Text>
+                </HStack>
+              ) : null}
+              <HStack justify="between" vAlign="center">
+                <Text type="supporting" color="secondary">
+                  Shipping (US estimate)
+                </Text>
+                <Text type="supporting" color="secondary" hasTabularNumbers>
+                  {formatPrice(totals.shipping)}
+                </Text>
+              </HStack>
+              <HStack justify="between" vAlign="center">
+                <Text weight="semibold">Estimated total (US)</Text>
+                <Text type="large" weight="bold" hasTabularNumbers>
+                  {formatPrice(totals.total)}
                 </Text>
               </HStack>
               <Text type="supporting" color="secondary">
-                Shipping is added at checkout.
+                Canada and final shipping are confirmed at checkout.
               </Text>
             </VStack>
 

@@ -5,6 +5,7 @@ import {
   type CheckoutPayload,
   type CreateIntentResponse,
 } from "@/data/checkout";
+import { verifyOfferClaim } from "@/data/offers-server";
 import { getStripe, hasStripeSecret } from "@/lib/stripe";
 
 const fail = (message: string, status = 400) =>
@@ -34,7 +35,16 @@ export async function POST(request: Request) {
     return fail("Send the order as JSON.");
   }
 
-  const checkout = validateCheckout(body);
+  let offer = body.offer ?? null;
+  if (offer) {
+    const lines = Array.isArray(body.lines) ? body.lines : [];
+    const country = body.address?.country === "CA" ? "CA" : "US";
+    const verified = verifyOfferClaim(offer, lines as CheckoutPayload["lines"], country);
+    if (!verified.ok) return fail(verified.message);
+    offer = verified.claim;
+  }
+
+  const checkout = validateCheckout({ ...body, offer });
   if (!checkout.ok) return fail(checkout.message);
 
   const { totals, address, shippingMethod, lines } = checkout;
@@ -54,6 +64,8 @@ export async function POST(request: Request) {
         itemCount: String(totals.itemCount),
         // Server-priced shipping (cents) — never trust a client-provided shipping total.
         shippingCents: String(toMinorUnits(totals.shipping)),
+        discountCents: String(toMinorUnits(totals.discount)),
+        offerCampaign: totals.offerCampaignId ?? "",
         lines: summariseLines(lines),
       },
       shipping: {

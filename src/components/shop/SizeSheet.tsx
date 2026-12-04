@@ -14,14 +14,17 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowRightIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
+import { deliveredPrice } from "@/data/checkout";
 import {
   DEFAULT_FINISH,
   DEFAULT_FRAME,
   DEFAULT_SIZE,
+  finishFor,
   formatPrice,
+  frameFor,
   posterFor,
   posterRatio,
-  priceFor,
+  sizeFor,
   type FinishId,
   type FrameId,
   type Poster,
@@ -115,6 +118,21 @@ export function SizeSheet() {
             </VStack>
           </HStack>
 
+          <HStack gap={2} wrap="wrap">
+            <Button
+              label="Popular: A4 desk"
+              variant={sizeId === "a4" ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setSizeId("a4")}
+            />
+            <Button
+              label="Popular: 13 × 19 wall"
+              variant={sizeId === "s13x19" ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setSizeId("s13x19")}
+            />
+          </HStack>
+
           <SizePicker
             posterTitle={poster.title}
             sizeId={sizeId}
@@ -128,7 +146,7 @@ export function SizeSheet() {
           />
 
           <Button
-            label={`Add to bag · ${formatPrice(priceFor(sizeId, finishId, frameId) * quantity)}`}
+            label={`Add to bag · ${formatPrice(deliveredPrice(sizeId, finishId, frameId, quantity, "US").total)}`}
             variant="primary"
             size="lg"
             width="100%"
@@ -138,6 +156,11 @@ export function SizeSheet() {
           <Divider />
 
           <Text type="supporting" color="secondary" textWrap="pretty">
+            {sizeFor(sizeId).label} · {finishFor(finishId).label} · {frameFor(frameId).label}
+            {deliveredPrice(sizeId, finishId, frameId, quantity, "US").shipping === 0
+              ? " · free standard shipping in the US"
+              : ""}
+            .{" "}
             {frameId === "framed"
               ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
               : "Printed to order on heavyweight matte stock and shipped rolled."}

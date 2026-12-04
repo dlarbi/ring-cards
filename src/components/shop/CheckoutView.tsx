@@ -42,6 +42,7 @@ import { formatPrice } from "@/data/posters";
 import { ApplePayCheckout } from "./ApplePay";
 import { OrderSummary } from "./OrderSummary";
 import { saveLastOrder } from "./lastOrder";
+import { markBeganCheckout, markOfferRedeemed } from "./offersClient";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
@@ -221,7 +222,7 @@ type PaymentState = "idle" | "processing" | "succeeded" | "failed";
 export function CheckoutView() {
   const router = useRouter();
   const showToast = useToast();
-  const { isReady, lines, clearBag } = useShop();
+  const { isReady, lines, clearBag, offerClaim, setOfferClaim } = useShop();
   const [address, setAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
   const shippingMethod: ShippingMethodId = "standard";
   const [attempts, setAttempts] = useState(0);
@@ -229,12 +230,14 @@ export function CheckoutView() {
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const beganCheckout = useRef(false);
 
-  const totals = priceOrder(lines, shippingMethod);
+  const activeOffer = address.country === "US" ? offerClaim : null;
+  const totals = priceOrder(lines, shippingMethod, { country: address.country, offer: activeOffer });
   const problems = addressProblems(address);
 
   useEffect(() => {
     if (!isReady || lines.length === 0 || beganCheckout.current) return;
     beganCheckout.current = true;
+    markBeganCheckout();
     trackBeginCheckout(totals);
   }, [isReady, lines, totals]);
 
@@ -262,6 +265,8 @@ export function CheckoutView() {
   const handlePaid = (order: Order) => {
     trackPurchase(order);
     saveLastOrder(order);
+    if (order.offerCampaignId) markOfferRedeemed(order.offerCampaignId);
+    setOfferClaim(null);
     setPaymentState("succeeded");
     window.setTimeout(() => {
       clearBag();
@@ -276,7 +281,7 @@ export function CheckoutView() {
 
   const payment = (
     <ApplePayCheckout
-      payload={{ lines, shippingMethod, address }}
+      payload={{ lines, shippingMethod, address, offer: activeOffer }}
       totals={totals}
       canPay={canPay}
       onPaid={handlePaid}

@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
         destination: "/collections/muay-thai-gifts",
         permanent: true,
       },
+      // Retired A3 variants → live 13 × 19 (s13x19) equivalents.
+      {
+        source: "/poster/:slug/a3-:finish-:frame",
+        destination: "/poster/:slug/s13x19-:finish-:frame",
+        permanent: true,
+      },
     ];
   },
 };

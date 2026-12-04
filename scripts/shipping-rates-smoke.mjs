@@ -1,93 +1,120 @@
 /**
  * Smoke-check size-based shipping math (no Next server required).
- * Mirrors src/data/checkout.ts — keep in sync when rates change.
  *
  * Run: node scripts/shipping-rates-smoke.mjs
  */
 
-const SHIPPING = { a4: 12, a3: 15, a2: 37, a1: 67, s30x40: 89 };
+const SHIPPING = { a4: 12, s13x19: 15, a2: 37, a1: 67, s30x40: 89 };
+const FREE_US = new Set(["a4", "s13x19"]);
 
-function price(lines) {
+function unitShipping(sizeId, country = "US") {
+  if (country === "US" && FREE_US.has(sizeId)) return 0;
+  return SHIPPING[sizeId];
+}
+
+function priceBag(lines, country = "US") {
   let shipping = 0;
   for (const line of lines) {
-    shipping += SHIPPING[line.sizeId] * line.quantity;
+    shipping += unitShipping(line.sizeId, country) * line.quantity;
   }
   return { shipping, handling: 0, delivery: shipping };
 }
 
-const cases = [
+const tests = [
   {
-    name: "A3 ≈ 11×19 anchor (unframed)",
-    lines: [{ sizeId: "a3", frameId: "unframed", quantity: 1 }],
+    name: "US A4 free (unframed)",
+    lines: [{ sizeId: "a4", frameId: "unframed", quantity: 1 }],
+    country: "US",
+    expect: { shipping: 0 },
+  },
+  {
+    name: "US 13 × 19 free (framed)",
+    lines: [{ sizeId: "s13x19", frameId: "framed", quantity: 1 }],
+    country: "US",
+    expect: { shipping: 0 },
+  },
+  {
+    name: "Canada A4 still $12",
+    lines: [{ sizeId: "a4", frameId: "unframed", quantity: 1 }],
+    country: "CA",
+    expect: { shipping: 12 },
+  },
+  {
+    name: "Canada 13 × 19 still $15",
+    lines: [{ sizeId: "s13x19", frameId: "unframed", quantity: 1 }],
+    country: "CA",
     expect: { shipping: 15 },
   },
   {
-    name: "A3 framed same rate (no surcharge)",
-    lines: [{ sizeId: "a3", frameId: "framed", quantity: 1 }],
-    expect: { shipping: 15 },
-  },
-  {
-    name: "30×40 unframed anchor",
+    name: "30×40 unframed anchor (US)",
     lines: [{ sizeId: "s30x40", frameId: "unframed", quantity: 1 }],
+    country: "US",
     expect: { shipping: 89 },
   },
   {
     name: "30×40 framed same rate",
     lines: [{ sizeId: "s30x40", frameId: "framed", quantity: 1 }],
+    country: "US",
     expect: { shipping: 89 },
   },
   {
-    name: "A4 floor",
-    lines: [{ sizeId: "a4", frameId: "unframed", quantity: 1 }],
-    expect: { shipping: 12 },
-  },
-  {
-    name: "A2 interpolated",
+    name: "A2 US",
     lines: [{ sizeId: "a2", frameId: "unframed", quantity: 1 }],
+    country: "US",
     expect: { shipping: 37 },
   },
   {
-    name: "A1 interpolated",
+    name: "A1 US",
     lines: [{ sizeId: "a1", frameId: "unframed", quantity: 1 }],
+    country: "US",
     expect: { shipping: 67 },
   },
   {
-    name: "multi-item sum",
+    name: "US mixed A4 + 13 × 19 free",
     lines: [
-      { sizeId: "a3", frameId: "framed", quantity: 1 },
-      { sizeId: "s30x40", frameId: "unframed", quantity: 1 },
+      { sizeId: "a4", frameId: "unframed", quantity: 1 },
+      { sizeId: "s13x19", frameId: "unframed", quantity: 1 },
     ],
-    expect: { shipping: 15 + 89 },
+    country: "US",
+    expect: { shipping: 0 },
   },
   {
-    name: "qty 2 sums",
-    lines: [{ sizeId: "a3", frameId: "unframed", quantity: 2 }],
-    expect: { shipping: 30 },
+    name: "US 13 × 19 + 30 × 40",
+    lines: [
+      { sizeId: "s13x19", frameId: "framed", quantity: 1 },
+      { sizeId: "s30x40", frameId: "unframed", quantity: 1 },
+    ],
+    country: "US",
+    expect: { shipping: 89 },
+  },
+  {
+    name: "Canada mixed A4 + 13 × 19",
+    lines: [
+      { sizeId: "a4", frameId: "unframed", quantity: 1 },
+      { sizeId: "s13x19", frameId: "unframed", quantity: 1 },
+    ],
+    country: "CA",
+    expect: { shipping: 12 + 15 },
   },
 ];
 
-let failed = 0;
-console.log("Size-based shipping (standard only; framed = unframed):\n");
-console.log("| Size   | Shipping |");
-console.log("|--------|----------|");
-for (const sizeId of Object.keys(SHIPPING)) {
-  console.log(`| ${sizeId.padEnd(6)} | $${String(SHIPPING[sizeId]).padStart(3)}     |`);
-}
-console.log("\nNo Express. No framed surcharge. Multi-item = sum per unit.\n");
+console.log("Size-based shipping (US free on A4 / 13 × 19; Canada and large sizes charged):\n");
 
-for (const test of cases) {
-  const got = price(test.lines);
+let failed = 0;
+for (const test of tests) {
+  const got = priceBag(test.lines, test.country);
   const ok = got.shipping === test.expect.shipping && got.handling === 0;
   if (!ok) {
     failed += 1;
-    console.error(`FAIL ${test.name}: got`, got, "expected", test.expect);
+    console.log(`FAIL ${test.name}: expected ship $${test.expect.shipping}, got $${got.shipping}`);
   } else {
     console.log(`OK   ${test.name}: ship $${got.shipping}`);
   }
 }
 
 if (failed) {
-  console.error(`\n${failed} case(s) failed`);
+  console.error(`\n${failed} shipping smoke case(s) failed.`);
   process.exit(1);
 }
+
 console.log("\nAll shipping smoke cases passed.");
