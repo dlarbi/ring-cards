@@ -23,7 +23,7 @@ export function SiteFooter() {
             <Link href="/" hasUnderline color="secondary" type="supporting">
               Home
             </Link>
-            {COLLECTIONS.map(collection => (
+            {COLLECTIONS.filter(collection => collection.inFooter !== false).map(collection => (
               <Link
                 key={collection.slug}
                 href={`/collections/${collection.slug}`}

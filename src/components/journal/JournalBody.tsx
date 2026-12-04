@@ -2,6 +2,7 @@ import { VStack } from "@astryxdesign/core/Layout";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
+import { SizeComparisonTable } from "@/components/journal/SizeComparisonTable";
 import type { JournalArticle, JournalParagraph } from "@/data/journal";
 
 function Paragraph({ paragraph }: { paragraph: JournalParagraph }) {
@@ -32,9 +33,10 @@ export function JournalBody({ article }: { article: JournalArticle }) {
               {block.heading}
             </Heading>
           ) : null}
-          {block.paragraphs.map((paragraph, index) => (
+          {(block.paragraphs ?? []).map((paragraph, index) => (
             <Paragraph key={index} paragraph={paragraph} />
           ))}
+          {block.sizeComparisonTable ? <SizeComparisonTable /> : null}
         </VStack>
       ))}
     </VStack>

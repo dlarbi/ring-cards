@@ -56,10 +56,10 @@ const requestedLimit = Number(flags.find(flag => flag.startsWith("--max-requests
 /**
  * What one run may do. Sampled mode plans for at most 39 requests (robots 1, sitemap 1,
  * other pages 3, posters 7, images 9, variants 6, feeds 2, 404s 3, checkout 2, www 1,
- * the returns page 1, the gallery page 1, Phase 2 pages 2), one under the hard limit of 40.
- * A page or image is asked for once however many checks read it, so a new check on
- * something already loaded costs nothing. Every image check, the gallery's included,
- * shares the nine images.
+ * the returns page 1, the gallery page 1, Phase 2 pages 1, Phase 4 pages 1), one under
+ * the hard limit of 40. A page or image is asked for once however many checks read it,
+ * so a new check on something already loaded costs nothing. Every image check, the
+ * gallery's included, shares the nine images.
  */
 const LIMITS = isSampled
   ? {
@@ -70,7 +70,8 @@ const LIMITS = isSampled
       posters: 7,
       images: 9,
       variants: 6,
-      phase2Pages: 2,
+      phase2Pages: 1,
+      phase4Pages: 1,
     }
   : {
       requests: requestedLimit,
@@ -81,6 +82,7 @@ const LIMITS = isSampled
       images: Infinity,
       variants: Infinity,
       phase2Pages: Infinity,
+      phase4Pages: Infinity,
     };
 
 let failures = 0;
@@ -576,6 +578,12 @@ const PHASE2_PATHS = [
   "/journal/thai-fight-magazine-cover-look",
 ];
 
+/** Phase 4 collection pages. Sampled production opens one; full local mode opens both. */
+const PHASE4_PATHS = [
+  "/collections/muay-thai-gifts-for-coaches",
+  "/collections/muay-thai-gifts-by-budget",
+];
+
 /** Existing paths that must keep returning 200 after Phase 2 changes. */
 const REGRESSION_PATHS = [
   "/",
@@ -602,7 +610,7 @@ for (const path of REGRESSION_PATHS) {
   check(`${path} regression`, response.status === 200, String(response.status));
 }
 
-// Production reads the Phase 2 pages the sitemap sample already loaded and opens a few of the others.
+// Production reads the Phase 2 pages the sitemap sample already loaded and opens one of the others.
 console.log("\nPhase 2 URLs");
 const phase2NotLoaded = PHASE2_PATHS.filter(path => !loaded.has(path));
 const phase2Opened = sample(phase2NotLoaded, LIMITS.phase2Pages);
@@ -624,6 +632,61 @@ for (const path of PHASE2_PATHS) {
   if (path.startsWith("/collections/")) check(`${path} ItemList JSON-LD`, ofType(page, "ItemList").length > 0);
   else if (path.startsWith("/journal/")) check(`${path} Article JSON-LD`, ofType(page, "Article").length > 0);
   else if (path === "/journal") check(`${path} has one h1`, page.h1Count === 1);
+}
+
+// Phase 4: one sampled production request (swapped from a Phase 2 slot); both pages in full local mode.
+console.log("\nPhase 4 URLs");
+const phase4NotLoaded = PHASE4_PATHS.filter(path => !loaded.has(path));
+const phase4Opened = sample(phase4NotLoaded, LIMITS.phase4Pages);
+let phase4Checked = 0;
+for (const path of PHASE4_PATHS) {
+  if (!loaded.has(path) && !phase4Opened.includes(path)) {
+    console.log(`SKIP  ${path}  (sampled: not opened this run)`);
+    continue;
+  }
+  const response = await load(path);
+  if (response.status === 404 && !pageUrls.includes(`${SITE_URL}${path}`)) {
+    console.log(`SKIP  ${path}  (not in this build)`);
+    continue;
+  }
+  phase4Checked += 1;
+  check(`${path} returns 200`, response.status === 200, String(response.status));
+  if (response.status !== 200) continue;
+  const page = readPage(response.text);
+  const itemList = ofType(page, "ItemList")[0];
+  check(`${path} ItemList JSON-LD`, Boolean(itemList));
+  check(`${path} has one h1`, page.h1Count === 1);
+  check(`${path} BreadcrumbList JSON-LD`, ofType(page, "BreadcrumbList").length > 0);
+  if (!isSampled && itemList) {
+    const tileCount = (page.html.match(/view print/g) ?? []).length;
+    check(
+      `${path} ItemList count matches tiles`,
+      itemList.numberOfItems === tileCount,
+      `${itemList.numberOfItems} items, ${tileCount} tiles`,
+    );
+    check(
+      `${path} has no em dash, rating, or review copy`,
+      !/[—]|rating|review/i.test(decode(page.html).replace(/<!-- -->/g, "")),
+    );
+    if (path === "/collections/muay-thai-gifts-by-budget") {
+      check(`${path} lists under $50`, /Under \$50/.test(page.html));
+      check(`${path} lists under $100`, /Under \$100/.test(page.html));
+      // Three options stay under $50 with shipping at today's prices.
+      check(`${path} under-$50 group is non-empty`, /3 options stay under this total/.test(page.html));
+    }
+  }
+}
+check(
+  "Phase 4 pages are in the sitemap",
+  PHASE4_PATHS.every(path => pageUrls.includes(`${SITE_URL}${path}`)) || isSampled,
+  PHASE4_PATHS.filter(path => !pageUrls.includes(`${SITE_URL}${path}`)).join(", "),
+);
+if (isSampled) {
+  check(
+    "sitemap lists both Phase 4 URLs",
+    PHASE4_PATHS.every(path => pageUrls.includes(`${SITE_URL}${path}`)),
+    PHASE4_PATHS.filter(path => !pageUrls.includes(`${SITE_URL}${path}`)).join(", "),
+  );
 }
 
 console.log("\nGallery");
@@ -652,6 +715,11 @@ check(
   "Phase 2 spot-check ran",
   isSampled || phase2Checked === PHASE2_PATHS.length,
   `checked ${phase2Checked} of ${PHASE2_PATHS.length}${isSampled ? " (sampled)" : ""}`,
+);
+check(
+  "Phase 4 spot-check ran",
+  isSampled || phase4Checked === PHASE4_PATHS.length,
+  `checked ${phase4Checked} of ${PHASE4_PATHS.length}${isSampled ? " (sampled)" : ""}`,
 );
 
 const posterUrlSet = new Set(posterUrls.map(url => withoutTrailingSlash(url)));
