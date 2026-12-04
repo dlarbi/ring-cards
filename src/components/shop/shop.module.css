@@ -410,6 +410,92 @@
   }
 }
 
+/* ── Giveaway landing ───────────────────────────────────── */
+.giveaway {
+  min-height: calc(100svh - var(--spacing-8) * 2 - env(safe-area-inset-top));
+  align-items: center;
+  border-block-end: var(--border-width) solid var(--color-text-primary);
+  background:
+    radial-gradient(
+      110% 70% at 0% 100%,
+      color-mix(in srgb, var(--color-info) 16%, transparent),
+      transparent 50%
+    ),
+    radial-gradient(
+      120% 80% at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+      -18deg,
+      transparent,
+      transparent var(--spacing-3),
+      color-mix(in srgb, var(--color-text-primary) 5%, transparent) var(--spacing-3),
+      color-mix(in srgb, var(--color-text-primary) 5%, transparent) calc(var(--spacing-3) + 1px)
+    ),
+    var(--color-background-body);
+  overflow: clip;
+}
+
+.giveawayCopy {
+  min-width: 0;
+}
+
+/* Brand stays dominant without crowding the email CTA on a phone. */
+.giveaway .wordmark {
+  font-size: clamp(3rem, 14vw, 7.5rem);
+}
+
+.giveawayStage {
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: var(--duration-fast);
+}
+
+/* Desktop: copy left, prize right (DOM keeps prize first for mobile). */
+@media (min-width: 700px) {
+  .giveawayCopy {
+    order: -1;
+  }
+
+  .giveawayStage {
+    margin-inline: 0;
+    justify-self: end;
+  }
+}
+
+.giveawayPrize {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-2) var(--spacing-2) 0 var(--color-text-primary);
+  rotate: -1.25deg;
+  transition: rotate var(--duration-fast) var(--ease-move), scale var(--duration-fast) var(--ease-move);
+}
+
+/* Phones: keep the framed print dominant without pushing the email CTA off-screen. */
+@media (max-width: 699px) {
+  .giveawayPrize {
+    max-block-size: 42svh;
+    width: auto;
+    max-inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  .giveaway {
+    min-height: 0;
+  }
+}
+
+@media (hover: hover) {
+  .giveawayStage:hover .giveawayPrize {
+    rotate: 0deg;
+    scale: 1.02;
+  }
+}
+
 /* ── Product page ───────────────────────────────────────── */
 .productFrame {
   cursor: zoom-in;
@@ -471,13 +557,15 @@
   .boxStamp,
   .boxStage,
   .boxDetail,
-  .boxCopy {
+  .boxCopy,
+  .giveawayStage {
     animation: none;
   }
 
   .poster,
   .wallItem,
-  .boxFrameShot {
+  .boxFrameShot,
+  .giveawayPrize {
     transition: none;
   }
 }
