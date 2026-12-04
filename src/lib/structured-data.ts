@@ -1,6 +1,7 @@
 import { CONTACT_EMAIL, COUNTRIES, CURRENCY, unitShipping } from "@/data/checkout";
 import { HANDLING_MAX_DAYS, RETURNS_PATH, RETURN_WINDOW_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import {
+  collectionFor,
   collectionPosters,
   collectionPath,
   collectionTileHref,
@@ -135,6 +136,27 @@ function variantProduct(poster: Poster, variant: Variant) {
 
 export function collectionJsonLd(collection: Collection) {
   const url = absoluteUrl(collectionPath(collection));
+  const posters = collectionPosters(collection);
+  const parent = collection.parentSlug ? collectionFor(collection.parentSlug) : undefined;
+
+  const breadcrumb: Array<{ "@type": "ListItem"; position: number; name: string; item: string }> = [
+    { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+  ];
+  if (parent) {
+    breadcrumb.push({
+      "@type": "ListItem",
+      position: 2,
+      name: parent.h1,
+      item: absoluteUrl(collectionPath(parent)),
+    });
+  }
+  breadcrumb.push({
+    "@type": "ListItem",
+    position: breadcrumb.length + 1,
+    name: collection.h1,
+    item: url,
+  });
+
   return {
     "@context": SCHEMA,
     "@graph": [
@@ -144,8 +166,8 @@ export function collectionJsonLd(collection: Collection) {
         name: collection.h1,
         description: collection.intro,
         url,
-        numberOfItems: collectionPosters.length,
-        itemListElement: collectionPosters.map((poster, index) => ({
+        numberOfItems: posters.length,
+        itemListElement: posters.map((poster, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: poster.title,
@@ -155,10 +177,7 @@ export function collectionJsonLd(collection: Collection) {
       },
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: collection.h1, item: url },
-        ],
+        itemListElement: breadcrumb,
       },
     ],
   };

@@ -6,7 +6,9 @@ export type JournalParagraph = string | readonly (string | JournalLink)[];
 export type JournalBlock = {
   /** Section heading inside the article. */
   heading?: string;
-  paragraphs: readonly JournalParagraph[];
+  paragraphs?: readonly JournalParagraph[];
+  /** When true, render the size/price/shipping comparison table from catalog data. */
+  sizeComparisonTable?: true;
 };
 
 export type JournalLead =
@@ -39,10 +41,10 @@ const GALLERY: JournalLink = { href: "/gallery", label: "gallery" };
 export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
   {
     slug: "choosing-poster-size-for-your-wall",
-    title: "Choosing a Poster Size for Your Wall or Gym",
-    h1: "Choosing a poster size for your wall or gym",
+    title: "Poster Size Comparison for Your Wall or Gym",
+    h1: "Poster size comparison for your wall or gym",
     description:
-      "How we think about A4 through 30 × 40″ when a print is going above a desk, behind a sofa, or along a gym wall.",
+      "Size comparison for A4 through 30 × 40″: dimensions, unframed and framed prices, and shipping, plus how each size fits a desk, sofa wall, or gym.",
     datePublished: "2026-12-01",
     indexPosterId: "saengsak-jaoruean-1993",
     lead: { kind: "gallery", galleryId: "boxing-1974-wall" },
@@ -55,6 +57,13 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         ],
       },
       {
+        heading: "Size comparison",
+        paragraphs: [
+          "Print prices below are the lowest Classic or Premium Matte price for that size. Shipping is by size and is the same framed or unframed.",
+        ],
+        sizeComparisonTable: true,
+      },
+      {
         heading: "Desk, shelf, and hallway",
         paragraphs: [
           [
@@ -62,6 +71,8 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
             { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
             " collection opens each cover in A3, and you can change the size on any product page, for example on ",
             { href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" },
+            ". Delivered totals under $50 and under $100 are listed on ",
+            { href: "/collections/muay-thai-gifts-by-budget", label: "gifts by budget" },
             ".",
           ],
         ],
@@ -93,6 +104,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     related: [
       { href: "/collections/muay-thai-gym-wall-art", label: "Muay Thai gym wall art" },
       { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
+      { href: "/collections/muay-thai-gifts-by-budget", label: "Muay Thai gifts by budget" },
     ],
   },
   {
@@ -201,18 +213,41 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
             { href: "/poster/champion-green", label: "The Champion" },
             " shows a belted champion in blue trunks on a forest-green field with rainbow arcs behind him.",
           ],
+        ],
+      },
+      {
+        heading: "Covers by decade",
+        paragraphs: [
+          "Four covers carry a year on the artwork. They are styled after the look of Thai fight weeklies from those decades, not printed from period magazines.",
+          [
+            { href: "/poster/boxing-1974", label: "Rungrit vs Thongnoi" },
+            " is styled after the 1970s and is dated 1974. ",
+            { href: "/poster/phetsak-jo-1986", label: "Phetsak vs Jo Muangchon" },
+            " is styled after the 1980s and is dated 1986.",
+          ],
+          [
+            { href: "/poster/saengsak-jaoruean-1993", label: "Saengsak vs Jaoruean" },
+            " and ",
+            { href: "/poster/six-four-1993", label: "Six Champions, Four Legends" },
+            " are both styled after the 1990s and dated 1993. The other nine covers use an issue number or no year.",
+          ],
           [
             "You can see all thirteen covers in the ",
             { href: "/#cards", label: "catalog" },
             ", or start with the smaller sizes in the ",
             { href: "/collections/muay-thai-gifts", label: "gifts collection" },
+            ". Covers that suit a coach are on ",
+            { href: "/collections/muay-thai-gifts-for-coaches", label: "gifts for coaches" },
             ".",
           ],
         ],
       },
     ],
     relatedPosterIds: ["boxing-1974", "saengsak-jaoruean-1993", "dual-fighters", "champion-green"],
-    related: [{ href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" }],
+    related: [
+      { href: "/collections/muay-thai-gifts", label: "Muay Thai gifts" },
+      { href: "/collections/muay-thai-gifts-for-coaches", label: "Muay Thai gifts for coaches" },
+    ],
   },
 ];
 

@@ -70,6 +70,10 @@ export default function GymOwnersPage() {
               <Link href="/gallery" hasUnderline>
                 gallery
               </Link>
+              . For a framed print for a coach or trainer, see{" "}
+              <Link href="/collections/muay-thai-gifts-for-coaches" hasUnderline>
+                Muay Thai gifts for coaches
+              </Link>
               .
             </Text>
             <Button
