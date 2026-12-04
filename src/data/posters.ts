@@ -13,6 +13,9 @@ import muayThai158 from "../../public/posters/10-muay-thai-158.jpg";
 import champ23 from "../../public/posters/11-champ-23.jpg";
 import muayThai28 from "../../public/posters/12-muay-thai-28.jpg";
 import phapMuay32 from "../../public/posters/13-phap-muay-32.jpg";
+import kickwave91 from "../../public/posters/14-kickwave-91.jpg";
+import ringHit94 from "../../public/posters/15-ring-hit-94.jpg";
+import ringShot94 from "../../public/posters/16-ring-shot-94.jpg";
 import boxing1974Framed from "../../public/posters/framed/boxing-1974.jpg";
 import phetsakJoFramed from "../../public/posters/framed/phetsak-jo-1986.jpg";
 import saengsakJaorueanFramed from "../../public/posters/framed/saengsak-jaoruean-1993.jpg";
@@ -26,6 +29,9 @@ import muayThai158Framed from "../../public/posters/framed/muay-thai-158.jpg";
 import champ23Framed from "../../public/posters/framed/champ-23.jpg";
 import muayThai28Framed from "../../public/posters/framed/muay-thai-28.jpg";
 import phapMuay32Framed from "../../public/posters/framed/phap-muay-32.jpg";
+import kickwave91Framed from "../../public/posters/framed/kickwave-91.jpg";
+import ringHit94Framed from "../../public/posters/framed/ring-hit-94.jpg";
+import ringShot94Framed from "../../public/posters/framed/ring-shot-94.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
 
@@ -361,6 +367,63 @@ export const POSTERS: readonly Poster[] = [
     framedImage: phapMuay32Framed,
     framedImagePath: "/posters/framed/phap-muay-32.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with two fighters in gloves posing beside a gold trophy in a ring.",
+    onHero: false,
+  },
+  {
+    id: "kickwave-91",
+    number: "No. 14",
+    series: "Magazine cover",
+    title: "Petchudon Victory",
+    thai: "ฉบับที่ 27",
+    place: "Thailand",
+    date: "15 March 1991",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 27, dated 15 March 2534 (1991): Petchudon in red trunks raises a gloved fist in the ring, with a high-kick inset and a corner cut beside him.",
+    description:
+      "Vintage-inspired artwork in the look of an early-1990s fight weekly: Petchudon stands in a victory pose in red trunks on issue 27, dated 15 March 1991, with a roundhouse-kick inset and a cornerman scene. Order from A4 to 30 × 40″, framed in black wood or unframed; the single-fighter layout suits a hallway or living-room wall.",
+    image: kickwave91,
+    imagePath: "/posters/14-kickwave-91.jpg",
+    framedImage: kickwave91Framed,
+    framedImagePath: "/posters/framed/kickwave-91.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork of a fighter in red trunks raising a fist in the ring, with a high-kick inset.",
+    onHero: false,
+  },
+  {
+    id: "ring-hit-94",
+    number: "No. 15",
+    series: "Magazine cover",
+    title: "Knee Strike",
+    thai: "ฉบับที่ 14",
+    place: "Thailand",
+    date: "Issue 14",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 14: two fighters clinch in the ring while one drives a knee, set against a dark crowd and ropes.",
+    description:
+      "Vintage-inspired artwork styled after a mid-1990s fight monthly: two fighters trade a knee in the clinch on issue 14, red trunks against blue. Available framed or unframed from A4 through 30 × 40″; the close action reads well above a bag-work wall or home gym corner.",
+    image: ringHit94,
+    imagePath: "/posters/15-ring-hit-94.jpg",
+    framedImage: ringHit94Framed,
+    framedImagePath: "/posters/framed/ring-hit-94.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork of two fighters in a clinch with a knee strike in the ring.",
+    onHero: false,
+  },
+  {
+    id: "ring-shot-94",
+    number: "No. 16",
+    series: "Magazine cover",
+    title: "Isan High Kick",
+    thai: "ฉบับที่ 12",
+    place: "Isan, Thailand",
+    date: "Issue 12",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 12: a high roundhouse kick lands in the ring, with an Isan headline across the lower third.",
+    description:
+      "Vintage-inspired artwork laid out like a 1994 fight monthly: a high kick between the ropes on issue 12, with an Isan headline below. Sized from A4 to 30 × 40″, framed in black wood or shipped rolled; the kick exchange suits a home gym or studio wall beside the heavy bag.",
+    image: ringShot94,
+    imagePath: "/posters/16-ring-shot-94.jpg",
+    framedImage: ringShot94Framed,
+    framedImagePath: "/posters/framed/ring-shot-94.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork of a high roundhouse kick in the ring with a Thai headline below.",
     onHero: false,
   },
 ];
