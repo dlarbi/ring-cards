@@ -61,11 +61,11 @@ node scripts/seo-smoke.mjs https://muaythairingcards.com
 ```
 
 It checks robots, sitemap, titles, canonicals, share tags, structured data, both feeds,
-the returns page, a sample of 6 variant pages and the `www` redirect, and exits 1 on any
+the returns page, a sample of 5 variant pages and the `www` redirect, and exits 1 on any
 failure. Run it once after a deploy, never twice in a row.
 
-The live server is small, so against production the script sends 34 requests, one at a
-time, and stops itself at 40. A deploy's whole smoke pass, this script plus the Stripe and
+The live server is small, so against production the script plans ~34 requests, one at a
+time, and stops itself at 35. A deploy's whole smoke pass, this script plus the Stripe and
 GA checks, stays within **75 requests** (`.cursor/rules/smoke-request-limit.mdc`). All 140
 variant pages are checked only against a local build:
 

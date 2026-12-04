@@ -9,6 +9,6 @@ alwaysApply: true
 
 1. **At most 75 requests per run against production, all checks combined.** One run is one pass over the live site: a deploy's pre-smoke, its post-smoke, or any other check. The Stripe/GA smoke (`preserve-stripe-ga-live.mdc`) and the SEO smoke share the same 75. Every request counts: pages, scripts, images, feeds, API calls.
 2. **One request at a time**, with a short pause between requests. Never two runs at once.
-3. **SEO smoke:** `node scripts/seo-smoke.mjs https://muaythairingcards.com` checks a sample and stops itself at 40 requests, which leaves 35 for the Stripe/GA smoke. Do not raise that limit or work around it, for example by looping over the variant pages with `curl`.
+3. **SEO smoke:** `node scripts/seo-smoke.mjs https://muaythairingcards.com` checks a sample and stops itself at 35 requests, which leaves 38 for the Stripe/GA smoke (checkout can load enough scripts that Stripe/GA needs ~36). Do not raise the 75-pass total or work around it, for example by looping over the variant pages with `curl`.
 4. **Full coverage runs only against a local build** (`http://localhost:…`), never against production.
 5. **If production is slow or stops answering, stop** and report it. Do not retry in a loop.

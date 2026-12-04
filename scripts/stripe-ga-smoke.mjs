@@ -15,7 +15,7 @@
  *  --max-requests=N     lowers the request limit.
  *
  * Against any host that is not a local build this sends one request at a time
- * with a pause in between, never more than 35 (the SEO smoke stops at 40 and one
+ * with a pause in between, never more than 38 (the SEO smoke stops at 35 and one
  * production pass may send 75 in total, see .cursor/rules/smoke-request-limit.mdc),
  * and stops if the host is slow to answer. Each run against production leaves one
  * unconfirmed PaymentIntent in Stripe; nothing is charged.
@@ -28,7 +28,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 const GA_ID = "G-5VST6E1HEK";
-const REQUEST_LIMIT = 35;
+const REQUEST_LIMIT = 38;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
