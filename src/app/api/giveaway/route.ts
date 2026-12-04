@@ -1,34 +1,13 @@
-import { appendFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { emailProblem } from "@/data/checkout";
 import type { GiveawayEntryRequest, GiveawayEntryResponse } from "@/data/giveaway";
+import { appendGiveawayEntry, type StoredGiveawayEntry } from "@/lib/giveaway-entries";
+import { sendGiveawayConfirmation } from "@/lib/giveaway-mail";
 
 const fail = (message: string, status = 400) =>
   Response.json({ status: "failed", message } satisfies GiveawayEntryResponse, { status });
 
-/**
- * Where entries are appended as JSON lines. Override with GIVEAWAY_ENTRIES_PATH
- * on the server (absolute path preferred). Never commit the entries file.
- */
-function entriesPath(): string {
-  const configured = process.env.GIVEAWAY_ENTRIES_PATH?.trim();
-  if (configured) return configured;
-  return path.join(process.cwd(), "data", "giveaway-entries.jsonl");
-}
-
-type StoredEntry = {
-  email: string;
-  createdAt: string;
-};
-
-async function appendEntry(entry: StoredEntry): Promise<void> {
-  const file = entriesPath();
-  await mkdir(path.dirname(file), { recursive: true });
-  await appendFile(file, `${JSON.stringify(entry)}\n`, "utf8");
-}
-
-/** Optional outbound ping (Zapier, email bridge, etc.). Failures do not reject the entry. */
-async function notify(entry: StoredEntry): Promise<void> {
+/** Optional outbound ping (Zapier, etc.). Failures do not reject the entry. */
+async function notifyWebhook(entry: StoredGiveawayEntry): Promise<void> {
   const webhook = process.env.GIVEAWAY_NOTIFY_WEBHOOK?.trim();
   if (!webhook) return;
   try {
@@ -43,8 +22,8 @@ async function notify(entry: StoredEntry): Promise<void> {
 }
 
 /**
- * Records a giveaway email. Validates server-side, appends one JSON line, and
- * optionally POSTs to GIVEAWAY_NOTIFY_WEBHOOK when that env var is set.
+ * Records a giveaway email. Validates server-side, appends one JSON line to the
+ * durable store, then best-effort confirmation mail + optional webhook.
  */
 export async function POST(request: Request) {
   let body: Partial<GiveawayEntryRequest>;
@@ -58,18 +37,19 @@ export async function POST(request: Request) {
   const problem = emailProblem(email);
   if (problem) return fail(problem);
 
-  const entry: StoredEntry = {
+  const entry: StoredGiveawayEntry = {
     email,
     createdAt: new Date().toISOString(),
   };
 
   try {
-    await appendEntry(entry);
+    await appendGiveawayEntry(entry);
   } catch {
     return fail("Could not save your entry. Try again in a moment.", 503);
   }
 
-  await notify(entry);
+  await sendGiveawayConfirmation(entry);
+  await notifyWebhook(entry);
 
   return Response.json({
     status: "ready",
