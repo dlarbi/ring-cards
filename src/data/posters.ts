@@ -14,7 +14,6 @@ import champ23 from "../../public/posters/11-champ-23.jpg";
 import muayThai28 from "../../public/posters/12-muay-thai-28.jpg";
 import phapMuay32 from "../../public/posters/13-phap-muay-32.jpg";
 import kickwave91 from "../../public/posters/14-kickwave-91.jpg";
-import ringHit94 from "../../public/posters/15-ring-hit-94.jpg";
 import ringShot94 from "../../public/posters/16-ring-shot-94.jpg";
 import boxing1974Framed from "../../public/posters/framed/boxing-1974.jpg";
 import phetsakJoFramed from "../../public/posters/framed/phetsak-jo-1986.jpg";
@@ -30,7 +29,6 @@ import champ23Framed from "../../public/posters/framed/champ-23.jpg";
 import muayThai28Framed from "../../public/posters/framed/muay-thai-28.jpg";
 import phapMuay32Framed from "../../public/posters/framed/phap-muay-32.jpg";
 import kickwave91Framed from "../../public/posters/framed/kickwave-91.jpg";
-import ringHit94Framed from "../../public/posters/framed/ring-hit-94.jpg";
 import ringShot94Framed from "../../public/posters/framed/ring-shot-94.jpg";
 
 export type SizeId = "a4" | "a3" | "a2" | "a1" | "s30x40";
@@ -389,27 +387,8 @@ export const POSTERS: readonly Poster[] = [
     onHero: false,
   },
   {
-    id: "ring-hit-94",
-    number: "No. 15",
-    series: "Magazine cover",
-    title: "Knee Strike",
-    thai: "ฉบับที่ 14",
-    place: "Thailand",
-    date: "Issue 14",
-    blurb:
-      "Original vintage-inspired artwork styled as issue 14: two fighters clinch in the ring while one drives a knee, set against a dark crowd and ropes.",
-    description:
-      "Vintage-inspired artwork styled after a mid-1990s fight monthly: two fighters trade a knee in the clinch on issue 14, red trunks against blue. Available framed or unframed from A4 through 30 × 40″; the close action reads well above a bag-work wall or home gym corner.",
-    image: ringHit94,
-    imagePath: "/posters/15-ring-hit-94.jpg",
-    framedImage: ringHit94Framed,
-    framedImagePath: "/posters/framed/ring-hit-94.jpg",
-    alt: "Original vintage-inspired fight-magazine artwork of two fighters in a clinch with a knee strike in the ring.",
-    onHero: false,
-  },
-  {
     id: "ring-shot-94",
-    number: "No. 16",
+    number: "No. 15",
     series: "Magazine cover",
     title: "Isan High Kick",
     thai: "ฉบับที่ 12",

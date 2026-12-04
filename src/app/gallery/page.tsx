@@ -107,7 +107,7 @@ export default function GalleryPage() {
             </Heading>
             <Text as="p" display="block" textWrap="pretty">
               Photos from real orders: framed prints on wood paneling and sheets in plastic wrap on the mailer. These are
-              the same sixteen covers you can order in the shop. Covers for a training corner at home are in{" "}
+              the same fifteen covers you can order in the shop. Covers for a training corner at home are in{" "}
               <Link href="/collections/muay-thai-home-gym-posters" hasUnderline>
                 Muay Thai home gym posters
               </Link>

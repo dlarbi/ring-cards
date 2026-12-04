@@ -554,6 +554,23 @@ for (const path of [
   check(`${path} returns 404`, response.status === 404, String(response.status));
 }
 
+// Retired Knee Strike: permanent redirect to gifts. Local full mode only so sampled
+// production stays at the 39-request plan.
+if (!isSampled) {
+  for (const path of ["/poster/ring-hit-94", "/poster/ring-hit-94/a3-classic-unframed"]) {
+    const response = await get(path);
+    const location = response.headers.get("location") ?? "";
+    const locationPath = withoutTrailingSlash(
+      location.startsWith("http") ? pathOf(location) : location,
+    );
+    check(
+      `${path} permanently redirects to gifts`,
+      [301, 308].includes(response.status) && locationPath === "/collections/muay-thai-gifts",
+      `${response.status} ${location}`,
+    );
+  }
+}
+
 // Checkout stays out of the index
 for (const path of ["/checkout", "/checkout/confirmation"]) {
   const response = await load(path);
@@ -603,8 +620,8 @@ const PHASE4_PATHS = [
  * loads (feeds, gallery, home). Sampled production keeps exactly one new poster
  * here (`NEW_POSTER_SAMPLE_PATH`), already forced into the seven-poster sitemap
  * sample above, so it costs no extra request. Full local mode still opens every
- * poster via the unlimited poster sample; ring-hit-94 and ring-shot-94 are covered
- * there without raising the production cap.
+ * poster via the unlimited poster sample; ring-shot-94 is covered there without
+ * raising the production cap.
  */
 const REGRESSION_PATHS = [
   "/",
@@ -700,7 +717,7 @@ for (const path of PHASE4_PATHS) {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));
     }
     if (path === "/collections/muay-thai-home-gym-posters") {
-      check(`${path} ItemList has eight covers`, Number(itemList?.numberOfItems) === 8, String(itemList?.numberOfItems));
+      check(`${path} ItemList has seven covers`, Number(itemList?.numberOfItems) === 7, String(itemList?.numberOfItems));
     }
   }
 }

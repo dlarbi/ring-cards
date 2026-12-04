@@ -14,6 +14,21 @@ const nextConfig: NextConfig = {
   // dev; without this the HTML renders but client JS never hydrates, so
   // ClickableCard surface clicks do nothing.
   allowedDevOrigins: ["*.trycloudflare.com"],
+  async redirects() {
+    return [
+      // Retired Knee Strike (ring-hit-94): keep old PDP and variant URLs working.
+      {
+        source: "/poster/ring-hit-94",
+        destination: "/collections/muay-thai-gifts",
+        permanent: true,
+      },
+      {
+        source: "/poster/ring-hit-94/:variant",
+        destination: "/collections/muay-thai-gifts",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
