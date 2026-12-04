@@ -1,7 +1,7 @@
 /**
  * SEO smoke check for a running shop: robots.txt, sitemap.xml, per-page title,
  * description, canonical and share tags, structured data (JSON-LD), every
- * variant landing page and its price, the Google and Pinterest product feeds,
+ * variant landing page and its US delivered Add-to-bag total, the Google and Pinterest product feeds,
  * the returns policy, stable image URLs, real 404s and the checkout noindex.
  * Pages to check are read from the sitemap and variants from each poster's
  * structured data, so new posters, sizes and prices are covered without editing
@@ -390,10 +390,40 @@ function checkPosterData(path, url, page) {
     breadcrumb.length === 2 && breadcrumb[0].item === SITE_URL && breadcrumb[1].item === url,
     `${breadcrumb.length} items`,
   );
-  for (const variant of variants) variantOffers.push({ posterUrl: url, sku: variant.sku, url: variant.offers.url, price: variant.offers.price });
+  for (const variant of variants) {
+    const print = Number(variant.offers.price);
+    const usShip = usShippingFromOffer(variant.offers);
+    variantOffers.push({
+      posterUrl: url,
+      sku: variant.sku,
+      url: variant.offers.url,
+      // Feed / JSON-LD offer price stays print-only.
+      price: variant.offers.price,
+      // PDP Add to bag shows the US delivered total (print + US shipping).
+      delivered: Number.isFinite(usShip) ? dollarsFromCents(Math.round(print * 100) + Math.round(usShip * 100)) : null,
+    });
+  }
 }
 
-/** A variant landing page: loads, points its canonical at the poster page, shows the advertised price and shows the framed photo alone. */
+/** US shipping rate from OfferShippingDetails (A4 / 13 × 19 are $0; larger sizes use the catalog table). */
+function usShippingFromOffer(offers) {
+  const details = offers?.shippingDetails;
+  const blocks = Array.isArray(details) ? details : details ? [details] : [];
+  for (const block of blocks) {
+    const destination = block?.shippingDestination;
+    const destinations = Array.isArray(destination) ? destination : destination ? [destination] : [];
+    if (destinations.some(entry => entry?.addressCountry === "US")) {
+      return Number(block?.shippingRate?.value);
+    }
+  }
+  return NaN;
+}
+
+function dollarsFromCents(cents) {
+  return (cents / 100).toFixed(2);
+}
+
+/** A variant landing page: loads, points its canonical at the poster page, shows the US delivered total on Add to bag and shows the framed photo alone. */
 async function checkVariantPage(offer) {
   const path = pathOf(offer.url);
   const response = await load(path);
@@ -401,7 +431,9 @@ async function checkVariantPage(offer) {
   const page = readPage(response.text);
   if (page.canonical !== offer.posterUrl) return `${path} canonical is ${page.canonical}`;
   if (/noindex/i.test(page.robots ?? "")) return `${path} is noindex`;
-  if (!page.html.includes(`Add to bag · $${offer.price}<`)) return `${path} does not show $${offer.price}`;
+  if (!offer.delivered || !page.html.includes(`Add to bag · $${offer.delivered}<`)) {
+    return `${path} does not show delivered $${offer.delivered ?? "?"}`;
+  }
   if (!showsFramedPhotoOnly(page)) return `${path} does not show the framed photo alone, with the cover behind its thumbnail`;
   const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
   if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
@@ -492,7 +524,7 @@ check(
   !variantOffers.some(offer => pageUrls.includes(offer.url)),
 );
 check(
-  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the advertised price and show the framed photo alone`,
+  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the US delivered total and show the framed photo alone`,
   checkedOffers.length > 0 && variantProblems.length === 0,
   variantProblems.slice(0, 5).join("; "),
 );
