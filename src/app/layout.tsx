@@ -6,6 +6,7 @@ import { VStack } from "@astryxdesign/core/Layout";
 import { GaScripts } from "@/components/analytics/GaScripts";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BagSheet } from "@/components/shop/BagSheet";
+import { GiveawayPromoBanner } from "@/components/shop/GiveawayPromoBanner";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SizeSheet } from "@/components/shop/SizeSheet";
@@ -51,7 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Providers>
           <VStack minHeight="100svh" className={styles.page}>
-            <SiteHeader />
+            <VStack className={styles.masthead}>
+              <GiveawayPromoBanner />
+              <SiteHeader />
+            </VStack>
             {children}
             <SiteFooter />
           </VStack>
