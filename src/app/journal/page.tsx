@@ -14,7 +14,7 @@ import styles from "@/components/shop/shop.module.css";
 const TITLE = "Journal";
 
 const DESCRIPTION =
-  "Ring Cards journal: poster sizes, framed or unframed prints, and the vintage-inspired Thai fight-magazine look in the catalog.";
+  "Ring Cards journal: poster sizes, framed or unframed prints, a buying checklist, original magazines vs new prints, and the vintage-inspired Thai fight-magazine look.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -39,7 +39,8 @@ export default function JournalIndexPage() {
               Journal
             </Heading>
             <Text textWrap="pretty">
-              Notes on sizing, framing, and cover layout for the thirteen vintage-inspired prints in the shop.
+              Notes on sizing, framing, buying checks, and cover layout for the thirteen vintage-inspired prints in the
+              shop.
             </Text>
           </VStack>
 
