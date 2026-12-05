@@ -130,6 +130,30 @@ export function ProductView({
     return () => observer.disconnect();
   }, [isMobile]);
 
+  // Publish sticky-buy height so the session offer can stack above it on phone PDPs.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!isMobile || !stickyVisible) {
+      root.style.removeProperty("--sticky-buy-height");
+      root.removeAttribute("data-pdp-sticky-buy");
+      return;
+    }
+    const node = document.querySelector(`.${styles.stickyBuy}`) as HTMLElement | null;
+    if (!node) return;
+    const publish = () => {
+      root.style.setProperty("--sticky-buy-height", `${node.offsetHeight}px`);
+      root.setAttribute("data-pdp-sticky-buy", "1");
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(node);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--sticky-buy-height");
+      root.removeAttribute("data-pdp-sticky-buy");
+    };
+  }, [isMobile, stickyVisible]);
+
   const bumpOptions = (next?: { sizeId?: SizeId; finishId?: FinishId; frameId?: FrameId }) => {
     setOptionChanges(count => count + 1);
     trackSelectItem({
