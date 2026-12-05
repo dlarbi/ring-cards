@@ -486,7 +486,7 @@ check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).star
 // Pages in the sitemap
 const otherUrls = pageUrls.filter(url => !posterUrls.includes(url));
 /** One new catalog poster kept inside the five-poster sample so regression reuses it (no extra request). */
-const NEW_POSTER_SAMPLE_PATH = "/poster/kickwave-91";
+const NEW_POSTER_SAMPLE_PATH = "/poster/kickline-91";
 const newPosterSampleUrl = `${SITE_URL}${NEW_POSTER_SAMPLE_PATH}`;
 let checkedPosterUrls = sample(posterUrls, LIMITS.posters);
 if (isSampled && posterUrls.includes(newPosterSampleUrl) && !checkedPosterUrls.includes(newPosterSampleUrl)) {
@@ -664,8 +664,8 @@ const PHASE4_PATHS = [
  * loads (feeds, gallery, home). Sampled production keeps exactly one new poster
  * here (`NEW_POSTER_SAMPLE_PATH`), already forced into the five-poster sitemap
  * sample above, so it costs no extra request. Full local mode still opens every
- * poster via the unlimited poster sample; ring-shot-94 is covered there without
- * raising the production cap.
+ * poster via the unlimited poster sample; kickwave-91 and ring-shot-94 are covered
+ * there without raising the production cap.
  */
 const REGRESSION_PATHS = [
   "/",
@@ -761,7 +761,7 @@ for (const path of PHASE4_PATHS) {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));
     }
     if (path === "/collections/muay-thai-home-gym-posters") {
-      check(`${path} ItemList has seven covers`, Number(itemList?.numberOfItems) === 7, String(itemList?.numberOfItems));
+      check(`${path} ItemList has eight covers`, Number(itemList?.numberOfItems) === 8, String(itemList?.numberOfItems));
     }
   }
 }
