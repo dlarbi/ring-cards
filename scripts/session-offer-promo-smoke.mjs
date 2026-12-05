@@ -32,13 +32,32 @@ const fail = async msg => {
 
 await page.goto(`${base}/`, { waitUntil: "networkidle0" });
 const home = await page.evaluate(() => {
-  const bar = document.querySelector('[class*="sessionOfferPromo"]');
+  const card = document.querySelector('[class*="sessionOfferPromo"]');
   const slug = sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1");
-  return { shown: Boolean(bar), slug, text: bar?.textContent ?? "" };
+  if (!card) return { shown: false, slug, text: "" };
+  const rect = card.getBoundingClientRect();
+  const bg = getComputedStyle(card).backgroundColor;
+  const vw = window.innerWidth;
+  return {
+    shown: true,
+    slug,
+    text: card.textContent ?? "",
+    width: rect.width,
+    vw,
+    inset: rect.left > 4 && rect.right < vw - 4,
+    bg,
+  };
 });
 if (!home.shown) await fail("promo missing on home");
 if (!home.slug) await fail("slug not stored in sessionStorage");
-console.log("home: shown, slug=", home.slug);
+if (!home.inset || home.width > home.vw * 0.9) {
+  await fail(`promo should float as a card, not full-bleed: width=${home.width} vw=${home.vw}`);
+}
+// Accent red (#e30613) — not the giveaway info-blue strip.
+if (!/rgb\(\s*227,\s*6,\s*19\s*\)/i.test(home.bg || "")) {
+  await fail(`promo should use accent red background, got ${home.bg}`);
+}
+console.log("home: shown floating accent card, slug=", home.slug);
 
 await page.goto(`${base}/gallery`, { waitUntil: "networkidle0" });
 const gallery = await page.evaluate(() => {

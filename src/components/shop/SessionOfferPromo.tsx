@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { Banner } from "@astryxdesign/core/Banner";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Text } from "@astryxdesign/core/Text";
 import { landerFor } from "@/data/landers";
 import {
   SESSION_OFFER_PROMO_DISMISS_KEY,
@@ -84,12 +87,13 @@ function dismissPromo() {
 }
 
 /**
- * Sticky bottom offer bar. Shown once per browser tab until dismissed.
- * Giveaway stays in the top masthead; this bar stays at the bottom so they do not stack.
+ * Floating session offer card. Shown once per browser tab until dismissed.
+ * Giveaway stays in the top masthead strip; this accent-red card docks at the bottom.
  * On phone PDPs it lifts above the sticky Add to bag bar via --sticky-buy-height.
  */
 export function SessionOfferPromo() {
   const pathname = usePathname();
+  const cardRef = useRef<HTMLElement | null>(null);
   const viewedRef = useRef(false);
   // SSR / first paint: hide until session state is known (avoids flash then vanish).
   const isDismissed = useSyncExternalStore(subscribe, readDismissed, () => true);
@@ -104,23 +108,36 @@ export function SessionOfferPromo() {
     trackPromoView({ offerId: promo.offerId, slug: promo.slug });
   }, [visible, promo]);
 
-  // Publish bar height so .page can pad the footer clear of the fixed strip.
+  // Publish clearance so .page can pad the footer clear of the fixed card (+ gap).
   useEffect(() => {
     const root = document.documentElement;
     if (!visible) {
       root.style.removeProperty("--session-offer-height");
       return;
     }
-    const node = document.querySelector(`.${styles.sessionOfferPromo}`) as HTMLElement | null;
+    const node = cardRef.current;
     if (!node) return;
+
     const publish = () => {
-      root.style.setProperty("--session-offer-height", `${node.offsetHeight}px`);
+      const rect = node.getBoundingClientRect();
+      const stickyPx =
+        parseFloat(getComputedStyle(root).getPropertyValue("--sticky-buy-height")) || 0;
+      // Distance from card top to the sticky-buy top (or viewport bottom). Includes float gap.
+      const clearance = Math.max(0, Math.round(window.innerHeight - rect.top - stickyPx));
+      root.style.setProperty("--session-offer-height", `${clearance}px`);
     };
+
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(node);
+    window.addEventListener("resize", publish);
+    const mo = new MutationObserver(publish);
+    mo.observe(root, { attributes: true, attributeFilter: ["style", "data-pdp-sticky-buy"] });
+
     return () => {
       ro.disconnect();
+      mo.disconnect();
+      window.removeEventListener("resize", publish);
       root.style.removeProperty("--session-offer-height");
     };
   }, [visible]);
@@ -128,28 +145,45 @@ export function SessionOfferPromo() {
   if (!visible || !promo) return null;
 
   return (
-    <Banner
-      status="info"
-      container="section"
+    <VStack
+      ref={cardRef}
+      as="aside"
       className={styles.sessionOfferPromo}
-      title={promo.title}
-      isDismissable
-      dismissLabel="Dismiss offer promo"
-      onDismiss={() => {
-        trackPromoDismiss({ offerId: promo.offerId, slug: promo.slug });
-        dismissPromo();
-      }}
-      endContent={
-        <Button
-          label={promo.cta}
-          variant="secondary"
+      gap={3}
+      padding={3}
+      aria-label="Ring Cards offer"
+    >
+      <HStack gap={2} vAlign="start" justify="between">
+        <VStack gap={0.5} width="100%">
+          <Text type="label" size="xsm" weight="bold" color="inherit" className={styles.sessionOfferEyebrow}>
+            {promo.eyebrow}
+          </Text>
+          <Text weight="semibold" color="inherit">
+            {promo.title}
+          </Text>
+        </VStack>
+        <IconButton
+          label="Dismiss offer promo"
+          icon={<Icon icon="close" />}
+          variant="ghost"
           size="sm"
-          href={promo.href}
+          className={styles.sessionOfferDismiss}
           onClick={() => {
-            trackPromoClick({ offerId: promo.offerId, slug: promo.slug });
+            trackPromoDismiss({ offerId: promo.offerId, slug: promo.slug });
+            dismissPromo();
           }}
         />
-      }
-    />
+      </HStack>
+      <Button
+        label={promo.cta}
+        variant="secondary"
+        size="sm"
+        width="100%"
+        href={promo.href}
+        onClick={() => {
+          trackPromoClick({ offerId: promo.offerId, slug: promo.slug });
+        }}
+      />
+    </VStack>
   );
 }
