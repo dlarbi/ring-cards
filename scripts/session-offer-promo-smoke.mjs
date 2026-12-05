@@ -98,5 +98,32 @@ const stillGone = await page.evaluate(() => !document.querySelector('[class*="se
 if (!stillGone) await fail("promo returned after dismiss");
 console.log("still dismissed on journal");
 
+// Fresh session: phone PDP must stack offer above sticky buy (no vertical overlap).
+await page.evaluate(() => sessionStorage.clear());
+await page.goto(`${base}/poster/boxing-1974`, { waitUntil: "networkidle0" });
+await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+await page.waitForFunction(
+  () => document.documentElement.getAttribute("data-pdp-sticky-buy") === "1",
+  { timeout: 5000 },
+).catch(() => null);
+const stack = await page.evaluate(() => {
+  const offer = document.querySelector('[class*="sessionOfferPromo"]');
+  const buy = document.querySelector('[class*="stickyBuy"]');
+  if (!offer || !buy) return { ok: false, reason: "missing bars" };
+  const o = offer.getBoundingClientRect();
+  const b = buy.getBoundingClientRect();
+  const gap = b.top - o.bottom;
+  const overlap = o.bottom > b.top + 1;
+  return {
+    ok: !overlap && gap >= -1,
+    reason: overlap ? `overlap gap=${gap}` : `stacked gap=${gap}`,
+    offerBottom: o.bottom,
+    buyTop: b.top,
+    stickyVar: getComputedStyle(document.documentElement).getPropertyValue("--sticky-buy-height").trim(),
+  };
+});
+if (!stack.ok) await fail(`phone PDP offer/buy stack: ${JSON.stringify(stack)}`);
+console.log("phone PDP stack:", stack.reason, "sticky-buy-height=", stack.stickyVar);
+
 await browser.close();
 console.log("OK session-offer-promo-smoke");

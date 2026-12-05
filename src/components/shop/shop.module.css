@@ -5,6 +5,8 @@
 /* ── Page: only AppShell paints the body color, and the shop has no AppShell ── */
 .page {
   background-color: var(--color-background-body);
+  /* Keep footer clear of the fixed session offer and (on phone PDP) sticky buy. */
+  padding-block-end: calc(var(--session-offer-height, 0px) + var(--sticky-buy-height, 0px));
 }
 
 /* ── Masthead (promo strip + sticky header stick together) ─ */
@@ -606,11 +608,12 @@
   }
 }
 
-/* Sitewide Phase 2 offer bar: bottom sticky, opposite the top giveaway strip. */
+/* Sitewide Phase 2 offer bar: bottom sticky, opposite the top giveaway strip.
+   On phone PDPs, --sticky-buy-height lifts it above the Add to bag bar. */
 .sessionOfferPromo {
   position: fixed;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: var(--sticky-buy-height, 0px);
   z-index: 25;
   margin: 0;
   padding-block-end: env(safe-area-inset-bottom);
@@ -618,6 +621,11 @@
   border-block-start: var(--border-width) solid var(--color-text-primary);
   box-shadow: var(--spacing-1) calc(var(--spacing-1) * -1) 0 var(--color-text-primary);
   animation: fadeUp var(--duration-medium) var(--ease-entrance) both;
+}
+
+/* Sticky buy owns the home-indicator inset; drop the offer's when stacked. */
+:global(html[data-pdp-sticky-buy="1"]) .sessionOfferPromo {
+  padding-block-end: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

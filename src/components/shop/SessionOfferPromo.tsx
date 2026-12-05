@@ -86,6 +86,7 @@ function dismissPromo() {
 /**
  * Sticky bottom offer bar. Shown once per browser tab until dismissed.
  * Giveaway stays in the top masthead; this bar stays at the bottom so they do not stack.
+ * On phone PDPs it lifts above the sticky Add to bag bar via --sticky-buy-height.
  */
 export function SessionOfferPromo() {
   const pathname = usePathname();
@@ -102,6 +103,27 @@ export function SessionOfferPromo() {
     viewedRef.current = true;
     trackPromoView({ offerId: promo.offerId, slug: promo.slug });
   }, [visible, promo]);
+
+  // Publish bar height so .page can pad the footer clear of the fixed strip.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!visible) {
+      root.style.removeProperty("--session-offer-height");
+      return;
+    }
+    const node = document.querySelector(`.${styles.sessionOfferPromo}`) as HTMLElement | null;
+    if (!node) return;
+    const publish = () => {
+      root.style.setProperty("--session-offer-height", `${node.offsetHeight}px`);
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(node);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--session-offer-height");
+    };
+  }, [visible]);
 
   if (!visible || !promo) return null;
 
