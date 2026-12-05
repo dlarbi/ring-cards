@@ -65,7 +65,7 @@ export default function GymOwnersPage() {
               Shop the gym collection
             </Heading>
             <Text textWrap="pretty">
-              Browse all sixteen covers sized for gym walls. Tiles open A1 Classic unframed so you can compare finishes
+              Browse all seventeen covers sized for gym walls. Tiles open A1 Classic unframed so you can compare finishes
               and framing on each product page. For room shots of framed prints above training corners, see the{" "}
               <Link href="/gallery" hasUnderline>
                 gallery

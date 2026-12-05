@@ -29,4 +29,4 @@ Avoid:
 
 ## Facts the catalog supports
 
-Posters are **original vintage-inspired artwork**, not real events. Never name Rajadamnern, Lumpini, or other trademarked stadiums or promotions. Brand is **Ring Cards**. Never use Dean Larbi. Match poster counts to `src/data/posters.ts` (currently sixteen covers).
+Posters are **original vintage-inspired artwork**, not real events. Never name Rajadamnern, Lumpini, or other trademarked stadiums or promotions. Brand is **Ring Cards**. Never use Dean Larbi. Match poster counts to `src/data/posters.ts` (currently seventeen covers).
