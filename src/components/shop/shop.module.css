@@ -606,6 +606,26 @@
   }
 }
 
+/* Sitewide Phase 2 offer bar: bottom sticky, opposite the top giveaway strip. */
+.sessionOfferPromo {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 25;
+  margin: 0;
+  padding-block-end: env(safe-area-inset-bottom);
+  background-color: var(--color-background-body);
+  border-block-start: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-1) calc(var(--spacing-1) * -1) 0 var(--color-text-primary);
+  animation: fadeUp var(--duration-medium) var(--ease-entrance) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sessionOfferPromo {
+    animation: none;
+  }
+}
+
 /* Mobile sticky purchase bar after the main CTA scrolls away. */
 .stickyBuy {
   position: fixed;
