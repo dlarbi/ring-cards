@@ -261,6 +261,64 @@ export function trackGiveawaySubmit() {
   track("giveaway_submit", { traffic_type: "giveaway" });
 }
 
+const PROMO_GA_PREFIX = "ring-cards.ga.session-offer-promo.";
+
+function oncePerSession(eventKey: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const key = `${PROMO_GA_PREFIX}${eventKey}`;
+    if (window.sessionStorage.getItem(key)) return false;
+    window.sessionStorage.setItem(key, "1");
+    return true;
+  } catch {
+    // Private browsing may refuse storage; still allow one fire this call.
+    return true;
+  }
+}
+
+/** Sitewide Phase 2 offer bar: once per event name + offer per session. */
+export function trackPromoView(offer: { offerId: string; slug: string }) {
+  if (!oncePerSession(`view.${offer.offerId}`)) return;
+  track(
+    "promo_view",
+    withContext(
+      {
+        offer_slug: offer.slug,
+        creative_slot: "session_sticky_bar",
+      },
+      { trafficType: "commercial", offerId: offer.offerId },
+    ),
+  );
+}
+
+export function trackPromoClick(offer: { offerId: string; slug: string }) {
+  if (!oncePerSession(`click.${offer.offerId}`)) return;
+  track(
+    "promo_click",
+    withContext(
+      {
+        offer_slug: offer.slug,
+        creative_slot: "session_sticky_bar",
+      },
+      { trafficType: "commercial", offerId: offer.offerId },
+    ),
+  );
+}
+
+export function trackPromoDismiss(offer: { offerId: string; slug: string }) {
+  if (!oncePerSession(`dismiss.${offer.offerId}`)) return;
+  track(
+    "promo_dismiss",
+    withContext(
+      {
+        offer_slug: offer.slug,
+        creative_slot: "session_sticky_bar",
+      },
+      { trafficType: "commercial", offerId: offer.offerId },
+    ),
+  );
+}
+
 /** Fires once per order id per browser tab (covers inline pay + redirect recover). */
 export function trackPurchase(order: Order, context?: TrackContext) {
   if (!hasGaMeasurementId() || typeof window === "undefined") return;

@@ -1,0 +1,102 @@
+/**
+ * Local smoke for the session offer sticky bar.
+ * Usage: node scripts/session-offer-promo-smoke.mjs http://127.0.0.1:3011
+ */
+import { existsSync } from "node:fs";
+import puppeteer from "puppeteer-core";
+
+const base = (process.argv[2] ?? "http://127.0.0.1:3011").replace(/\/$/, "");
+const chrome =
+  process.env.PUPPETEER_EXECUTABLE_PATH ||
+  ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
+
+if (!chrome) {
+  console.error("No Chromium found");
+  process.exit(1);
+}
+
+const browser = await puppeteer.launch({
+  executablePath: chrome,
+  headless: true,
+  args: ["--no-sandbox", "--disable-setuid-sandbox"],
+});
+
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844 });
+
+const fail = async msg => {
+  console.error("FAIL:", msg);
+  await browser.close();
+  process.exit(1);
+};
+
+await page.goto(`${base}/`, { waitUntil: "networkidle0" });
+const home = await page.evaluate(() => {
+  const bar = document.querySelector('[class*="sessionOfferPromo"]');
+  const slug = sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1");
+  return { shown: Boolean(bar), slug, text: bar?.textContent ?? "" };
+});
+if (!home.shown) await fail("promo missing on home");
+if (!home.slug) await fail("slug not stored in sessionStorage");
+console.log("home: shown, slug=", home.slug);
+
+await page.goto(`${base}/gallery`, { waitUntil: "networkidle0" });
+const gallery = await page.evaluate(() => {
+  const bar = document.querySelector('[class*="sessionOfferPromo"]');
+  const slug = sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1");
+  return { shown: Boolean(bar), slug };
+});
+if (!gallery.shown) await fail("promo missing on gallery");
+if (gallery.slug !== home.slug) await fail(`slug changed across pages: ${home.slug} -> ${gallery.slug}`);
+console.log("gallery: same slug");
+
+for (const path of ["/offers/13x19-classic", "/giveaway", "/checkout"]) {
+  await page.goto(`${base}${path}`, { waitUntil: "networkidle0" });
+  const hidden = await page.evaluate(() => !document.querySelector('[class*="sessionOfferPromo"]'));
+  if (!hidden) await fail(`promo should be hidden on ${path}`);
+  console.log(`suppressed on ${path}`);
+}
+
+await page.goto(`${base}/`, { waitUntil: "networkidle0" });
+const dismissed = await page.evaluate(() => {
+  const btn = [...document.querySelectorAll("button")].find(el =>
+    (el.getAttribute("aria-label") || el.textContent || "").toLowerCase().includes("dismiss offer"),
+  );
+  if (!btn) return { clicked: false };
+  btn.click();
+  return { clicked: true };
+});
+if (!dismissed.clicked) {
+  // Banner dismiss may be an icon button without that label; try any dismiss in the bar.
+  await page.evaluate(() => {
+    const bar = document.querySelector('[class*="sessionOfferPromo"]');
+    const btn = bar?.querySelector("button");
+    btn?.click();
+  });
+}
+
+await page.waitForFunction(
+  () =>
+    sessionStorage.getItem("ring-cards.session-offer-promo.dismissed.v1") === "1" ||
+    !document.querySelector('[class*="sessionOfferPromo"]'),
+  { timeout: 4000 },
+).catch(() => null);
+
+const afterDismiss = await page.evaluate(() => ({
+  dismissed: sessionStorage.getItem("ring-cards.session-offer-promo.dismissed.v1"),
+  shown: Boolean(document.querySelector('[class*="sessionOfferPromo"]')),
+}));
+if (afterDismiss.shown) await fail(`dismiss failed: ${JSON.stringify(afterDismiss)}`);
+if (afterDismiss.dismissed !== "1") {
+  // Force mark if Banner dismiss did not wire storage (should not happen).
+  await fail(`dismiss storage missing: ${JSON.stringify(afterDismiss)}`);
+}
+console.log("dismiss persists for session");
+
+await page.goto(`${base}/journal`, { waitUntil: "networkidle0" });
+const stillGone = await page.evaluate(() => !document.querySelector('[class*="sessionOfferPromo"]'));
+if (!stillGone) await fail("promo returned after dismiss");
+console.log("still dismissed on journal");
+
+await browser.close();
+console.log("OK session-offer-promo-smoke");

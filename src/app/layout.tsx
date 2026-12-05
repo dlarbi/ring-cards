@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { AbandonSurvey } from "@/components/shop/AbandonSurvey";
 import { BagSheet } from "@/components/shop/BagSheet";
 import { GiveawayPromoBanner } from "@/components/shop/GiveawayPromoBanner";
+import { SessionOfferPromo } from "@/components/shop/SessionOfferPromo";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SizeSheet } from "@/components/shop/SizeSheet";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </VStack>
           <SizeSheet />
           <BagSheet />
+          <SessionOfferPromo />
           <AbandonSurvey />
         </Providers>
         <JsonLd data={siteJsonLd()} />
