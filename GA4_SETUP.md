@@ -9,10 +9,24 @@ Dean pastes a Measurement ID.
 | Event | When |
 | --- | --- |
 | `page_view` | App Router navigations (GA4 Enhanced Measurement + `@next/third-parties` gtag) |
+| `offer_view` | `/offers/[slug]` lander mounts |
 | `view_item` | Product page (`/poster/[slug]`) mounts |
-| `add_to_cart` | Add to bag (PDP or size sheet) |
+| `select_item` | Size / finish / frame / cover change (does **not** fire `add_to_cart`) |
+| `add_to_cart` | Add to bag (PDP, size sheet, or offer lander) |
 | `begin_checkout` | Checkout page loads with items in the bag |
+| `add_shipping_info` | Shipping address becomes complete |
+| `add_payment_info` | Shopper starts payment |
 | `purchase` | Payment succeeds (inline wallet/card or redirect recover) — once per order id |
+| `checkout_error` | Payment or finalize failure |
+| `checkout_abandon_survey` | Optional leave-checkout survey |
+| `giveaway_view` / `giveaway_submit` | Giveaway page (`traffic_type: giveaway`) |
+
+Commercial events include `traffic_type: commercial`. Offer landers also send `offer_id`.
+
+## Microsoft Clarity (optional)
+
+Set `NEXT_PUBLIC_CLARITY_PROJECT_ID` in `.env.local` / Lightsail `.env` and rebuild.
+Email, address, and payment fields are marked for masking.
 
 ## 1. Create the GA4 property
 

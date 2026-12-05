@@ -35,7 +35,7 @@ import {
   type Poster,
   type SizeId,
 } from "@/data/posters";
-import { trackViewItem } from "@/lib/analytics";
+import { trackSelectItem, trackViewItem } from "@/lib/analytics";
 import { InTheBox } from "./InTheBox";
 import { PdpStallOffer } from "./PdpStallOffer";
 import { ProductGallery } from "./ProductGallery";
@@ -130,7 +130,15 @@ export function ProductView({
     return () => observer.disconnect();
   }, [isMobile]);
 
-  const bumpOptions = () => setOptionChanges(count => count + 1);
+  const bumpOptions = (next?: { sizeId?: SizeId; finishId?: FinishId; frameId?: FrameId }) => {
+    setOptionChanges(count => count + 1);
+    trackSelectItem({
+      posterId: poster.id,
+      sizeId: next?.sizeId ?? sizeId,
+      finishId: next?.finishId ?? finishId,
+      frameId: next?.frameId ?? frameId,
+    });
+  };
 
   const handleAdd = () => addToBag({ posterId: poster.id, sizeId, finishId, frameId, quantity });
 
@@ -188,7 +196,7 @@ export function ProductView({
                       size="sm"
                       onClick={() => {
                         setSizeId("a4");
-                        bumpOptions();
+                        bumpOptions({ sizeId: "a4" });
                       }}
                     />
                     <Button
@@ -197,7 +205,7 @@ export function ProductView({
                       size="sm"
                       onClick={() => {
                         setSizeId("s13x19");
-                        bumpOptions();
+                        bumpOptions({ sizeId: "s13x19" });
                       }}
                     />
                   </HStack>
@@ -207,17 +215,17 @@ export function ProductView({
                     sizeId={sizeId}
                     onSizeChange={id => {
                       setSizeId(id);
-                      bumpOptions();
+                      bumpOptions({ sizeId: id });
                     }}
                     finishId={finishId}
                     onFinishChange={id => {
                       setFinishId(id);
-                      bumpOptions();
+                      bumpOptions({ finishId: id });
                     }}
                     frameId={frameId}
                     onFrameChange={id => {
                       setFrameId(id);
-                      bumpOptions();
+                      bumpOptions({ frameId: id });
                     }}
                     quantity={quantity}
                     onQuantityChange={setQuantity}

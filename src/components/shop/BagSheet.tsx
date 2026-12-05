@@ -34,7 +34,8 @@ export function BagSheet() {
     returningVisible &&
     returningBagEligible(lines) &&
     !(offerClaim?.campaignId === "pdp_stall") &&
-    !(offerClaim?.campaignId === "returning_bag");
+    !(offerClaim?.campaignId === "returning_bag") &&
+    !(offerClaim?.campaignId === "lander_collection");
 
   useEffect(() => {
     if (!isBagOpen) return;

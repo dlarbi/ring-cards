@@ -37,7 +37,13 @@ import {
   type ShippingField,
   type ShippingMethodId,
 } from "@/data/checkout";
-import { trackBeginCheckout, trackPurchase } from "@/lib/analytics";
+import {
+  trackAddPaymentInfo,
+  trackAddShippingInfo,
+  trackBeginCheckout,
+  trackCheckoutError,
+  trackPurchase,
+} from "@/lib/analytics";
 import { formatPrice } from "@/data/posters";
 import { ApplePayCheckout } from "./ApplePay";
 import { OrderSummary } from "./OrderSummary";
@@ -229,17 +235,29 @@ export function CheckoutView() {
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const beganCheckout = useRef(false);
+  const shippedInfo = useRef(false);
+  const paymentInfo = useRef(false);
 
   const activeOffer = address.country === "US" ? offerClaim : null;
   const totals = priceOrder(lines, shippingMethod, { country: address.country, offer: activeOffer });
   const problems = addressProblems(address);
+  const offerId =
+    activeOffer?.campaignId === "lander_collection"
+      ? activeOffer.landerSlug
+      : activeOffer?.campaignId;
 
   useEffect(() => {
     if (!isReady || lines.length === 0 || beganCheckout.current) return;
     beganCheckout.current = true;
     markBeganCheckout();
-    trackBeginCheckout(totals);
-  }, [isReady, lines, totals]);
+    trackBeginCheckout(totals, { offerId });
+  }, [isReady, lines, totals, offerId]);
+
+  useEffect(() => {
+    if (shippedInfo.current || Object.keys(problems).length > 0 || lines.length === 0) return;
+    shippedInfo.current = true;
+    trackAddShippingInfo(totals, { offerId });
+  }, [problems, totals, lines.length, offerId]);
 
   useEffect(() => {
     if (attempts === 0) return;
@@ -254,6 +272,10 @@ export function CheckoutView() {
       return false;
     }
     setPaymentError(null);
+    if (!paymentInfo.current) {
+      paymentInfo.current = true;
+      trackAddPaymentInfo(totals, { offerId });
+    }
     return true;
   };
 
@@ -263,7 +285,7 @@ export function CheckoutView() {
   };
 
   const handlePaid = (order: Order) => {
-    trackPurchase(order);
+    trackPurchase(order, { offerId });
     saveLastOrder(order);
     if (order.offerCampaignId) markOfferRedeemed(order.offerCampaignId);
     setOfferClaim(null);
@@ -277,6 +299,7 @@ export function CheckoutView() {
   const handleError = (message: string) => {
     setPaymentState("failed");
     setPaymentError(message);
+    trackCheckoutError(message, { offerId });
   };
 
   const payment = (

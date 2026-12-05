@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { VStack } from "@astryxdesign/core/Layout";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -8,6 +8,7 @@ import { FormLayout } from "@astryxdesign/core/FormLayout";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { emailProblem } from "@/data/checkout";
 import type { GiveawayEntryResponse } from "@/data/giveaway";
+import { trackGiveawaySubmit, trackGiveawayView } from "@/lib/analytics";
 
 type Phase = "idle" | "submitting" | "ready" | "failed";
 
@@ -16,6 +17,10 @@ export function GiveawayEntry() {
   const [attempted, setAttempted] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [serverMessage, setServerMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    trackGiveawayView();
+  }, []);
 
   const fieldError = attempted ? emailProblem(email) : undefined;
 
@@ -44,6 +49,7 @@ export function GiveawayEntry() {
         setServerMessage(payload.message || "Could not enter. Try again.");
         return;
       }
+      trackGiveawaySubmit();
       setPhase("ready");
       setServerMessage(payload.message);
     } catch {

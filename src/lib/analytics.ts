@@ -16,20 +16,28 @@ import { hasGaMeasurementId } from "./analytics-config";
 
 const PURCHASE_SENT_PREFIX = "ring-cards.ga.purchase.";
 
+export type TrafficType = "commercial" | "giveaway";
+
 type GaItem = {
   item_id: string;
   item_name: string;
   item_category?: string;
   item_variant?: string;
+  item_list_id?: string;
   price: number;
   quantity: number;
+};
+
+type TrackContext = {
+  trafficType?: TrafficType;
+  offerId?: string;
 };
 
 function variantLabel(sizeId: SizeId, finishId: FinishId, frameId: FrameId): string {
   return `${sizeFor(sizeId).label} · ${finishFor(finishId).label} · ${frameFor(frameId).label}`;
 }
 
-function itemFromLine(line: BagLine | OrderLine): GaItem {
+function itemFromLine(line: BagLine | OrderLine, listId?: string): GaItem {
   const poster = posterFor(line.posterId);
   const unitPrice =
     "unitPrice" in line ? line.unitPrice : priceFor(line.sizeId, line.finishId, line.frameId);
@@ -38,8 +46,17 @@ function itemFromLine(line: BagLine | OrderLine): GaItem {
     item_name: poster?.title ?? line.posterId,
     item_category: poster?.series,
     item_variant: variantLabel(line.sizeId, line.finishId, line.frameId),
+    item_list_id: listId,
     price: unitPrice,
     quantity: line.quantity,
+  };
+}
+
+function withContext(params: Record<string, unknown>, context?: TrackContext) {
+  return {
+    ...params,
+    traffic_type: context?.trafficType ?? "commercial",
+    ...(context?.offerId ? { offer_id: context.offerId } : {}),
   };
 }
 
@@ -55,6 +72,7 @@ export function trackViewItemList(list: {
   items: { posterId: string; name: string; price: number }[];
 }) {
   track("view_item_list", {
+    traffic_type: "commercial",
     item_list_id: list.listId,
     item_list_name: list.listName,
     items: list.items.map(item => ({
@@ -65,40 +83,186 @@ export function trackViewItemList(list: {
   });
 }
 
-export function trackViewItem(line: {
-  posterId: string;
-  sizeId: SizeId;
-  finishId: FinishId;
-  frameId: FrameId;
-  quantity?: number;
-}) {
+export function trackViewItem(
+  line: {
+    posterId: string;
+    sizeId: SizeId;
+    finishId: FinishId;
+    frameId: FrameId;
+    quantity?: number;
+  },
+  context?: TrackContext,
+) {
   const item = itemFromLine({ ...line, quantity: line.quantity ?? 1 });
-  track("view_item", {
-    currency: "USD",
-    value: item.price * item.quantity,
-    items: [item],
-  });
+  track(
+    "view_item",
+    withContext(
+      {
+        currency: "USD",
+        value: item.price * item.quantity,
+        items: [item],
+      },
+      context,
+    ),
+  );
 }
 
-export function trackAddToCart(line: BagLine) {
+/** Variant / cover change on a lander or PDP. Does not fire add_to_cart. */
+export function trackSelectItem(
+  line: {
+    posterId: string;
+    sizeId: SizeId;
+    finishId: FinishId;
+    frameId: FrameId;
+  },
+  context?: TrackContext & { listId?: string; listName?: string },
+) {
+  const item = itemFromLine({ ...line, quantity: 1 }, context?.listId);
+  track(
+    "select_item",
+    withContext(
+      {
+        item_list_id: context?.listId,
+        item_list_name: context?.listName,
+        items: [item],
+      },
+      context,
+    ),
+  );
+}
+
+export function trackOfferView(offer: {
+  offerId: string;
+  slug: string;
+  value: number;
+  items: BagLine[];
+}) {
+  track(
+    "offer_view",
+    withContext(
+      {
+        currency: "USD",
+        value: offer.value,
+        offer_slug: offer.slug,
+        items: offer.items.map(line => itemFromLine(line, offer.offerId)),
+      },
+      { trafficType: "commercial", offerId: offer.offerId },
+    ),
+  );
+}
+
+export function trackAddToCart(line: BagLine, context?: TrackContext) {
   const item = itemFromLine(line);
-  track("add_to_cart", {
-    currency: "USD",
-    value: item.price * item.quantity,
-    items: [item],
-  });
+  track(
+    "add_to_cart",
+    withContext(
+      {
+        currency: "USD",
+        value: item.price * item.quantity,
+        items: [item],
+      },
+      context,
+    ),
+  );
 }
 
-export function trackBeginCheckout(totals: OrderTotals) {
-  track("begin_checkout", {
-    currency: "USD",
-    value: totals.total,
-    items: totals.lines.map(itemFromLine),
-  });
+export function trackAddToCartLines(lines: BagLine[], value: number, context?: TrackContext) {
+  track(
+    "add_to_cart",
+    withContext(
+      {
+        currency: "USD",
+        value,
+        items: lines.map(line => itemFromLine(line, context?.offerId)),
+      },
+      context,
+    ),
+  );
+}
+
+export function trackBeginCheckout(totals: OrderTotals, context?: TrackContext) {
+  track(
+    "begin_checkout",
+    withContext(
+      {
+        currency: "USD",
+        value: totals.total,
+        items: totals.lines.map(line => itemFromLine(line)),
+      },
+      context,
+    ),
+  );
+}
+
+export function trackAddShippingInfo(totals: OrderTotals, context?: TrackContext) {
+  track(
+    "add_shipping_info",
+    withContext(
+      {
+        currency: "USD",
+        value: totals.total,
+        shipping_tier: "standard",
+        items: totals.lines.map(line => itemFromLine(line)),
+      },
+      context,
+    ),
+  );
+}
+
+export function trackAddPaymentInfo(totals: OrderTotals, context?: TrackContext) {
+  track(
+    "add_payment_info",
+    withContext(
+      {
+        currency: "USD",
+        value: totals.total,
+        payment_type: "card",
+        items: totals.lines.map(line => itemFromLine(line)),
+      },
+      context,
+    ),
+  );
+}
+
+export function trackCheckoutError(message: string, context?: TrackContext) {
+  track(
+    "checkout_error",
+    withContext(
+      {
+        error_message: message.slice(0, 120),
+      },
+      context,
+    ),
+  );
+}
+
+export function trackAbandonSurvey(payload: {
+  reason: string;
+  offerId?: string;
+  path?: string;
+}) {
+  track(
+    "checkout_abandon_survey",
+    withContext(
+      {
+        abandon_reason: payload.reason,
+        page_path: payload.path,
+      },
+      { trafficType: "commercial", offerId: payload.offerId },
+    ),
+  );
+}
+
+export function trackGiveawayView() {
+  track("giveaway_view", { traffic_type: "giveaway" });
+}
+
+export function trackGiveawaySubmit() {
+  track("giveaway_submit", { traffic_type: "giveaway" });
 }
 
 /** Fires once per order id per browser tab (covers inline pay + redirect recover). */
-export function trackPurchase(order: Order) {
+export function trackPurchase(order: Order, context?: TrackContext) {
   if (!hasGaMeasurementId() || typeof window === "undefined") return;
   try {
     const key = `${PURCHASE_SENT_PREFIX}${order.id}`;
@@ -107,11 +271,17 @@ export function trackPurchase(order: Order) {
   } catch {
     // Private browsing may refuse storage; still send once this call.
   }
-  track("purchase", {
-    transaction_id: order.id,
-    currency: "USD",
-    value: order.total,
-    shipping: order.shipping + order.handling,
-    items: order.lines.map(itemFromLine),
-  });
+  track(
+    "purchase",
+    withContext(
+      {
+        transaction_id: order.id,
+        currency: "USD",
+        value: order.total,
+        shipping: order.shipping + order.handling,
+        items: order.lines.map(line => itemFromLine(line)),
+      },
+      context,
+    ),
+  );
 }

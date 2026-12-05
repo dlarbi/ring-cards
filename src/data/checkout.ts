@@ -13,7 +13,7 @@ import {
   type SizeId,
 } from "./posters";
 import { migrateSizeId } from "./legacy";
-import type { OfferCampaignId, OfferClaim } from "./offers";
+import { bagMatchesCollectionLander, offerLineFingerprint, type OfferCampaignId, type OfferClaim } from "./offers";
 
 export const MAX_QUANTITY = 10;
 
@@ -210,10 +210,6 @@ type PriceOrderOptions = {
   offer?: OfferClaim | null;
 };
 
-function lineFingerprint(line: Pick<BagLine, "posterId" | "sizeId" | "finishId" | "frameId">): string {
-  return `${line.posterId}|${line.sizeId}|${line.finishId}|${line.frameId}`;
-}
-
 /**
  * Prices a bag from the catalog, so the page and the payment routes agree on every total.
  * Shipping follows destination country. At most one merchandise offer may apply.
@@ -242,10 +238,17 @@ export function priceOrder(
 
   let discount = 0;
   let offerCampaignId: OfferCampaignId | undefined;
-  if (offer) {
+  if (offer?.campaignId === "lander_collection" && offer.landerSlug) {
+    if (bagMatchesCollectionLander(priced, offer.landerSlug) && offer.discountCents > 0) {
+      const dollars = offer.discountCents / 100;
+      priced[0].discount = dollars;
+      discount = dollars;
+      offerCampaignId = offer.campaignId;
+    }
+  } else if (offer) {
     const match = priced.find(
       line =>
-        lineFingerprint(line) === offer.lineFingerprint &&
+        offerLineFingerprint(line) === offer.lineFingerprint &&
         line.quantity === 1 &&
         line.finishId === "classic" &&
         line.frameId === "unframed" &&
