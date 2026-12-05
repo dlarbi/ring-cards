@@ -1,9 +1,11 @@
+import type { LanderSlug } from "@/data/landers";
 import type { OfferCampaignId, OfferLine } from "@/data/offers";
 import { issueOfferQuote } from "@/data/offers-server";
 
 type QuoteBody = {
   campaignId?: OfferCampaignId;
   line?: Partial<OfferLine>;
+  landerSlug?: LanderSlug;
 };
 
 /**
@@ -19,10 +21,25 @@ export async function POST(request: Request) {
   }
 
   const campaignId = body.campaignId;
-  const line = body.line;
+  if (campaignId === "lander_collection") {
+    const result = issueOfferQuote({
+      campaignId,
+      landerSlug: body.landerSlug,
+    });
+    if (!result.ok) {
+      return Response.json(
+        { status: "failed", message: result.message, blockedReason: result.blockedReason },
+        { status: 400 },
+      );
+    }
+    return Response.json({ status: "ready", claim: result.claim });
+  }
+
   if (campaignId !== "pdp_stall" && campaignId !== "returning_bag") {
     return Response.json({ status: "failed", message: "Unknown offer." }, { status: 400 });
   }
+
+  const line = body.line;
   if (
     !line ||
     typeof line.posterId !== "string" ||

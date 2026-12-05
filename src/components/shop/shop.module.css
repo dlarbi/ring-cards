@@ -505,6 +505,76 @@
   }
 }
 
+/* ── Offer landers ──────────────────────────────────────── */
+.offerLander {
+  align-items: start;
+  border-block-end: var(--border-width) solid var(--color-text-primary);
+  background:
+    radial-gradient(
+      100% 60% at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 18%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 50% at 0% 100%,
+      color-mix(in srgb, var(--color-info) 14%, transparent),
+      transparent 50%
+    ),
+    var(--color-background-body);
+}
+
+.offerCopy {
+  min-width: 0;
+}
+
+.offerLander .wordmark {
+  font-size: clamp(2.75rem, 12vw, 6.5rem);
+}
+
+.offerStage {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
+}
+
+.offerHeroFrame {
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-2) var(--spacing-2) 0 var(--color-text-primary);
+  overflow: clip;
+}
+
+.offerHeroImage {
+  object-fit: cover;
+}
+
+.offerCoverSelected {
+  outline: var(--border-width-lg, 3px) solid var(--color-accent);
+  outline-offset: var(--spacing-1);
+}
+
+.offerThumbButton {
+  all: unset;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+@media (min-width: 700px) {
+  .offerCopy {
+    order: -1;
+  }
+
+  .offerStage {
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offerStage {
+    animation: none;
+  }
+}
+
 /* ── Product page ───────────────────────────────────────── */
 .productFrame {
   cursor: zoom-in;

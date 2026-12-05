@@ -1,3 +1,4 @@
+import { collectionBagFingerprint, landerFor, type LanderSlug } from "./landers";
 import { migrateSizeId } from "./legacy";
 import {
   formatPrice,
@@ -8,7 +9,7 @@ import {
   type SizeId,
 } from "./posters";
 
-export type OfferCampaignId = "pdp_stall" | "returning_bag";
+export type OfferCampaignId = "pdp_stall" | "returning_bag" | "lander_collection";
 
 export const PDP_STALL_DISCOUNT_CENTS = 200;
 export const RETURNING_BAG_DISCOUNT_CENTS = 300;
@@ -32,6 +33,10 @@ export type OfferClaim = {
   expiresAt: number;
   /** HMAC over the claim fields so checkout can trust the quote. */
   token: string;
+  /** Collection lander: every required poster id (qty 1 each). */
+  posterIds?: string[];
+  /** Lander slug for attribution when campaign is lander_collection. */
+  landerSlug?: LanderSlug;
 };
 
 export type OfferLine = {
@@ -55,16 +60,48 @@ function isPilotVariant(line: Pick<OfferLine, "sizeId" | "finishId" | "frameId">
   return line.finishId === "classic" && line.frameId === "unframed" && PILOT_SIZES.includes(line.sizeId);
 }
 
-export function discountCentsFor(campaignId: OfferCampaignId): number {
-  return campaignId === "pdp_stall" ? PDP_STALL_DISCOUNT_CENTS : RETURNING_BAG_DISCOUNT_CENTS;
+export function discountCentsFor(campaignId: OfferCampaignId, landerSlug?: LanderSlug): number {
+  if (campaignId === "pdp_stall") return PDP_STALL_DISCOUNT_CENTS;
+  if (campaignId === "returning_bag") return RETURNING_BAG_DISCOUNT_CENTS;
+  if (campaignId === "lander_collection" && landerSlug) {
+    return landerFor(landerSlug)?.discountCents ?? 0;
+  }
+  return 0;
 }
 
 /** Whether this line may carry the named campaign (variant rules only). */
 export function lineEligibleForCampaign(campaignId: OfferCampaignId, line: OfferLine): boolean {
+  if (campaignId === "lander_collection") return false;
   if (line.quantity !== 1) return false;
   if (!isPilotVariant(line)) return false;
   if (campaignId === "returning_bag" && line.sizeId !== "s13x19") return false;
   return true;
+}
+
+/** Whether a bag matches a collection lander (exact posters, qty 1 each, fixed variant). */
+export function bagMatchesCollectionLander(
+  lines: readonly OfferLine[],
+  landerSlug: LanderSlug,
+): boolean {
+  const lander = landerFor(landerSlug);
+  if (!lander || lander.kind !== "collection") return false;
+  if (lines.length !== lander.posterIds.length) return false;
+  const needed = new Set(lander.posterIds);
+  for (const line of lines) {
+    if (!needed.has(line.posterId)) return false;
+    if (line.sizeId !== lander.sizeId || line.finishId !== lander.finishId || line.frameId !== lander.frameId) {
+      return false;
+    }
+    if (line.quantity !== 1) return false;
+    needed.delete(line.posterId);
+  }
+  return needed.size === 0;
+}
+
+export function collectionClaimFingerprint(landerSlug: LanderSlug): string | null {
+  const lander = landerFor(landerSlug);
+  if (!lander || lander.kind !== "collection") return null;
+  return collectionBagFingerprint(lander.posterIds, lander.sizeId, lander.finishId, lander.frameId);
 }
 
 /** US list print minus merchandise discount (shipping applied by priceOrder). */
@@ -79,6 +116,15 @@ export function offeredPrintTotal(
 
 /** Short PDP / bag copy for a live offer (US delivered = print after discount on pilot sizes). */
 export function offerCopy(campaignId: OfferCampaignId, sizeId: SizeId): { headline: string; detail: string; cta: string } {
+  if (campaignId === "lander_collection") {
+    const lander = landerFor("three-classic");
+    return {
+      headline: lander?.headline ?? "Collection offer",
+      detail: lander?.shippingBlurb ?? "",
+      cta: lander?.cta ?? "Add the set",
+    };
+  }
+
   const discount = discountCentsFor(campaignId) / 100;
   const sizeLabel = sizeFor(sizeId).label;
   const after = offeredPrintTotal(sizeId, "classic", "unframed", discountCentsFor(campaignId));

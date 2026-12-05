@@ -3,8 +3,10 @@ import "@fontsource/kanit/900.css";
 import "@fontsource/kanit/800-italic.css";
 import "@fontsource/kanit/900-italic.css";
 import { VStack } from "@astryxdesign/core/Layout";
+import { ClarityScripts } from "@/components/analytics/ClarityScripts";
 import { GaScripts } from "@/components/analytics/GaScripts";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AbandonSurvey } from "@/components/shop/AbandonSurvey";
 import { BagSheet } from "@/components/shop/BagSheet";
 import { GiveawayPromoBanner } from "@/components/shop/GiveawayPromoBanner";
 import { SiteFooter } from "@/components/shop/SiteFooter";
@@ -61,9 +63,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </VStack>
           <SizeSheet />
           <BagSheet />
+          <AbandonSurvey />
         </Providers>
         <JsonLd data={siteJsonLd()} />
         <GaScripts />
+        <ClarityScripts />
       </body>
     </html>
   );

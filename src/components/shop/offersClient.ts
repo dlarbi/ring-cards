@@ -125,6 +125,19 @@ export async function requestOfferQuote(
   return result.claim;
 }
 
+/** Signed quote for a collection lander (multi-line bag, fixed merchandise total). */
+export async function requestCollectionLanderQuote(landerSlug: string): Promise<OfferClaim | null> {
+  const response = await fetch("/api/offers/quote", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ campaignId: "lander_collection", landerSlug }),
+  });
+  const result = (await response.json()) as { status: string; claim?: OfferClaim };
+  if (result.status !== "ready" || !result.claim) return null;
+  saveActiveOfferClaim(result.claim);
+  return result.claim;
+}
+
 /** Remember a one-line Classic unframed 13 × 19 bag when the sheet closes without checkout. */
 export function noteBagLeave(lines: readonly BagLine[], beganCheckout: boolean) {
   if (beganCheckout || lines.length !== 1) {

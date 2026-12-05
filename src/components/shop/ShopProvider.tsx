@@ -28,6 +28,7 @@ type BagState = { lines: BagLine[]; isLoaded: boolean };
 type BagAction =
   | { type: "load"; lines: BagLine[] }
   | { type: "add"; line: BagLine }
+  | { type: "replace"; lines: BagLine[] }
   | { type: "set"; key: LineKey; quantity: number }
   | { type: "remove"; key: LineKey }
   | { type: "clear" };
@@ -49,6 +50,8 @@ function linesReducer(lines: BagLine[], action: Exclude<BagAction, { type: "load
         line === existing ? { ...line, quantity: clampQuantity(line.quantity + quantity) } : line,
       );
     }
+    case "replace":
+      return action.lines.map(line => normalizeBagLine({ ...line, quantity: clampQuantity(line.quantity) }));
     case "set":
       return lines.map(line =>
         sameLine(line, action.key) ? { ...line, quantity: clampQuantity(action.quantity) } : line,
@@ -107,6 +110,8 @@ type ShopContextValue = {
   itemCount: number;
   subtotal: number;
   addToBag: (line: BagLine) => void;
+  /** Replace the whole bag in one update (collection landers). */
+  replaceBag: (lines: BagLine[]) => void;
   setQuantity: (key: LineKey, quantity: number) => void;
   removeFromBag: (key: LineKey) => void;
   clearBag: () => void;
@@ -144,6 +149,24 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!offerClaim) return;
+    if (offerClaim.campaignId === "lander_collection" && offerClaim.landerSlug) {
+      const needed = new Set(offerClaim.posterIds ?? []);
+      const stillMatches =
+        lines.length === needed.size &&
+        lines.every(
+          line =>
+            needed.has(line.posterId) &&
+            line.sizeId === offerClaim.sizeId &&
+            line.finishId === offerClaim.finishId &&
+            line.frameId === offerClaim.frameId &&
+            line.quantity === 1,
+        );
+      if (!stillMatches) {
+        setOfferClaimState(null);
+        clearActiveOfferClaim();
+      }
+      return;
+    }
     const stillMatches = lines.some(
       line =>
         line.posterId === offerClaim.posterId &&
@@ -174,6 +197,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   );
 
   const addToBag = useCallback((line: BagLine) => dispatch({ type: "add", line: normalizeBagLine(line) }), []);
+  const replaceBag = useCallback((next: BagLine[]) => dispatch({ type: "replace", lines: next }), []);
   const setQuantity = useCallback((key: LineKey, quantity: number) => dispatch({ type: "set", key, quantity }), []);
   const removeFromBag = useCallback((key: LineKey) => dispatch({ type: "remove", key }), []);
   const clearBag = useCallback(() => {
@@ -190,6 +214,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       itemCount: lines.reduce((total, line) => total + line.quantity, 0),
       subtotal: lines.reduce((total, line) => total + priceFor(line.sizeId, line.finishId, line.frameId) * line.quantity, 0),
       addToBag,
+      replaceBag,
       setQuantity,
       removeFromBag,
       clearBag,
@@ -205,6 +230,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       isLoaded,
       lines,
       addToBag,
+      replaceBag,
       setQuantity,
       removeFromBag,
       clearBag,
