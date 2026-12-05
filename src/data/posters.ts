@@ -183,6 +183,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: phetsakJoFramed,
     framedImagePath: "/posters/framed/phetsak-jo-1986.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with Phetsak in blue trunks and Jo Muangchon in red trunks.",
+    onHero: false,
   },
   {
     id: "six-four-1993",
@@ -219,6 +220,7 @@ export const POSTERS: readonly Poster[] = [
     framedImage: saengsakJaorueanFramed,
     framedImagePath: "/posters/framed/saengsak-jaoruean-1993.jpg",
     alt: "Original vintage-inspired pink fight-magazine artwork with Saengsak and Jaoruean in garlands either side of a golden Buddha.",
+    onHero: false,
   },
   {
     id: "fighter-195",
@@ -313,7 +315,6 @@ export const POSTERS: readonly Poster[] = [
     framedImage: championGreenFramed,
     framedImagePath: "/posters/framed/champion-green.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a belted champion in blue trunks on a green ground with rainbow arcs and a fight inset.",
-    onHero: false,
   },
   {
     id: "ring-shot-94",
@@ -351,7 +352,6 @@ export const POSTERS: readonly Poster[] = [
     framedImage: champMuay162Framed,
     framedImagePath: "/posters/framed/champ-muay-162.jpg",
     alt: "Original vintage-inspired fight-magazine artwork with a gym crew, a belted champion in red gloves, and a knee-strike inset.",
-    onHero: false,
   },
   {
     id: "yod-muay-186",
