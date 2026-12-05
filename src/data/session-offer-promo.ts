@@ -3,28 +3,32 @@ import { LANDERS, landerPath, type LanderConfig, type LanderSlug } from "./lande
 /** SessionStorage: which Phase 2 offer this tab promotes. */
 export const SESSION_OFFER_PROMO_SLUG_KEY = "ring-cards.session-offer-promo.slug.v1";
 
-/** SessionStorage: user dismissed the sticky bar for this tab. */
+/** SessionStorage: user dismissed the session offer card for this tab. */
 export const SESSION_OFFER_PROMO_DISMISS_KEY = "ring-cards.session-offer-promo.dismissed.v1";
 
 export type SessionOfferPromoCopy = {
   slug: LanderSlug;
   offerId: string;
   href: string;
+  eyebrow: string;
   title: string;
   cta: string;
 };
 
-const PROMO_COPY: Record<LanderSlug, { title: string; cta: string }> = {
+const PROMO_COPY: Record<LanderSlug, { eyebrow: string; title: string; cta: string }> = {
   "13x19-classic": {
-    title: "Ring Cards offer: 13 × 19″ Classic for $24.99",
+    eyebrow: "Ring Cards offer",
+    title: "13 × 19″ Classic for $24.99",
     cta: "Shop the print",
   },
   "13x19-premium-framed": {
-    title: "Ring Cards offer: Premium framed 13 × 19″ for $59.99",
+    eyebrow: "Ring Cards offer",
+    title: "Premium framed 13 × 19″ for $59.99",
     cta: "Shop framed",
   },
   "three-classic": {
-    title: "Ring Cards offer: three Classic covers for $59",
+    eyebrow: "Ring Cards offer",
+    title: "Three Classic covers for $59",
     cta: "Shop the set",
   },
 };
@@ -35,6 +39,7 @@ export function sessionOfferPromoFor(lander: LanderConfig): SessionOfferPromoCop
     slug: lander.slug,
     offerId: lander.offerId,
     href: landerPath(lander),
+    eyebrow: copy.eyebrow,
     title: copy.title,
     cta: copy.cta,
   };

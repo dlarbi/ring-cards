@@ -608,24 +608,50 @@
   }
 }
 
-/* Sitewide Phase 2 offer bar: bottom sticky, opposite the top giveaway strip.
-   On phone PDPs, --sticky-buy-height lifts it above the Add to bag bar. */
+/* Sitewide Phase 2 offer card: floating accent slab (stacked copy + CTA), not a
+   full-bleed strip. Distinct from the top giveaway Banner (info blue). Phone PDPs
+   lift it above the Add to bag bar via --sticky-buy-height. */
 .sessionOfferPromo {
+  --session-offer-gap: var(--spacing-3);
+  --session-offer-safe-bottom: env(safe-area-inset-bottom, 0px);
   position: fixed;
-  inset-inline: 0;
-  inset-block-end: var(--sticky-buy-height, 0px);
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inset-block-end: calc(
+    var(--sticky-buy-height, 0px) + var(--session-offer-gap) + var(--session-offer-safe-bottom)
+  );
   z-index: 25;
-  margin: 0;
-  padding-block-end: env(safe-area-inset-bottom);
-  background-color: var(--color-background-body);
-  border-block-start: var(--border-width) solid var(--color-text-primary);
-  box-shadow: var(--spacing-1) calc(var(--spacing-1) * -1) 0 var(--color-text-primary);
+  width: min(20rem, calc(100% - var(--spacing-10)));
+  margin-inline: auto;
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
   animation: fadeUp var(--duration-medium) var(--ease-entrance) both;
 }
 
-/* Sticky buy owns the home-indicator inset; drop the offer's when stacked. */
+.sessionOfferEyebrow {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sessionOfferDismiss {
+  color: var(--color-on-accent);
+  flex: none;
+}
+
+/* Sticky buy owns the home-indicator inset; drop the card's safe-area when stacked. */
 :global(html[data-pdp-sticky-buy="1"]) .sessionOfferPromo {
-  padding-block-end: 0;
+  --session-offer-safe-bottom: 0px;
+}
+
+@media (min-width: 700px) {
+  .sessionOfferPromo {
+    inset-inline-start: auto;
+    inset-inline-end: var(--spacing-5);
+    margin-inline: 0;
+    width: 22rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
