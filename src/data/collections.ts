@@ -114,9 +114,9 @@ export const COLLECTIONS: readonly Collection[] = [
     title: "Framed Muay Thai Posters",
     h1: "Framed Muay Thai posters",
     intro:
-      "Seventeen vintage-inspired fight-magazine covers in a black wood frame, ready to hang. Each tile opens the 13 × 19″ Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
+      "Eighteen vintage-inspired fight-magazine covers in a black wood frame, ready to hang. Each tile opens the 13 × 19″ Classic framed option; every cover is also available from A4 through 30 × 40″ in both finishes.",
     description:
-      "Shop framed vintage-inspired Muay Thai posters: black wood frames, ready to hang, seventeen original fight-magazine cover designs from Ring Cards.",
+      "Shop framed vintage-inspired Muay Thai posters: black wood frames, ready to hang, eighteen original fight-magazine cover designs from Ring Cards.",
     tileVariantKey: "s13x19-classic-framed",
     tilePriceLabel: `13 × 19″ framed from ${formatPrice(priceFor("s13x19", DEFAULT_FINISH, "framed"))}`,
   },
@@ -137,7 +137,7 @@ export const COLLECTIONS: readonly Collection[] = [
           [
             "Training at home? Eight covers whose copy already names a home gym, bag-work wall, or training corner are on ",
             { href: HOME_GYM_PATH, label: "Muay Thai home gym posters" },
-            ", with the live wall photos from the gallery. This page keeps A1 and 30 × 40″ for all seventeen covers.",
+            ", with the live wall photos from the gallery. This page keeps A1 and 30 × 40″ for all eighteen covers.",
           ],
         ],
       },
@@ -147,7 +147,7 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: GIFTS_SLUG,
     title: "Muay Thai Gifts",
     h1: "Muay Thai gifts",
-    intro: `Smaller sizes for a desk or shelf, or to give as a gift: A4 and 13 × 19″ unframed prints of the same seventeen covers. Delivered within ${DELIVERY_MAX_DAYS} days of ordering; 30-day returns on every print.`,
+    intro: `Smaller sizes for a desk or shelf, or to give as a gift: A4 and 13 × 19″ unframed prints of the same eighteen covers. Delivered within ${DELIVERY_MAX_DAYS} days of ordering; 30-day returns on every print.`,
     description: `Muay Thai gifts: vintage-inspired fight poster prints in A4 and 13 × 19″, framed or unframed, with delivery within ${DELIVERY_MAX_DAYS} days and 30-day returns.`,
     tileVariantKey: "s13x19-classic-unframed",
     tilePriceLabel: `A4 from ${formatPrice(priceFor("a4", DEFAULT_FINISH, "unframed"))} · 13 × 19″ from ${formatPrice(priceFor("s13x19", DEFAULT_FINISH, "unframed"))}`,
@@ -263,7 +263,7 @@ export const COLLECTIONS: readonly Collection[] = [
         heading: "More ways to shop",
         paragraphs: [
           [
-            "The five tiles are the covers on the home page. For all seventeen, open the ",
+            "The five tiles are the covers on the home page. For all eighteen, open the ",
             { href: `/collections/${GIFTS_SLUG}`, label: "Muay Thai gifts" },
             " collection. Framed options are in ",
             { href: "/collections/framed-muay-thai-posters", label: "framed Muay Thai posters" },
@@ -356,7 +356,7 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: "muay-thai-home-gym-posters",
     title: "Muay Thai Home Gym Posters",
     h1: "Muay Thai home gym posters",
-    intro: `Eight covers whose product copy already names a home gym, training corner, bag-work wall, or heavy bag. Tiles open the A2 Classic unframed option (${a2.metric}, ${a2.imperial}) at ${formatPrice(a2ClassicUnframed)}. The gym wall art collection keeps A1 and 30 × 40″ for all seventeen covers.`,
+    intro: `Eight covers whose product copy already names a home gym, training corner, bag-work wall, or heavy bag. Tiles open the A2 Classic unframed option (${a2.metric}, ${a2.imperial}) at ${formatPrice(a2ClassicUnframed)}. The gym wall art collection keeps A1 and 30 × 40″ for all eighteen covers.`,
     description:
       "Muay Thai home gym posters: eight vintage-inspired fight-magazine covers for a training corner or bag-work wall, with real framed wall photos from Ring Cards.",
     tileVariantKey: "a2-classic-unframed",
