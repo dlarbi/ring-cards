@@ -7,6 +7,7 @@ import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg";
 import saranyodSaransak from "../../public/posters/05-fighter-195.jpg";
 import kickwave91 from "../../public/posters/14-kickwave-91.jpg";
+import samsonRoiEt from "../../public/posters/17-samson-roi-et.jpg";
 import dualFighters from "../../public/posters/06-dual-fighters-orange-green.jpg";
 import championGreen from "../../public/posters/07-champion-green.jpg";
 import ringShot94 from "../../public/posters/16-ring-shot-94.jpg";
@@ -23,6 +24,7 @@ import sixFourFramed from "../../public/posters/framed/six-four-1993.jpg";
 import saengsakJaorueanFramed from "../../public/posters/framed/saengsak-jaoruean-1993.jpg";
 import fighter195Framed from "../../public/posters/framed/fighter-195.jpg";
 import kickwave91Framed from "../../public/posters/framed/kickwave-91.jpg";
+import samsonRoiEtFramed from "../../public/posters/framed/samson-roi-et.jpg";
 import dualFightersFramed from "../../public/posters/framed/dual-fighters.jpg";
 import championGreenFramed from "../../public/posters/framed/champion-green.jpg";
 import ringShot94Framed from "../../public/posters/framed/ring-shot-94.jpg";
@@ -257,8 +259,27 @@ export const POSTERS: readonly Poster[] = [
     onHero: false,
   },
   {
-    id: "dual-fighters",
+    id: "samson-roi-et",
     number: "No. 08",
+    series: "Magazine cover",
+    title: "Samson Roi Et",
+    thai: "ฉบับที่ 619",
+    place: "Roi Et, Thailand",
+    date: "Issue 619",
+    blurb:
+      "Original vintage-inspired artwork styled as issue 619: Samson Roi Et stands in the ring in red trunks and black gloves with a floral garland, and a knee-strike inset sits beside him.",
+    description:
+      "Vintage-inspired artwork in the look of a Thai fight weekly: Samson Roi Et faces the camera between the ropes on issue 619, red trunks, black gloves, and a floral garland, with a knee exchange inset. Order from A4 to 30 × 40″, framed in black wood or unframed; the single-fighter portrait suits a hallway or living-room wall.",
+    image: samsonRoiEt,
+    imagePath: "/posters/17-samson-roi-et.jpg",
+    framedImage: samsonRoiEtFramed,
+    framedImagePath: "/posters/framed/samson-roi-et.jpg",
+    alt: "Original vintage-inspired fight-magazine artwork of Samson Roi Et in red trunks and a floral garland in the ring, with a knee-strike inset.",
+    onHero: false,
+  },
+  {
+    id: "dual-fighters",
+    number: "No. 09",
     series: "Magazine cover",
     title: "Main Event",
     thai: "คู่เอก",
@@ -277,7 +298,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "champion-green",
-    number: "No. 09",
+    number: "No. 10",
     series: "Magazine cover",
     title: "The Champion",
     thai: "ยอดมวย",
@@ -296,7 +317,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "ring-shot-94",
-    number: "No. 10",
+    number: "No. 11",
     series: "Magazine cover",
     title: "Isan High Kick",
     thai: "ฉบับที่ 12",
@@ -315,7 +336,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "champ-muay-162",
-    number: "No. 11",
+    number: "No. 12",
     series: "Magazine cover",
     title: "Camp & Champion",
     thai: "ฉบับที่ 162",
@@ -334,7 +355,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "yod-muay-186",
-    number: "No. 12",
+    number: "No. 13",
     series: "Magazine cover",
     title: "Knee & Camp",
     thai: "ฉบับที่ 186",
@@ -353,7 +374,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "muay-thai-28",
-    number: "No. 13",
+    number: "No. 14",
     series: "Magazine cover",
     title: "Training Portrait",
     thai: "ฉบับที่ 28",
@@ -372,7 +393,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "champ-23",
-    number: "No. 14",
+    number: "No. 15",
     series: "Magazine cover",
     title: "Belt & Exchange",
     thai: "ฉบับที่ 23",
@@ -391,7 +412,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "muay-thai-158",
-    number: "No. 15",
+    number: "No. 16",
     series: "Magazine cover",
     title: "Green Belt Champion",
     thai: "ฉบับที่ 158",
@@ -410,7 +431,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "phap-muay-32",
-    number: "No. 16",
+    number: "No. 17",
     series: "Magazine cover",
     title: "Champions & Trophy",
     thai: "ฉบับที่ 32",

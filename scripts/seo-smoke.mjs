@@ -486,7 +486,7 @@ check("/sitemap.xml leaves out checkout", !pageUrls.some(url => pathOf(url).star
 // Pages in the sitemap
 const otherUrls = pageUrls.filter(url => !posterUrls.includes(url));
 /** One new catalog poster kept inside the five-poster sample so regression reuses it (no extra request). */
-const NEW_POSTER_SAMPLE_PATH = "/poster/kickline-91";
+const NEW_POSTER_SAMPLE_PATH = "/poster/samson-roi-et";
 const newPosterSampleUrl = `${SITE_URL}${NEW_POSTER_SAMPLE_PATH}`;
 let checkedPosterUrls = sample(posterUrls, LIMITS.posters);
 if (isSampled && posterUrls.includes(newPosterSampleUrl) && !checkedPosterUrls.includes(newPosterSampleUrl)) {

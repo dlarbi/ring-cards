@@ -1,6 +1,6 @@
 # Cover sources
 
-The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/`, `media/new-covers/`, `media/new-covers-2026-12-03/`, and `media/kickline-91/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Covers with `onHero: false` are catalog/PDP only — omitted from the home splash wall (`HERO_POSTERS`). Covers 08–13 are copied unchanged from `media/new-covers/`; covers 14 and 16 and their framed product photos are copied unchanged from `media/new-covers-2026-12-03/` into `public/posters/` and `public/posters/framed/` for the PDP and feeds. Cover 15 (`kickline-91`) reclaims the retired Knee Strike / `ring-hit-94` file slot; `/poster/ring-hit-94` still permanently redirects to the gifts collection. The Kickline cover is copied unchanged from `media/kickline-91/cover.jpg`; its framed product photo is composited into the same lifestyle frame used for covers 14 and 16.
+The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/`, `media/new-covers/`, `media/new-covers-2026-12-03/`, `media/kickline-91/`, and `media/samson-roi-et/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Covers with `onHero: false` are catalog/PDP only — omitted from the home splash wall (`HERO_POSTERS`). Covers 08–13 are copied unchanged from `media/new-covers/`; covers 14 and 16 and their framed product photos are copied unchanged from `media/new-covers-2026-12-03/` into `public/posters/` and `public/posters/framed/` for the PDP and feeds. Cover 15 (`kickline-91`) reclaims the retired Knee Strike / `ring-hit-94` file slot; `/poster/ring-hit-94` still permanently redirects to the gifts collection. The Kickline and Samson Roi Et covers are copied unchanged from their store folders; their framed product photos are composited into the same lifestyle frame used for covers 14 and 16.
 
 | File | Product | Page | Pixels |
 | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/`, `med
 | `14-kickwave-91.jpg` | Petchudon Victory | `/poster/kickwave-91` | 1086 × 1448 |
 | `15-kickline-91.jpg` | Kickline 91 | `/poster/kickline-91` | 1086 × 1448 |
 | `16-ring-shot-94.jpg` | Isan High Kick | `/poster/ring-shot-94` | 1084 × 1451 |
+| `17-samson-roi-et.jpg` | Samson Roi Et | `/poster/samson-roi-et` | 1062 × 1480 |
 
 Covers 01–04 and 06–07 are copied unchanged (07 converted PNG→JPEG quality 92). Cover 05 arrived as an 851 × 1847 phone screenshot; it is cropped to the cover itself (rows 310–1495, full width), dropping the black bars above and below. Its art prints no year, so the shop gives its date as printed, Friday 25 November. Cover 06’s art prints คู่เอก (main event) with no year, so the shop titles it Main Event. Cover 07’s art prints no year; the shop titles it The Champion (ยอดมวย).
 
