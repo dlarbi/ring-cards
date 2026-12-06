@@ -32,13 +32,14 @@ const REQUEST_LIMIT = 38;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
- * One A4 Classic unframed and one 13 × 19″ Classic framed: 14.99 + 49.99, US shipping $0 → 6498 cents.
- * Bridge until live catches the A2 framed drop (tip 71.99 / live still 109.99); equal on live and tip.
+ * Two A4 Classic unframed: 14.99 × 2, US shipping $0 → 2998 cents.
+ * Bridge across the shipping/price cut: live still frees A4 + 13×19 (any frame) while tip
+ * frees only A4 unframed and cuts other unframed print prices; this bag totals the same.
  */
 const INTENT_ORDER = {
   lines: [
     { posterId: "dual-fighters", sizeId: "a4", finishId: "classic", frameId: "unframed", quantity: 1 },
-    { posterId: "champion-green", sizeId: "s13x19", finishId: "classic", frameId: "framed", quantity: 1 },
+    { posterId: "champion-green", sizeId: "a4", finishId: "classic", frameId: "unframed", quantity: 1 },
   ],
   shippingMethod: "standard",
   address: {
@@ -52,7 +53,7 @@ const INTENT_ORDER = {
     country: "US",
   },
 };
-const INTENT_AMOUNT_CENTS = 6498;
+const INTENT_AMOUNT_CENTS = 2998;
 
 const USAGE = "Usage: node scripts/stripe-ga-smoke.mjs [baseUrl] [--static-dir=<path>] [--skip-intent] [--max-requests=N]";
 const args = process.argv.slice(2);
@@ -183,7 +184,7 @@ if (skipIntent) {
     body.status === "ready" ? String(intent.status) : `${intent.status} ${withoutKeys(body.message)}`.trim(),
   );
   check(
-    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A4 unframed + 13×19 framed, US shipping $0)`,
+    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (two A4 Classic unframed, US shipping $0)`,
     body.amount === INTENT_AMOUNT_CENTS,
     `${Number(body.amount) || 0} cents`,
   );

@@ -14,7 +14,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowRightIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
-import { FREE_US_SHIPPING_SIZES } from "@/data/checkout";
+import { isFreeUsShipping } from "@/data/checkout";
 import {
   DEFAULT_FINISH,
   DEFAULT_FRAME,
@@ -71,7 +71,7 @@ export function SizeSheet() {
   };
 
   const printPrice = priceFor(sizeId, finishId, frameId) * quantity;
-  const isFreeUsShip = FREE_US_SHIPPING_SIZES.includes(sizeId);
+  const isFreeUsShip = isFreeUsShipping(sizeId, frameId);
   const shipNote = isFreeUsShip ? "free US shipping" : "plus shipping";
 
   return (

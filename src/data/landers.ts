@@ -77,9 +77,13 @@ export const COLLECTION_PICK_COUNT = COLLECTION_POSTER_IDS.length;
 const classicUnframed = priceFor(SIZE, "classic", "unframed");
 const classicWallMount = priceFor(SIZE, "classic", "wall_mount");
 const premiumFramed = priceFor(SIZE, "premium", "framed");
+/** Keep in sync with SHIPPING_BY_SIZE.s13x19 in checkout.ts (avoid importing checkout here). */
+const shipUnframed = 10;
+const shipFramed = 23;
+const shipWallMount = 10;
 const collectionList = classicUnframed * COLLECTION_PICK_COUNT;
-/** Bundle target keeps about a 21% set discount versus three list prints. */
-const collectionTarget = 59;
+/** Bundle target keeps about a 22% set discount versus three list prints. */
+const collectionTarget = 56;
 const collectionDiscountCents = Math.round((collectionList - collectionTarget) * 100);
 
 /** Wooden magnetic hanger stills for the classic 13×19 wall-mount promo lander. */
@@ -113,10 +117,10 @@ export const LANDERS: readonly LanderConfig[] = [
     kind: "single",
     offerId: "entry_13x19_classic",
     metaTitle: `13 × 19″ Classic print · ${formatPrice(classicUnframed)}`,
-    metaDescription: `13 × 19″ Classic unframed Ring Cards print for ${formatPrice(classicUnframed)} delivered in the US with free standard shipping. Original vintage-inspired Muay Thai artwork.`,
+    metaDescription: `13 × 19″ Classic unframed Ring Cards print for ${formatPrice(classicUnframed)} plus shipping. Original vintage-inspired Muay Thai artwork.`,
     kicker: "Offer · Entry print",
     headline: "13 × 19″ Classic, unframed",
-    subhead: "One cover on heavyweight matte stock. Rolled in a tube. Free standard shipping in the US.",
+    subhead: "One cover on heavyweight matte stock. Rolled in a tube. Shipping added at checkout.",
     cta: `Add to bag · ${formatPrice(classicUnframed)}`,
     sizeId: SIZE,
     finishId: "classic",
@@ -126,7 +130,7 @@ export const LANDERS: readonly LanderConfig[] = [
     targetPrice: classicUnframed,
     listPrice: classicUnframed,
     discountCents: 0,
-    shippingBlurb: "US: free standard shipping. Canada adds $15 at checkout.",
+    shippingBlurb: `US and Canada add ${formatPrice(shipUnframed)} shipping per print at checkout.`,
     includes: ["13 × 19″ print", "Classic matte stock", "Shipped rolled in a tube"],
   },
   {
@@ -134,11 +138,11 @@ export const LANDERS: readonly LanderConfig[] = [
     kind: "single",
     offerId: "entry_13x19_classic_wall_mount",
     metaTitle: `13 × 19″ Classic wall mounted · ${formatPrice(classicWallMount)}`,
-    metaDescription: `13 × 19″ Classic Ring Cards print, wall mounted with wooden magnetic hanger bars, for ${formatPrice(classicWallMount)} delivered in the US with free standard shipping. Original vintage-inspired Muay Thai artwork.`,
+    metaDescription: `13 × 19″ Classic Ring Cards print, wall mounted with wooden magnetic hanger bars, for ${formatPrice(classicWallMount)} plus shipping. Original vintage-inspired Muay Thai artwork.`,
     kicker: "Offer · Wall mounted print",
     headline: "13 × 19″ Classic, wall mounted",
     subhead:
-      "One cover on heavyweight matte stock plus wooden magnetic hanger bars. Ready to hang. Free standard shipping in the US.",
+      "One cover on heavyweight matte stock plus wooden magnetic hanger bars. Ready to hang. Shipping added at checkout.",
     cta: `Add to bag · ${formatPrice(classicWallMount)}`,
     sizeId: SIZE,
     finishId: "classic",
@@ -148,7 +152,7 @@ export const LANDERS: readonly LanderConfig[] = [
     targetPrice: classicWallMount,
     listPrice: classicWallMount,
     discountCents: 0,
-    shippingBlurb: "US: free standard shipping. Canada adds $15 at checkout.",
+    shippingBlurb: `US and Canada add ${formatPrice(shipWallMount)} shipping per print at checkout.`,
     includes: [
       "13 × 19″ Classic print",
       "Wooden magnetic wall mount",
@@ -162,10 +166,10 @@ export const LANDERS: readonly LanderConfig[] = [
     kind: "single",
     offerId: "framed_13x19_premium",
     metaTitle: `13 × 19″ Premium framed · ${formatPrice(premiumFramed)}`,
-    metaDescription: `13 × 19″ Premium Matte Ring Cards print in a black wood frame for ${formatPrice(premiumFramed)} delivered in the US. Ready to hang. Free standard shipping.`,
+    metaDescription: `13 × 19″ Premium Matte Ring Cards print in a black wood frame for ${formatPrice(premiumFramed)} plus shipping. Ready to hang.`,
     kicker: "Offer · Ready to hang",
     headline: "13 × 19″ Premium Matte, framed",
-    subhead: "Museum-weight matte in a black wood frame. Ready to hang. Free standard shipping in the US.",
+    subhead: "Museum-weight matte in a black wood frame. Ready to hang. Shipping added at checkout.",
     cta: `Add to bag · ${formatPrice(premiumFramed)}`,
     sizeId: SIZE,
     finishId: "premium",
@@ -175,7 +179,7 @@ export const LANDERS: readonly LanderConfig[] = [
     targetPrice: premiumFramed,
     listPrice: premiumFramed,
     discountCents: 0,
-    shippingBlurb: "US: free standard shipping. Canada adds $15 at checkout.",
+    shippingBlurb: `US and Canada add ${formatPrice(shipFramed)} shipping per print at checkout.`,
     includes: ["13 × 19″ Premium Matte print", "Black wood frame", "Ready to hang"],
   },
   {
@@ -183,10 +187,10 @@ export const LANDERS: readonly LanderConfig[] = [
     kind: "collection",
     offerId: "collection_three_classic",
     metaTitle: `Three 13 × 19″ Classic prints · $${collectionTarget}`,
-    metaDescription: `Three 13 × 19″ Classic unframed Ring Cards covers for $${collectionTarget} total. Bundle savings versus buying each print alone. Free US standard shipping.`,
+    metaDescription: `Three 13 × 19″ Classic unframed Ring Cards covers for $${collectionTarget} total merchandise. Bundle savings versus buying each print alone. Shipping added at checkout.`,
     kicker: "Offer · Three-print set",
     headline: `Three Classic covers for $${collectionTarget}`,
-    subhead: `Three 13 × 19″ Classic unframed prints as one set. List would be ${formatPrice(collectionList)}. Free standard shipping in the US.`,
+    subhead: `Three 13 × 19″ Classic unframed prints as one set. List would be ${formatPrice(collectionList)}. Shipping added at checkout.`,
     cta: `Add the set · $${collectionTarget}`,
     sizeId: SIZE,
     finishId: "classic",
@@ -198,7 +202,7 @@ export const LANDERS: readonly LanderConfig[] = [
     targetPrice: collectionTarget,
     listPrice: collectionList,
     discountCents: collectionDiscountCents,
-    shippingBlurb: "US: free standard shipping on all three. Canada adds $15 per print at checkout.",
+    shippingBlurb: `US and Canada add ${formatPrice(shipUnframed)} shipping per print at checkout.`,
     includes: [
       "Three 13 × 19″ Classic prints",
       "Unframed, rolled in tubes",

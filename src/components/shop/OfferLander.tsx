@@ -150,7 +150,7 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
   const selectionReady = lander.kind === "collection" ? selectedIds.length === pickCount : selectedIds.length === 1;
   const selectedSet = new Set(selectedIds);
   const stickyCtaLabel = lander.kind === "collection" ? "Add the set" : "Add to bag";
-  const stickyDetail = `${formatPrice(lander.targetPrice)} · free US shipping`;
+  const stickyDetail = `${formatPrice(lander.targetPrice)} · plus shipping`;
 
   const stageShots: StageShot[] = useMemo(() => {
     if (!active) return [];

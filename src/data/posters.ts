@@ -101,17 +101,18 @@ export const FRAMES: readonly FrameOption[] = [
 
 export const DEFAULT_FRAME: FrameId = "unframed";
 
-// Prices in USD by frame → size → finish. Unframed stays at the pre-#56 baseline.
-// Framed retail ≈ Gelato flash product COGS + $30–40 when that drops vs baseline;
-// never raise (A4 / 13×19 framed keep baseline). See internal/gelato-pricing-v2.md.
+// Prices in USD by frame → size → finish.
+// Unframed Classic ≈ Gelato non-discounted print COGS + ~$15–30 (margin grows with size);
+// A4 unframed retail kept. Framed print retail unchanged unless a later pass asks.
 // Wall mount: promo lander bundle = unframed + $12 (13×19 Classic is the live offer).
+// Math: docs/price-matrix.md · internal/unframed-shipping-price-cut.md
 const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
   unframed: {
     a4: { classic: 14.99, premium: 19.99 },
-    s13x19: { classic: 24.99, premium: 34.99 },
-    a2: { classic: 39.99, premium: 64.99 },
-    a1: { classic: 54.99, premium: 84.99 },
-    s30x40: { classic: 69.99, premium: 109.99 },
+    s13x19: { classic: 23.99, premium: 31.99 },
+    a2: { classic: 29.99, premium: 44.99 },
+    a1: { classic: 37.99, premium: 54.99 },
+    s30x40: { classic: 45.99, premium: 64.99 },
   },
   framed: {
     a4: { classic: 34.99, premium: 39.99 },
@@ -122,10 +123,10 @@ const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
   },
   wall_mount: {
     a4: { classic: 26.99, premium: 31.99 },
-    s13x19: { classic: 36.99, premium: 46.99 },
-    a2: { classic: 51.99, premium: 76.99 },
-    a1: { classic: 66.99, premium: 96.99 },
-    s30x40: { classic: 81.99, premium: 121.99 },
+    s13x19: { classic: 35.99, premium: 43.99 },
+    a2: { classic: 41.99, premium: 56.99 },
+    a1: { classic: 49.99, premium: 66.99 },
+    s30x40: { classic: 57.99, premium: 76.99 },
   },
 };
 

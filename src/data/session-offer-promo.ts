@@ -29,12 +29,12 @@ const PROMO_COPY: Record<
 > = {
   "13x19-classic": {
     eyebrow: "Ring Cards offer",
-    title: "13 × 19″ Classic unframed for $24.99",
+    title: "13 × 19″ Classic unframed for $23.99",
     cta: "Shop the print",
   },
   "13x19-classic-wall-mount": {
     eyebrow: "Ring Cards offer",
-    title: "13 × 19″ Classic, wall mounted, for $36.99",
+    title: "13 × 19″ Classic, wall mounted, for $35.99",
     cta: "Shop wall mounted",
     thumbSrc: "/media/wall-mount-promo/wall-hang.jpg",
     thumbAlt: "Print hung with wooden magnetic wall mount bars",
@@ -46,7 +46,7 @@ const PROMO_COPY: Record<
   },
   "three-classic": {
     eyebrow: "Ring Cards offer",
-    title: "Three Classic covers for $59",
+    title: "Three Classic covers for $56",
     cta: "Shop the set",
   },
 };

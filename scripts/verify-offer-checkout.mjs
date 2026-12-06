@@ -11,10 +11,10 @@ import { createHmac } from "node:crypto";
 const PRICES = {
   unframed: {
     a4: { classic: 14.99, premium: 19.99 },
-    s13x19: { classic: 24.99, premium: 34.99 },
-    a2: { classic: 39.99, premium: 64.99 },
-    a1: { classic: 54.99, premium: 84.99 },
-    s30x40: { classic: 69.99, premium: 109.99 },
+    s13x19: { classic: 23.99, premium: 31.99 },
+    a2: { classic: 29.99, premium: 44.99 },
+    a1: { classic: 37.99, premium: 54.99 },
+    s30x40: { classic: 45.99, premium: 64.99 },
   },
   framed: {
     a4: { classic: 34.99, premium: 39.99 },
@@ -25,25 +25,39 @@ const PRICES = {
   },
   wall_mount: {
     a4: { classic: 26.99, premium: 31.99 },
-    s13x19: { classic: 36.99, premium: 46.99 },
-    a2: { classic: 51.99, premium: 76.99 },
-    a1: { classic: 66.99, premium: 96.99 },
-    s30x40: { classic: 81.99, premium: 121.99 },
+    s13x19: { classic: 35.99, premium: 43.99 },
+    a2: { classic: 41.99, premium: 56.99 },
+    a1: { classic: 49.99, premium: 66.99 },
+    s30x40: { classic: 57.99, premium: 76.99 },
   },
 };
 
-const FREE_US = new Set(["a4", "s13x19"]);
-const SHIPPING = { a4: 12, s13x19: 15, a2: 27, a1: 35, s30x40: 46 };
+const SHIPPING = {
+  a4: { unframed: 10, framed: 19 },
+  s13x19: { unframed: 10, framed: 23 },
+  a2: { unframed: 10, framed: 27 },
+  a1: { unframed: 12, framed: 35 },
+  s30x40: { unframed: 14, framed: 46 },
+};
+
+function shippingFrameKey(frameId = "unframed") {
+  return frameId === "framed" ? "framed" : "unframed";
+}
+
+function isFreeUsShipping(sizeId, frameId = "unframed") {
+  return sizeId === "a4" && shippingFrameKey(frameId) === "unframed";
+}
+
 const COLLECTION = ["boxing-1974", "kickline-91", "six-four-1993"];
-const COLLECTION_DISCOUNT_CENTS = Math.round((24.99 * 3 - 59) * 100);
+const COLLECTION_DISCOUNT_CENTS = Math.round((23.99 * 3 - 56) * 100);
 
 function priceFor(sizeId, finishId, frameId) {
   return PRICES[frameId][sizeId][finishId];
 }
 
-function unitShipping(sizeId, country) {
-  if (country === "US" && FREE_US.has(sizeId)) return 0;
-  return SHIPPING[sizeId];
+function unitShipping(sizeId, frameId, country) {
+  if (country === "US" && isFreeUsShipping(sizeId, frameId)) return 0;
+  return SHIPPING[sizeId][shippingFrameKey(frameId)];
 }
 
 function bagFingerprint(posterIds, sizeId, finishId, frameId) {
@@ -96,7 +110,7 @@ function priceOrder(lines, { country = "US", offer = null } = {}) {
   }
   const subtotal = priced.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   let shipping = 0;
-  for (const line of priced) shipping += unitShipping(line.sizeId, country) * line.quantity;
+  for (const line of priced) shipping += unitShipping(line.sizeId, line.frameId, country) * line.quantity;
   return {
     subtotal,
     discount,
@@ -137,19 +151,19 @@ const cases = [
     name: "A /offers/13x19-classic",
     lines: [{ posterId: "boxing-1974", sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 }],
     offer: null,
-    expectCents: 2499,
+    expectCents: 3399, // 23.99 + 10 ship
   },
   {
     name: "A2 /offers/13x19-classic-wall-mount",
     lines: [{ posterId: "ring-shot-94", sizeId: "s13x19", finishId: "classic", frameId: "wall_mount", quantity: 1 }],
     offer: null,
-    expectCents: 3699,
+    expectCents: 4599, // 35.99 + 10 ship
   },
   {
     name: "B /offers/13x19-premium-framed",
     lines: [{ posterId: "kickline-91", sizeId: "s13x19", finishId: "premium", frameId: "framed", quantity: 1 }],
     offer: null,
-    expectCents: 5999,
+    expectCents: 8299, // 59.99 + 23 ship
   },
   {
     name: "C /offers/three-classic with signed claim",
@@ -161,7 +175,7 @@ const cases = [
       quantity: 1,
     })),
     offer: collectionClaim,
-    expectCents: 5900,
+    expectCents: 8600, // 56 + 30 ship
   },
   {
     name: "C2 three-classic with alternate catalog picks",
@@ -173,15 +187,13 @@ const cases = [
       quantity: 1,
     })),
     offer: alternateClaim,
-    expectCents: 5900,
+    expectCents: 8600,
   },
 ];
 
 let failed = 0;
 for (const test of cases) {
   if (test.offer) {
-    const expectedToken = sign({ ...test.offer, token: undefined }, secret);
-    // re-sign without token field
     const unsigned = { ...test.offer };
     delete unsigned.token;
     const retoken = sign(unsigned, secret);
@@ -200,16 +212,16 @@ for (const test of cases) {
   }
 }
 
-// Tamper check: wrong discount must not price to $59
-const bad = priceOrder(cases[2].lines, {
+// Tamper check: wrong discount must not price to the bundle target + shipping
+const bad = priceOrder(cases[3].lines, {
   country: "US",
   offer: { ...collectionClaim, discountCents: 1, token: "x" },
 });
-if (bad.total === 59) {
+if (Math.abs(bad.total - 86) < 0.001) {
   failed += 1;
-  console.error("FAIL tamper: forged discount still hit $59");
+  console.error("FAIL tamper: forged discount still hit $56 + ship");
 } else {
-  console.log("ok   forged collection discount does not force $59");
+  console.log("ok   forged collection discount does not force $56 + ship");
 }
 
 if (failed) {

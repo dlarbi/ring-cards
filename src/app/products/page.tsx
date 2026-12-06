@@ -18,7 +18,7 @@ import { productsJsonLd } from "@/lib/structured-data";
 
 const TITLE = "Products";
 const DESCRIPTION =
-  "Ring Cards offer prints: 13 × 19″ Classic unframed, wall mounted Classic, Premium framed, and the three-print Classic set. Free US standard shipping on these sizes.";
+  "Ring Cards offer prints: 13 × 19″ Classic unframed, wall mounted Classic, Premium framed, and the three-print Classic set. Shipping added at checkout.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -17,7 +17,7 @@ import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { ArrowLeftIcon } from "@heroicons/react/20/solid";
-import { FREE_US_SHIPPING_SIZES, catalogShipping } from "@/data/checkout";
+import { catalogShipping, isFreeUsShipping } from "@/data/checkout";
 import { DELIVERY_MAX_DAYS, HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import {
   DEFAULT_FINISH,
@@ -108,7 +108,7 @@ export function ProductView({
   const buyRef = useRef<HTMLDivElement>(null);
   const size = sizeFor(sizeId);
   const printPrice = priceFor(sizeId, finishId, frameId) * quantity;
-  const isFreeUsShip = FREE_US_SHIPPING_SIZES.includes(sizeId);
+  const isFreeUsShip = isFreeUsShipping(sizeId, frameId);
   const shipNote = isFreeUsShip ? "free US shipping" : "plus shipping";
   const variantLabel = `${size.label} · ${finishFor(finishId).label} · ${frameFor(frameId).label}`;
 
@@ -305,9 +305,10 @@ export function ProductView({
                       <VStack gap={2}>
                         <Text textWrap="pretty">
                           Printed edge to edge on heavyweight matte stock. Unframed prints ship rolled in a tube;
-                          framed prints come in a black wood frame and ship boxed. A4 and 13 × 19″ ship free in the
-                          United States. Canada and larger sizes use the size-based rates shown at checkout (from{" "}
-                          {formatPrice(catalogShipping("a4"))} up to {formatPrice(catalogShipping("s30x40"))}).
+                          framed prints come in a black wood frame and ship boxed. A4 unframed ships free in the
+                          United States. Framed prints, 13 × 19″, and larger sizes use the size-based rates shown at
+                          checkout (from {formatPrice(catalogShipping("s13x19", "unframed"))} up to{" "}
+                          {formatPrice(catalogShipping("s30x40", "framed"))}).
                         </Text>
                         <Text color="secondary">
                           Standard tracked shipping · United States and Canada only · delivered within{" "}
