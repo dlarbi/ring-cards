@@ -112,21 +112,22 @@ for (const test of tests) {
   }
 }
 
-// PDP chips and Add to bag must share delivered = print + US ship (screenshot: 30×40 Classic framed).
+// PDP chips / sticky / Add to bag show print only; ship $ stays in cart/checkout.
 const pdpCases = [
-  { name: "A4 Classic framed free US", print: 34.99, sizeId: "a4", expectTotal: 34.99 },
-  { name: "13×19 Classic framed free US", print: 49.99, sizeId: "s13x19", expectTotal: 49.99 },
-  { name: "30×40 Classic framed US delivered", print: 108.99, sizeId: "s30x40", expectTotal: 154.99 },
+  { name: "A4 Classic framed print", print: 34.99, sizeId: "a4", note: "free US shipping" },
+  { name: "13×19 Classic framed print", print: 49.99, sizeId: "s13x19", note: "free US shipping" },
+  { name: "30×40 Classic framed print", print: 108.99, sizeId: "s30x40", note: "plus shipping" },
 ];
-console.log("\nPDP delivered totals (print + US ship):\n");
+console.log("\nPDP print display (no delivered totals on page):\n");
 for (const caseRow of pdpCases) {
+  const free = FREE_US.has(caseRow.sizeId);
+  const note = free ? "free US shipping" : "plus shipping";
   const ship = unitShipping(caseRow.sizeId, "US");
-  const total = Math.round((caseRow.print + ship) * 100) / 100;
-  if (total !== caseRow.expectTotal) {
+  if (note !== caseRow.note || (free && ship !== 0) || (!free && ship === 0)) {
     failed += 1;
-    console.log(`FAIL ${caseRow.name}: expected $${caseRow.expectTotal}, got $${total}`);
+    console.log(`FAIL ${caseRow.name}: expected print $${caseRow.print} · ${caseRow.note}`);
   } else {
-    console.log(`OK   ${caseRow.name}: $${caseRow.print} + $${ship} = $${total}`);
+    console.log(`OK   ${caseRow.name}: display $${caseRow.print} · ${note} (ship $${ship} at checkout)`);
   }
 }
 
