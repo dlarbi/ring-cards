@@ -53,8 +53,8 @@ export const COLLECTION_PICK_COUNT = COLLECTION_POSTER_IDS.length;
 const classicUnframed = priceFor(SIZE, "classic", "unframed");
 const premiumFramed = priceFor(SIZE, "premium", "framed");
 const collectionList = classicUnframed * COLLECTION_PICK_COUNT;
-/** Bundle target keeps about a 20% set discount versus three list prints. */
-const collectionTarget = 69;
+/** Bundle target keeps about a 21% set discount versus three list prints. */
+const collectionTarget = 59;
 const collectionDiscountCents = Math.round((collectionList - collectionTarget) * 100);
 
 export const LANDERS: readonly LanderConfig[] = [

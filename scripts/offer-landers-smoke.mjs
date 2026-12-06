@@ -5,12 +5,12 @@
  */
 
 const PRICES = {
-  unframed: { s13x19: { classic: 29.99, premium: 39.99 } },
-  framed: { s13x19: { classic: 79.99, premium: 89.99 } },
+  unframed: { s13x19: { classic: 24.99, premium: 34.99 } },
+  framed: { s13x19: { classic: 49.99, premium: 59.99 } },
 };
 
 const FREE_US = new Set(["a4", "s13x19"]);
-const SHIPPING = { a4: 12, s13x19: 15, a2: 22, a1: 32, s30x40: 42 };
+const SHIPPING = { a4: 12, s13x19: 15, a2: 27, a1: 35, s30x40: 46 };
 
 function priceFor(sizeId, finishId, frameId) {
   return PRICES[frameId][sizeId][finishId];
@@ -33,8 +33,8 @@ function priceOrder(lines, { country = "US", discount = 0 } = {}) {
 }
 
 const collectionPosters = ["boxing-1974", "kickline-91", "six-four-1993"];
-const collectionList = 29.99 * 3;
-const collectionTarget = 69;
+const collectionList = 24.99 * 3;
+const collectionTarget = 59;
 const collectionDiscount = Number((collectionList - collectionTarget).toFixed(2));
 
 const tests = [
@@ -43,14 +43,14 @@ const tests = [
     lines: [{ sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 }],
     country: "US",
     discount: 0,
-    expect: { total: 29.99, shipping: 0 },
+    expect: { total: 24.99, shipping: 0 },
   },
   {
     name: "B Premium Matte framed 13×19 US",
     lines: [{ sizeId: "s13x19", finishId: "premium", frameId: "framed", quantity: 1 }],
     country: "US",
     discount: 0,
-    expect: { total: 89.99, shipping: 0 },
+    expect: { total: 59.99, shipping: 0 },
   },
   {
     name: "C three Classic unframed US with bundle discount",
@@ -63,7 +63,7 @@ const tests = [
     })),
     country: "US",
     discount: collectionDiscount,
-    expect: { total: 69, shipping: 0, subtotal: 89.97 },
+    expect: { total: 59, shipping: 0, subtotal: 74.97 },
   },
   {
     name: "C Canada still pays shipping per print",
@@ -76,7 +76,7 @@ const tests = [
     })),
     country: "CA",
     discount: collectionDiscount,
-    expect: { total: 69 + 45, shipping: 45 },
+    expect: { total: 59 + 45, shipping: 45 },
   },
 ];
 

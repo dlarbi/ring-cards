@@ -26,7 +26,7 @@ function confirmationBody(): string {
   return [
     "You are entered in the Ring Cards giveaway.",
     "",
-    "Prize: one free 13 × 19″ framed Muay Thai print ($79 value).",
+    "Prize: one free 13 × 19″ framed Muay Thai print ($69 value).",
     "Open to residents of the United States and Canada. We email the winner.",
     "",
     `Questions: ${CONTACT_EMAIL}`,
