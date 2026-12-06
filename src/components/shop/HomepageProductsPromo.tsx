@@ -7,14 +7,20 @@ import { Card } from "@astryxdesign/core/Card";
 import { Link } from "@astryxdesign/core/Link";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { landerFor } from "@/data/landers";
+import { formatPrice } from "@/data/posters";
 import { PRODUCTS_PATH } from "@/data/products";
 import { wallMountPhoto } from "@/data/wall-mount-media";
 import styles from "./shop.module.css";
+
+const WALL_MOUNT_LANDER_SLUG = "13x19-classic-wall-mount" as const;
 
 /** Slim homepage ad above the poster cards: wall-mount still → `/products`. */
 export function HomepageProductsPromo() {
   const photo = wallMountPhoto("wall-hang");
   const ratio = photo.image.width / photo.image.height;
+  const wallMount = landerFor(WALL_MOUNT_LANDER_SLUG)!;
+  const priceLabel = formatPrice(wallMount.targetPrice);
 
   return (
     <HStack
@@ -36,7 +42,9 @@ export function HomepageProductsPromo() {
             className={styles.productsPromoImage}
           />
           <Link href={PRODUCTS_PATH} color="inherit" display="block" className={styles.stretchedLink}>
-            <VisuallyHidden>Browse offer prints</VisuallyHidden>
+            <VisuallyHidden>
+              Wall mounted Classic offer, {priceLabel}. Browse products
+            </VisuallyHidden>
           </Link>
         </AspectRatio>
       </Card>
@@ -50,8 +58,11 @@ export function HomepageProductsPromo() {
           <Heading level={3} id="products-promo-title" textWrap="balance">
             Wall mounted Classic
           </Heading>
+          <Text weight="bold" hasTabularNumbers>
+            {priceLabel}
+          </Text>
           <Text type="supporting" color="secondary" textWrap="pretty">
-            Wooden magnetic bars hold the print flush. See all four offers.
+            Print plus wooden magnetic bars, ready to hang. See all four offers.
           </Text>
         </VStack>
         <Button label="Browse products" variant="secondary" href={PRODUCTS_PATH} />
