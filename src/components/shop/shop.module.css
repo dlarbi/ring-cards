@@ -5,7 +5,7 @@
 /* ── Page: only AppShell paints the body color, and the shop has no AppShell ── */
 .page {
   background-color: var(--color-background-body);
-  /* Keep footer clear of the fixed session offer and (on phone PDP) sticky buy. */
+  /* Keep footer clear of the fixed session offer and (on phone PDP / offer lander) sticky buy. */
   padding-block-end: calc(var(--session-offer-height, 0px) + var(--sticky-buy-height, 0px));
 }
 
@@ -829,7 +829,7 @@
   }
 }
 
-/* Mobile sticky purchase bar after the main CTA scrolls away. */
+/* Mobile sticky purchase bar after the main CTA scrolls away (PDP + offer landers). */
 .stickyBuy {
   position: fixed;
   inset-inline: 0;

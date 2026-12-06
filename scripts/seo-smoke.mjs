@@ -516,6 +516,20 @@ check(
 check("/sitemap.xml lists the returns page", pageUrls.includes(RETURNS_URL));
 check("/sitemap.xml lists the gallery page", pageUrls.includes(`${SITE_URL}/gallery`));
 
+// Products index + Phase 2 offer landers (also appear as feed offer-* items below)
+const OFFER_LANDER_PATHS = [
+  "/offers/13x19-classic",
+  "/offers/13x19-classic-wall-mount",
+  "/offers/13x19-premium-framed",
+  "/offers/three-classic",
+];
+check("/sitemap.xml lists the products page", pageUrls.includes(`${SITE_URL}/products`));
+check(
+  "/sitemap.xml lists every offer lander",
+  OFFER_LANDER_PATHS.every(path => pageUrls.includes(`${SITE_URL}${path}`)),
+  OFFER_LANDER_PATHS.filter(path => !pageUrls.includes(`${SITE_URL}${path}`)).join(", "),
+);
+
 // Product feeds: catalog variants plus Phase 2 offer landers
 const OFFER_FEED_IDS = [
   "offer-13x19-classic",
