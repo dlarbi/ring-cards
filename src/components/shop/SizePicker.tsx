@@ -3,7 +3,7 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
-import { FREE_US_SHIPPING_SIZES } from "@/data/checkout";
+import { isFreeUsShipping } from "@/data/checkout";
 import {
   CATALOG_FRAMES,
   FINISHES,
@@ -28,8 +28,8 @@ type SizePickerProps = {
   onQuantityChange: (quantity: number) => void;
 };
 
-function shippingNote(sizeId: SizeId): string {
-  return FREE_US_SHIPPING_SIZES.includes(sizeId) ? "free US shipping" : "plus shipping";
+function shippingNote(sizeId: SizeId, frameId: FrameId): string {
+  return isFreeUsShipping(sizeId, frameId) ? "free US shipping" : "plus shipping";
 }
 
 export function SizePicker({
@@ -52,8 +52,8 @@ export function SizePicker({
   return (
     <VStack gap={5}>
       <Text type="supporting" color="secondary" textWrap="pretty">
-        Prices below are print only. Shipping is added in the bag and at checkout. A4 and 13 × 19″ include free
-        standard US shipping.
+        Prices below are print only. Shipping is added in the bag and at checkout. A4 unframed includes free
+        standard US shipping; framed prints and larger sizes add shipping at checkout.
       </Text>
 
       <RadioList label="Size" value={sizeId} onChange={value => onSizeChange(value as SizeId)}>
@@ -62,7 +62,7 @@ export function SizePicker({
             key={option.id}
             value={option.id}
             label={option.label}
-            description={`${option.metric} · ${option.imperial} · ${shippingNote(option.id)}`}
+            description={`${option.metric} · ${option.imperial} · ${shippingNote(option.id, frameId)}`}
             endContent={priceText(priceFor(option.id, finishId, frameId))}
           />
         ))}
@@ -74,7 +74,7 @@ export function SizePicker({
             key={option.id}
             value={option.id}
             label={option.label}
-            description={`${option.description} · ${shippingNote(sizeId)}`}
+            description={`${option.description} · ${shippingNote(sizeId, frameId)}`}
             endContent={priceText(priceFor(sizeId, option.id, frameId))}
           />
         ))}
@@ -86,7 +86,7 @@ export function SizePicker({
             key={option.id}
             value={option.id}
             label={option.label}
-            description={`${option.description} · ${shippingNote(sizeId)}`}
+            description={`${option.description} · ${shippingNote(sizeId, option.id)}`}
             endContent={priceText(priceFor(sizeId, finishId, option.id))}
           />
         ))}

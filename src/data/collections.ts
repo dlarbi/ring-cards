@@ -171,7 +171,7 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: "muay-thai-gifts-for-coaches",
     title: "Muay Thai Gifts for Coaches",
     h1: "Muay Thai gifts for coaches",
-    intro: `Four covers that show a camp, a trainer, or a trophy. Tiles open the 13 × 19″ Classic framed option at ${formatPrice(midClassicFramed)}, ready to hang. For a gym office wall, A2 Classic framed is ${formatPrice(a2ClassicFramed)}. One framed 13 × 19″ with free US shipping totals ${formatPrice(midFramedDelivered)}.`,
+    intro: `Four covers that show a camp, a trainer, or a trophy. Tiles open the 13 × 19″ Classic framed option at ${formatPrice(midClassicFramed)}, ready to hang. For a gym office wall, A2 Classic framed is ${formatPrice(a2ClassicFramed)}. One framed 13 × 19″ delivered in the US totals ${formatPrice(midFramedDelivered)}.`,
     description:
       "Muay Thai gifts for coaches: four vintage-inspired fight-magazine covers with camp, trainer, and trophy scenes, framed 13 × 19″ prints from Ring Cards.",
     tileVariantKey: "s13x19-classic-framed",
@@ -244,7 +244,7 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: "muay-thai-gifts-by-budget",
     title: "Muay Thai Gifts Under $50 and Under $100",
     h1: "Muay Thai gifts under $50 and under $100",
-    intro: `Print price, shipping, and total for one print in the United States. A4 and 13 × 19″ include free standard US shipping. Tiles open 13 × 19″ Classic unframed at ${formatPrice(midClassicUnframed)}; A4 Classic unframed starts at ${formatPrice(a4ClassicUnframed)}.`,
+    intro: `Print price, shipping, and total for one print in the United States. A4 unframed includes free standard US shipping; other sizes add shipping at checkout. Tiles open 13 × 19″ Classic unframed at ${formatPrice(midClassicUnframed)}; A4 Classic unframed starts at ${formatPrice(a4ClassicUnframed)}.`,
     description:
       "Muay Thai gifts under $50 and under $100: print price, shipping, and delivered total for every Ring Cards size and finish that stays under each budget.",
     tileVariantKey: "s13x19-classic-unframed",
@@ -256,7 +256,7 @@ export const COLLECTIONS: readonly Collection[] = [
       {
         heading: "Why shipping changes the list",
         paragraphs: [
-          "An A2 Classic unframed print looks like an under-$50 gift on the print price alone. Once shipping is added, the delivered total sits in the under-$100 group instead. The tables use United States delivered totals, the same math checkout charges for a US address.",
+          "An A2 Premium Matte unframed print looks like an under-$50 gift on the print price alone. Once shipping is added, the delivered total sits in the under-$100 group instead. The tables use United States delivered totals, the same math checkout charges for a US address.",
         ],
       },
       {

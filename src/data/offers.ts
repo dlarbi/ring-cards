@@ -168,17 +168,26 @@ export function offerCopy(campaignId: OfferCampaignId, sizeId: SizeId): { headli
   const after = offeredPrintTotal(sizeId, "classic", "unframed", discountCentsFor(campaignId));
   const list = priceFor(sizeId, "classic", "unframed");
 
+  const freeShip = sizeId === "a4";
+  const shipDetail = freeShip
+    ? `${formatPrice(after)} delivered in the US with free standard shipping.`
+    : `${formatPrice(after)} print price; shipping added at checkout.`;
+
   if (campaignId === "pdp_stall") {
     return {
       headline: `Still deciding? $${discount.toFixed(0)} off when you add ${sizeLabel} · Classic · Unframed today.`,
-      detail: `${formatPrice(after)} delivered in the US with free standard shipping.`,
+      detail: shipDetail,
       cta: `Add with $${discount.toFixed(0)} off`,
     };
   }
 
   return {
-    headline: `$${discount.toFixed(0)} off this print → ${formatPrice(after)} delivered in the US (free shipping).`,
-    detail: `Print ${formatPrice(list)}, −$${discount.toFixed(0)} offer, shipping ${formatPrice(0)}.`,
+    headline: freeShip
+      ? `$${discount.toFixed(0)} off this print → ${formatPrice(after)} delivered in the US (free shipping).`
+      : `$${discount.toFixed(0)} off this print → ${formatPrice(after)} print price, plus shipping.`,
+    detail: freeShip
+      ? `Print ${formatPrice(list)}, −$${discount.toFixed(0)} offer, shipping ${formatPrice(0)}.`
+      : `Print ${formatPrice(list)}, −$${discount.toFixed(0)} offer; shipping added at checkout.`,
     cta: `Apply $${discount.toFixed(0)} off`,
   };
 }

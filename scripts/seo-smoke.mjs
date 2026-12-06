@@ -538,10 +538,10 @@ const OFFER_FEED_IDS = [
   "offer-three-classic",
 ];
 const OFFER_FEED_PRICES = {
-  "offer-13x19-classic": "24.99",
-  "offer-13x19-classic-wall-mount": "36.99",
+  "offer-13x19-classic": "23.99",
+  "offer-13x19-classic-wall-mount": "35.99",
   "offer-13x19-premium-framed": "59.99",
-  "offer-three-classic": "59.00",
+  "offer-three-classic": "56.00",
 };
 const field = (item, name) => decode(item.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1] ?? "");
 const offersBySku = new Map(variantOffers.map(offer => [offer.sku, offer]));
@@ -793,8 +793,8 @@ for (const path of PHASE4_PATHS) {
     if (path === "/collections/muay-thai-gifts-by-budget") {
       check(`${path} lists under $50`, /Under \$50/.test(page.html));
       check(`${path} lists under $100`, /Under \$100/.test(page.html));
-      // US free shipping on A4 / 13 × 19 puts seven options under $50.
-      check(`${path} under-$50 group is non-empty`, /7 options stay under this total/.test(page.html));
+      // A4 unframed free + cut unframed prices put six options under $50 delivered.
+      check(`${path} under-$50 group is non-empty`, /6 options stay under this total/.test(page.html));
     }
     if (path === "/collections/muay-thai-office-decor") {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));

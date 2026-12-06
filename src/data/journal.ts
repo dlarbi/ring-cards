@@ -61,7 +61,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       {
         heading: "Size comparison",
         paragraphs: [
-          "Print prices below are the lowest Classic or Premium Matte price for that size. United States shipping is free on A4 and 13 × 19″; Canada and larger sizes use the size-based rate, the same framed or unframed.",
+          "Print prices below are the lowest Classic or Premium Matte price for that size. United States shipping is free on A4 unframed; framed prints, 13 × 19″, and larger sizes use the size-based rate (framed and unframed differ).",
         ],
         sizeComparisonTable: true,
       },
@@ -151,7 +151,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Shipping",
         paragraphs: [
           [
-            `A4 and 13 × 19″ ship free in the United States. Canada and larger sizes use the size-based rate, the same framed or unframed. We ship to the United States and Canada, and orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. Our 30-day return policy is on the `,
+            `A4 unframed ships free in the United States. Framed prints, 13 × 19″, and larger sizes use the size-based rate (framed and unframed differ). We ship to the United States and Canada, and orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. Our 30-day return policy is on the `,
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],
@@ -295,7 +295,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Frame",
         paragraphs: [
           [
-            "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed. A4 and 13 × 19″ ship free in the US; other sizes use the size-based rate, the same framed or unframed. The ",
+            "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed. A4 unframed ships free in the US; framed prints and larger sizes use the size-based rate. The ",
             { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed guide" },
             " covers when each option makes sense, and the ",
             { href: "/collections/framed-muay-thai-posters", label: "framed posters" },

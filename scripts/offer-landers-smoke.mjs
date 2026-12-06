@@ -5,21 +5,34 @@
  */
 
 const PRICES = {
-  unframed: { s13x19: { classic: 24.99, premium: 34.99 } },
+  unframed: { s13x19: { classic: 23.99, premium: 31.99 } },
   framed: { s13x19: { classic: 49.99, premium: 59.99 } },
-  wall_mount: { s13x19: { classic: 36.99, premium: 46.99 } },
+  wall_mount: { s13x19: { classic: 35.99, premium: 43.99 } },
 };
 
-const FREE_US = new Set(["a4", "s13x19"]);
-const SHIPPING = { a4: 12, s13x19: 15, a2: 27, a1: 35, s30x40: 46 };
+const SHIPPING = {
+  a4: { unframed: 10, framed: 19 },
+  s13x19: { unframed: 10, framed: 23 },
+  a2: { unframed: 10, framed: 27 },
+  a1: { unframed: 12, framed: 35 },
+  s30x40: { unframed: 14, framed: 46 },
+};
+
+function shippingFrameKey(frameId = "unframed") {
+  return frameId === "framed" ? "framed" : "unframed";
+}
+
+function isFreeUsShipping(sizeId, frameId = "unframed") {
+  return sizeId === "a4" && shippingFrameKey(frameId) === "unframed";
+}
 
 function priceFor(sizeId, finishId, frameId) {
   return PRICES[frameId][sizeId][finishId];
 }
 
-function unitShipping(sizeId, country = "US") {
-  if (country === "US" && FREE_US.has(sizeId)) return 0;
-  return SHIPPING[sizeId];
+function unitShipping(sizeId, frameId = "unframed", country = "US") {
+  if (country === "US" && isFreeUsShipping(sizeId, frameId)) return 0;
+  return SHIPPING[sizeId][shippingFrameKey(frameId)];
 }
 
 function priceOrder(lines, { country = "US", discount = 0 } = {}) {
@@ -28,14 +41,14 @@ function priceOrder(lines, { country = "US", discount = 0 } = {}) {
     0,
   );
   let shipping = 0;
-  for (const line of lines) shipping += unitShipping(line.sizeId, country) * line.quantity;
+  for (const line of lines) shipping += unitShipping(line.sizeId, line.frameId, country) * line.quantity;
   const merchandise = Math.max(0, subtotal - discount);
   return { subtotal, discount, shipping, total: merchandise + shipping };
 }
 
 const collectionPosters = ["boxing-1974", "kickline-91", "six-four-1993"];
-const collectionList = 24.99 * 3;
-const collectionTarget = 59;
+const collectionList = 23.99 * 3;
+const collectionTarget = 56;
 const collectionDiscount = Number((collectionList - collectionTarget).toFixed(2));
 
 const tests = [
@@ -44,21 +57,21 @@ const tests = [
     lines: [{ sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 }],
     country: "US",
     discount: 0,
-    expect: { total: 24.99, shipping: 0 },
+    expect: { total: 23.99 + 10, shipping: 10 },
   },
   {
     name: "A2 13×19 Classic wall mounted US",
     lines: [{ sizeId: "s13x19", finishId: "classic", frameId: "wall_mount", quantity: 1 }],
     country: "US",
     discount: 0,
-    expect: { total: 36.99, shipping: 0 },
+    expect: { total: 35.99 + 10, shipping: 10 },
   },
   {
     name: "B Premium Matte framed 13×19 US",
     lines: [{ sizeId: "s13x19", finishId: "premium", frameId: "framed", quantity: 1 }],
     country: "US",
     discount: 0,
-    expect: { total: 59.99, shipping: 0 },
+    expect: { total: 59.99 + 23, shipping: 23 },
   },
   {
     name: "C three Classic unframed US with bundle discount",
@@ -71,7 +84,7 @@ const tests = [
     })),
     country: "US",
     discount: collectionDiscount,
-    expect: { total: 59, shipping: 0, subtotal: 74.97 },
+    expect: { total: 56 + 30, shipping: 30, subtotal: 71.97 },
   },
   {
     name: "C Canada still pays shipping per print",
@@ -84,7 +97,7 @@ const tests = [
     })),
     country: "CA",
     discount: collectionDiscount,
-    expect: { total: 59 + 45, shipping: 45 },
+    expect: { total: 56 + 30, shipping: 30 },
   },
 ];
 

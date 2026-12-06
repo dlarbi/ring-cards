@@ -43,40 +43,59 @@ export const SHIPPING_METHODS: readonly ShippingMethod[] = [
   },
 ];
 
-/**
- * Size-based shipping (USD per print unit) — same rate framed or unframed.
- *
- * Charged rates ≈ Gelato US ship + $5 (framed quotes 2026-12-05): A2 $21.90 → $27,
- * A1 near 24×32″ $29.90 → $35, 30×40 $40.90 → $46. A4 / 13 × 19 stay $12 / $15
- * for Canada (below Gelato+$5 so Canada does not get more expensive). United
- * States A4 and 13 × 19 lines charge $0 at checkout (see unitShipping); Canada
- * and large sizes always use this table.
- *
- * Multi-item bags: **sum per unit** (quantity × rate for each line).
- */
-export const SHIPPING_BY_SIZE: Record<SizeId, number> = {
-  a4: 12,
-  s13x19: 15,
-  a2: 27,
-  a1: 35,
-  s30x40: 46,
-};
+/** Catalog shipping key: wall_mount and unframed share the tube rate. */
+export type ShippingFrame = "unframed" | "framed";
 
-/** Sizes that ship free to the United States (every finish and frame). */
-export const FREE_US_SHIPPING_SIZES: readonly SizeId[] = ["a4", "s13x19"];
-
-/** @deprecated Use SHIPPING_BY_SIZE — same table, framed or unframed. */
-export const UNFRAMED_SHIPPING_BY_SIZE = SHIPPING_BY_SIZE;
-
-/** Catalog rate before country rules (Canada and large US sizes). */
-export function catalogShipping(sizeId: SizeId): number {
-  return SHIPPING_BY_SIZE[sizeId] ?? SHIPPING_BY_SIZE.s13x19;
+export function shippingFrameKey(frameId: FrameId = "unframed"): ShippingFrame {
+  return frameId === "framed" ? "framed" : "unframed";
 }
 
-/** Per-unit shipping for one size at a destination (frame does not change the rate). */
-export function unitShipping(sizeId: SizeId, _frameId?: FrameId, country: CountryCode = "US"): number {
-  if (country === "US" && FREE_US_SHIPPING_SIZES.includes(sizeId)) return 0;
-  return catalogShipping(sizeId);
+/**
+ * Size × frame shipping (USD per print unit) before free-US rules.
+ *
+ * Charged rates ≈ Gelato US ship + $5 (non-discounted Gelato quotes 2026-12-06):
+ * unframed A4/12×18/16×24 $4.90 → $10; 30×40 from $8.99 → $14; A1 unframed
+ * interpolated → $12. Framed A4 $13.90 → $19; 16×24 $21.90 → $27; 13×19 framed
+ * interpolated → $23; A1/30×40 framed keep prior framed quotes → $35 / $46.
+ *
+ * Only **A4 unframed** is free to the United States (see unitShipping). Canada
+ * and every other US line use this table. Multi-item bags: **sum per unit**.
+ */
+export const SHIPPING_BY_SIZE: Record<SizeId, Record<ShippingFrame, number>> = {
+  a4: { unframed: 10, framed: 19 },
+  s13x19: { unframed: 10, framed: 23 },
+  a2: { unframed: 10, framed: 27 },
+  a1: { unframed: 12, framed: 35 },
+  s30x40: { unframed: 14, framed: 46 },
+};
+
+/** @deprecated Prefer isFreeUsShipping(sizeId, frameId). Only A4 unframed is free. */
+export const FREE_US_SHIPPING_SIZES: readonly SizeId[] = ["a4"];
+
+/** @deprecated Use SHIPPING_BY_SIZE[size].unframed */
+export const UNFRAMED_SHIPPING_BY_SIZE: Record<SizeId, number> = {
+  a4: SHIPPING_BY_SIZE.a4.unframed,
+  s13x19: SHIPPING_BY_SIZE.s13x19.unframed,
+  a2: SHIPPING_BY_SIZE.a2.unframed,
+  a1: SHIPPING_BY_SIZE.a1.unframed,
+  s30x40: SHIPPING_BY_SIZE.s30x40.unframed,
+};
+
+/** True only for A4 unframed (and wall_mount on A4, which uses the tube rate). */
+export function isFreeUsShipping(sizeId: SizeId, frameId: FrameId = "unframed"): boolean {
+  return sizeId === "a4" && shippingFrameKey(frameId) === "unframed";
+}
+
+/** Catalog rate before country free-shipping rules. */
+export function catalogShipping(sizeId: SizeId, frameId: FrameId = "unframed"): number {
+  const table = SHIPPING_BY_SIZE[sizeId] ?? SHIPPING_BY_SIZE.s13x19;
+  return table[shippingFrameKey(frameId)];
+}
+
+/** Per-unit shipping for one size × frame at a destination. */
+export function unitShipping(sizeId: SizeId, frameId: FrameId = "unframed", country: CountryCode = "US"): number {
+  if (country === "US" && isFreeUsShipping(sizeId, frameId)) return 0;
+  return catalogShipping(sizeId, frameId);
 }
 
 /** Ships to the United States and Canada only. */
@@ -165,7 +184,7 @@ export type OrderTotals = {
   /** Sum of merchandise discounts (positive dollars). */
   discount: number;
   shipping: number;
-  /** Always 0 — framing is baked into SHIPPING_BY_SIZE, not a surcharge. */
+  /** Always 0 — frame choice selects the framed vs unframed rate in SHIPPING_BY_SIZE. */
   handling: number;
   total: number;
   offerCampaignId?: OfferCampaignId;
