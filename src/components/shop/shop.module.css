@@ -787,6 +787,7 @@
   border: var(--border-width) solid var(--color-text-primary);
   box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
   animation: fadeUp var(--duration-medium) var(--ease-entrance) both;
+  animation-delay: 3s;
 }
 
 .sessionOfferEyebrow {
