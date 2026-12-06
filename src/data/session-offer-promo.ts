@@ -1,6 +1,11 @@
 import { LANDERS, landerPath, type LanderConfig, type LanderSlug } from "./landers";
 
-/** SessionStorage: which Phase 2 offer this tab promotes. */
+/**
+ * Legacy sessionStorage key for the promoted offer slug.
+ * Offer pick is no longer persisted here: a full page load re-rolls among the
+ * three Phase 2 landers (module cache keeps the pick across client navigations).
+ * Kept so older tabs can clear a stuck value if needed.
+ */
 export const SESSION_OFFER_PROMO_SLUG_KEY = "ring-cards.session-offer-promo.slug.v1";
 
 /** SessionStorage: user dismissed the session offer card for this tab. */
@@ -45,9 +50,10 @@ export function sessionOfferPromoFor(lander: LanderConfig): SessionOfferPromoCop
   };
 }
 
-/** Pick one lander at random (caller persists the slug for the session). */
-export function pickSessionOfferLander(random = Math.random): LanderConfig {
-  const index = Math.floor(random() * LANDERS.length) % LANDERS.length;
+/** Pick one of the three Phase 2 landers at random (caller may cache for this page load). */
+export function pickSessionOfferLander(random: () => number = Math.random): LanderConfig {
+  const n = LANDERS.length;
+  const index = Math.floor(random() * n) % n;
   return LANDERS[index]!;
 }
 

@@ -7,7 +7,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Text } from "@astryxdesign/core/Text";
-import { landerFor } from "@/data/landers";
 import {
   SESSION_OFFER_PROMO_DISMISS_KEY,
   SESSION_OFFER_PROMO_SLUG_KEY,
@@ -23,8 +22,9 @@ const listeners = new Set<() => void>();
 
 /** Cached client snapshot so useSyncExternalStore does not loop on new objects. */
 let cachedDismissed: boolean | null = null;
+/** Picked once per full page load; survives client navigations, resets on refresh. */
 let cachedPromo: SessionOfferPromoCopy | null = null;
-let cachedPromoSlug: string | null = null;
+let clearedLegacySlug = false;
 
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
@@ -35,6 +35,16 @@ function subscribe(onChange: () => void) {
 
 function notify() {
   for (const listener of listeners) listener();
+}
+
+function clearLegacyStoredSlug() {
+  if (clearedLegacySlug) return;
+  clearedLegacySlug = true;
+  try {
+    window.sessionStorage.removeItem(SESSION_OFFER_PROMO_SLUG_KEY);
+  } catch {
+    // Private browsing may refuse storage.
+  }
 }
 
 function readDismissed(): boolean {
@@ -50,30 +60,10 @@ function readDismissed(): boolean {
 }
 
 function readOrPickPromo(): SessionOfferPromoCopy | null {
-  try {
-    const stored = window.sessionStorage.getItem(SESSION_OFFER_PROMO_SLUG_KEY);
-    if (stored && cachedPromo && cachedPromoSlug === stored) {
-      return cachedPromo;
-    }
-    if (stored) {
-      const lander = landerFor(stored);
-      if (lander) {
-        cachedPromoSlug = stored;
-        cachedPromo = sessionOfferPromoFor(lander);
-        return cachedPromo;
-      }
-    }
-    const picked = pickSessionOfferLander();
-    window.sessionStorage.setItem(SESSION_OFFER_PROMO_SLUG_KEY, picked.slug);
-    cachedPromoSlug = picked.slug;
-    cachedPromo = sessionOfferPromoFor(picked);
-    return cachedPromo;
-  } catch {
-    if (cachedPromo) return cachedPromo;
-    cachedPromo = sessionOfferPromoFor(pickSessionOfferLander());
-    cachedPromoSlug = cachedPromo.slug;
-    return cachedPromo;
-  }
+  if (cachedPromo) return cachedPromo;
+  clearLegacyStoredSlug();
+  cachedPromo = sessionOfferPromoFor(pickSessionOfferLander());
+  return cachedPromo;
 }
 
 function dismissPromo() {
@@ -87,7 +77,8 @@ function dismissPromo() {
 }
 
 /**
- * Floating session offer card. Shown once per browser tab until dismissed.
+ * Floating session offer card. Random Phase 2 offer on each full page load;
+ * same pick across client navigations until refresh. Hidden for the tab after dismiss.
  * Giveaway stays in the top masthead strip; this accent-red card docks at the bottom.
  * On phone PDPs it lifts above the sticky Add to bag bar via --sticky-buy-height.
  */

@@ -1,5 +1,5 @@
 /**
- * Local smoke for the session offer sticky bar.
+ * Local smoke for the session offer floating card.
  * Usage: node scripts/session-offer-promo-smoke.mjs http://127.0.0.1:3011
  */
 import { existsSync } from "node:fs";
@@ -9,6 +9,8 @@ const base = (process.argv[2] ?? "http://127.0.0.1:3011").replace(/\/$/, "");
 const chrome =
   process.env.PUPPETEER_EXECUTABLE_PATH ||
   ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
+
+const OFFER_SLUGS = new Set(["13x19-classic", "13x19-premium-framed", "three-classic"]);
 
 if (!chrome) {
   console.error("No Chromium found");
@@ -30,26 +32,41 @@ const fail = async msg => {
   process.exit(1);
 };
 
+const readPromo = () =>
+  page.evaluate(() => {
+    const card = document.querySelector('[class*="sessionOfferPromo"]');
+    if (!card) {
+      return {
+        shown: false,
+        slug: null,
+        legacySlug: sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1"),
+        text: "",
+      };
+    }
+    const href = card.querySelector("a")?.getAttribute("href") ?? "";
+    const slug = href.startsWith("/offers/") ? href.slice("/offers/".length) : null;
+    const rect = card.getBoundingClientRect();
+    const bg = getComputedStyle(card).backgroundColor;
+    const vw = window.innerWidth;
+    return {
+      shown: true,
+      slug,
+      legacySlug: sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1"),
+      text: card.textContent ?? "",
+      width: rect.width,
+      vw,
+      inset: rect.left > 4 && rect.right < vw - 4,
+      bg,
+    };
+  });
+
 await page.goto(`${base}/`, { waitUntil: "networkidle0" });
-const home = await page.evaluate(() => {
-  const card = document.querySelector('[class*="sessionOfferPromo"]');
-  const slug = sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1");
-  if (!card) return { shown: false, slug, text: "" };
-  const rect = card.getBoundingClientRect();
-  const bg = getComputedStyle(card).backgroundColor;
-  const vw = window.innerWidth;
-  return {
-    shown: true,
-    slug,
-    text: card.textContent ?? "",
-    width: rect.width,
-    vw,
-    inset: rect.left > 4 && rect.right < vw - 4,
-    bg,
-  };
-});
+const home = await readPromo();
 if (!home.shown) await fail("promo missing on home");
-if (!home.slug) await fail("slug not stored in sessionStorage");
+if (!home.slug || !OFFER_SLUGS.has(home.slug)) {
+  await fail(`unexpected home slug: ${home.slug}`);
+}
+if (home.legacySlug) await fail(`legacy slug should be cleared, got ${home.legacySlug}`);
 if (!home.inset || home.width > home.vw * 0.9) {
   await fail(`promo should float as a card, not full-bleed: width=${home.width} vw=${home.vw}`);
 }
@@ -59,15 +76,22 @@ if (!/rgb\(\s*227,\s*6,\s*19\s*\)/i.test(home.bg || "")) {
 }
 console.log("home: shown floating accent card, slug=", home.slug);
 
-await page.goto(`${base}/gallery`, { waitUntil: "networkidle0" });
-const gallery = await page.evaluate(() => {
-  const bar = document.querySelector('[class*="sessionOfferPromo"]');
-  const slug = sessionStorage.getItem("ring-cards.session-offer-promo.slug.v1");
-  return { shown: Boolean(bar), slug };
+// Soft nav keeps the same pick for this page load; hard reload may re-roll.
+const galleryNav = await page.evaluate(() => {
+  const link = document.querySelector('a[href="/gallery"]');
+  if (!link) return false;
+  link.click();
+  return true;
 });
-if (!gallery.shown) await fail("promo missing on gallery");
-if (gallery.slug !== home.slug) await fail(`slug changed across pages: ${home.slug} -> ${gallery.slug}`);
-console.log("gallery: same slug");
+if (!galleryNav) await fail("no /gallery link for soft nav");
+await page.waitForFunction(() => location.pathname === "/gallery", { timeout: 8000 }).catch(() => null);
+await page.waitForSelector('[class*="sessionOfferPromo"]', { timeout: 8000 }).catch(() => null);
+const gallery = await readPromo();
+if (!gallery.shown) await fail("promo missing on gallery after soft nav");
+if (gallery.slug !== home.slug) {
+  await fail(`slug changed on soft nav: ${home.slug} -> ${gallery.slug}`);
+}
+console.log("gallery soft-nav: same slug");
 
 for (const path of ["/offers/13x19-classic", "/giveaway", "/checkout"]) {
   await page.goto(`${base}${path}`, { waitUntil: "networkidle0" });
@@ -86,7 +110,6 @@ const dismissed = await page.evaluate(() => {
   return { clicked: true };
 });
 if (!dismissed.clicked) {
-  // Banner dismiss may be an icon button without that label; try any dismiss in the bar.
   await page.evaluate(() => {
     const bar = document.querySelector('[class*="sessionOfferPromo"]');
     const btn = bar?.querySelector("button");
@@ -107,7 +130,6 @@ const afterDismiss = await page.evaluate(() => ({
 }));
 if (afterDismiss.shown) await fail(`dismiss failed: ${JSON.stringify(afterDismiss)}`);
 if (afterDismiss.dismissed !== "1") {
-  // Force mark if Banner dismiss did not wire storage (should not happen).
   await fail(`dismiss storage missing: ${JSON.stringify(afterDismiss)}`);
 }
 console.log("dismiss persists for session");
@@ -143,6 +165,29 @@ const stack = await page.evaluate(() => {
 });
 if (!stack.ok) await fail(`phone PDP offer/buy stack: ${JSON.stringify(stack)}`);
 console.log("phone PDP stack:", stack.reason, "sticky-buy-height=", stack.stickyVar);
+
+// Fresh loads should rotate among the three landers (not stick on one forever).
+const rotationCounts = Object.fromEntries([...OFFER_SLUGS].map(s => [s, 0]));
+const rotationPicks = [];
+for (let i = 0; i < 12; i++) {
+  const tab = await browser.newPage();
+  await tab.setViewport({ width: 390, height: 844 });
+  await tab.goto(`${base}/`, { waitUntil: "networkidle0" });
+  const pick = await tab.evaluate(() => {
+    const href =
+      document.querySelector('[class*="sessionOfferPromo"] a')?.getAttribute("href") ?? "";
+    return href.startsWith("/offers/") ? href.slice("/offers/".length) : null;
+  });
+  await tab.close();
+  if (!pick || !OFFER_SLUGS.has(pick)) await fail(`rotation pick invalid: ${pick}`);
+  rotationCounts[pick] += 1;
+  rotationPicks.push(pick);
+}
+const distinct = Object.values(rotationCounts).filter(n => n > 0).length;
+if (distinct < 2) {
+  await fail(`expected rotation across landers, got ${JSON.stringify({ rotationCounts, rotationPicks })}`);
+}
+console.log("rotation across fresh loads:", rotationCounts);
 
 await browser.close();
 console.log("OK session-offer-promo-smoke");
