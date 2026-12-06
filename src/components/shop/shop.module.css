@@ -212,6 +212,34 @@
   scroll-margin-block-start: calc(var(--spacing-8) * 2);
 }
 
+/* Slim homepage products ad: small wall-mount still + short copy above the cards. */
+.productsPromo {
+  width: 100%;
+  max-width: 36rem;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
+  background-color: var(--color-background-body);
+  animation: fadeUp var(--duration-medium) var(--ease-entrance) both;
+}
+
+.productsPromoFrame {
+  flex: none;
+  inline-size: min(7.5rem, 30vw);
+  border: var(--border-width) solid var(--color-text-primary);
+  overflow: clip;
+  background-color: var(--color-background-body);
+}
+
+.productsPromoImage {
+  object-fit: contain;
+}
+
+.productsPromoCopy {
+  flex: 1;
+  min-inline-size: min(100%, 12rem);
+}
+
 .poster {
   transition: transform var(--duration-medium) var(--ease-move);
 }
@@ -823,6 +851,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wordLine,
   .fadeUp,
+  .productsPromo,
   .wallItem,
   .bump,
   .boxSlab,

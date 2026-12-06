@@ -12,6 +12,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { FROM_PRICE, POSTERS, formatPrice, posterRatio, type Poster } from "@/data/posters";
+import { HomepageProductsPromo } from "./HomepageProductsPromo";
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
@@ -146,6 +147,7 @@ export function Catalog() {
             </Link>
           </Text>
         </VStack>
+        <HomepageProductsPromo />
         <Grid columns={{ minWidth: 152, max: 5 }} columnGap={4} rowGap={6}>
           {POSTERS.map(poster => (
             <PosterTile key={poster.id} poster={poster} />
