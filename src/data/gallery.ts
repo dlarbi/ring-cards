@@ -14,6 +14,16 @@ export type GalleryItem = {
 
 export const GALLERY_PATH = "/gallery";
 
+/** Live wall / mailer stills that belong on this product's image set (may be empty). */
+export function galleryItemsForPoster(posterId: string): readonly GalleryItem[] {
+  return GALLERY_ITEMS.filter(item => item.posterId === posterId);
+}
+
+/** Thumbnail label for a gallery still on the product page. */
+export function galleryThumbLabel(shot: GalleryShot): string {
+  return shot === "wall" ? "On the wall" : "In the mailer";
+}
+
 /** Real install and packaging photos — not catalog renders. */
 export const GALLERY_ITEMS: readonly GalleryItem[] = [
   {

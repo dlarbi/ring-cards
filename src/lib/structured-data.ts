@@ -7,7 +7,7 @@ import {
   collectionTileHref,
   type Collection,
 } from "@/data/collections";
-import { GALLERY_ITEMS, GALLERY_PATH } from "@/data/gallery";
+import { GALLERY_ITEMS, GALLERY_PATH, galleryItemsForPoster } from "@/data/gallery";
 import {
   JOURNAL_PATH,
   type JournalArticle,
@@ -108,9 +108,13 @@ function shippingDetails(variant: Variant) {
   }));
 }
 
-/** The framed photograph first, then the flat cover: the same order as the product page and the feeds. */
+/** Framed lead, flat cover, then any wall/mailer stills — same order as the product page and the feeds. */
 function productImages(poster: Poster): string[] {
-  return [absoluteUrl(poster.framedImagePath), absoluteUrl(poster.imagePath)];
+  return [
+    absoluteUrl(poster.framedImagePath),
+    absoluteUrl(poster.imagePath),
+    ...galleryItemsForPoster(poster.id).map(item => absoluteUrl(item.imagePath)),
+  ];
 }
 
 function variantProduct(poster: Poster, variant: Variant) {

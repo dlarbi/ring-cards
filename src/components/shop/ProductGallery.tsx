@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
-import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
@@ -11,42 +10,86 @@ import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
+import { galleryItemsForPoster, galleryThumbLabel } from "@/data/gallery";
 import { framedAlt, type Poster } from "@/data/posters";
 import styles from "./shop.module.css";
 
-type ShotKey = "framed" | "cover";
+type ProductShot = {
+  key: string;
+  image: StaticImageData | string;
+  width: number;
+  height: number;
+  alt: string;
+  thumbLabel: string;
+  zoomLabel: string;
+  caption: string;
+  hasBlur: boolean;
+};
 
-/**
- * One photo at a time: the framed photograph first, the flat cover behind its thumbnail.
- * The stage keeps the framed photo's shape, so the thumbnails stay put when the photo changes;
- * a cover is fitted inside it whole, never cropped.
- */
-export function ProductGallery({ poster }: { poster: Poster }) {
-  const shots = [
+function mediaSrc(image: StaticImageData | string): string {
+  return typeof image === "string" ? image : image.src;
+}
+
+/** Build the full selectable set: framed lead, flat cover, then any wall/mailer stills for this poster. */
+function shotsForPoster(poster: Poster): ProductShot[] {
+  const catalog: ProductShot[] = [
     {
-      key: "framed" as const,
+      key: "framed",
       image: poster.framedImage,
+      width: poster.framedImage.width,
+      height: poster.framedImage.height,
       alt: framedAlt(poster),
       thumbLabel: "Framed photo",
       zoomLabel: `Zoom into ${poster.title} in a black wood frame`,
       caption: `${poster.title} in a black wood frame`,
+      hasBlur: true,
     },
     {
-      key: "cover" as const,
+      key: "cover",
       image: poster.image,
+      width: poster.image.width,
+      height: poster.image.height,
       alt: poster.alt,
       thumbLabel: "Print on its own",
       zoomLabel: `Zoom into ${poster.title}`,
       caption: `${poster.title} · ${poster.place}, ${poster.date}`,
+      hasBlur: true,
     },
   ];
-  const [shotKey, setShotKey] = useState<ShotKey>("framed");
+
+  const gallery = galleryItemsForPoster(poster.id).map(
+    (item): ProductShot => ({
+      key: item.id,
+      image: item.imagePath,
+      width: item.width,
+      height: item.height,
+      alt: item.alt,
+      thumbLabel: galleryThumbLabel(item.shot),
+      zoomLabel: `Zoom into ${item.alt}`,
+      caption: item.caption,
+      hasBlur: false,
+    }),
+  );
+
+  return [...catalog, ...gallery];
+}
+
+/**
+ * One photo at a time from the product's full image set.
+ * The stage keeps the framed photo's shape, so the thumbnails stay put when the photo changes;
+ * other shots are fitted inside it whole, never cropped or stretched.
+ */
+export function ProductGallery({ poster }: { poster: Poster }) {
+  const shots = shotsForPoster(poster);
+  const [shotKey, setShotKey] = useState(shots[0]?.key ?? "framed");
   const [isLightboxOpen, setLightboxOpen] = useState(false);
   const shotIndex = Math.max(
     0,
     shots.findIndex(shot => shot.key === shotKey),
   );
-  const shot = shots[shotIndex];
+  const shot = shots[shotIndex] ?? shots[0];
+
+  if (!shot) return null;
 
   return (
     <VStack gap={3}>
@@ -61,7 +104,7 @@ export function ProductGallery({ poster }: { poster: Poster }) {
             src={shot.image}
             alt={shot.alt}
             fill
-            placeholder="blur"
+            placeholder={shot.hasBlur ? "blur" : "empty"}
             quality={90}
             loading="eager"
             fetchPriority={shot.key === "framed" ? "high" : "auto"}
@@ -70,17 +113,24 @@ export function ProductGallery({ poster }: { poster: Poster }) {
         </AspectRatio>
       </ClickableCard>
 
-      <HStack justify="between" vAlign="center" gap={3}>
+      <HStack justify="between" vAlign="center" gap={3} wrap="wrap">
         {/* Pressing the photo already showing would clear the choice; one photo always stays up. */}
         <ToggleButtonGroup
           label="Product photos"
           value={shotKey}
           onChange={value => {
-            if (value) setShotKey(value as ShotKey);
+            if (value) setShotKey(value);
           }}>
           {shots.map(thumb => (
             <ToggleButton key={thumb.key} value={thumb.key} label={thumb.thumbLabel} className={styles.galleryThumb}>
-              <Image src={thumb.image} alt="" sizes="96px" className={styles.galleryThumbImage} />
+              <Image
+                src={thumb.image}
+                alt=""
+                width={thumb.width}
+                height={thumb.height}
+                sizes="96px"
+                className={styles.galleryThumbImage}
+              />
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
@@ -93,17 +143,11 @@ export function ProductGallery({ poster }: { poster: Poster }) {
         />
       </HStack>
 
-      {shot.key === "framed" ? (
-        <Text type="supporting" color="secondary">
-          Shown in a black wood frame.
-        </Text>
-      ) : null}
-
       <Lightbox
         isOpen={isLightboxOpen}
         onOpenChange={setLightboxOpen}
         hasZoom
-        media={shots.map(item => ({ src: item.image.src, alt: item.alt, caption: item.caption }))}
+        media={shots.map(item => ({ src: mediaSrc(item.image), alt: item.alt, caption: item.caption }))}
         index={shotIndex}
         onIndexChange={index => setShotKey(shots[index]?.key ?? "framed")}
       />

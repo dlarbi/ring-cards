@@ -284,7 +284,7 @@ const imageList = image => (Array.isArray(image) ? image : image ? [image] : [])
 
 /**
  * On a poster or variant page the framed photograph is the one product shot on show.
- * The flat cover is there only as a gallery thumbnail, which carries no alt text of its own.
+ * Other shots in the product image set sit behind thumbnails with empty alt text.
  */
 function showsFramedPhotoOnly(page) {
   const coverUrl = imageList(ofType(page, "ProductGroup")[0]?.image)[1] ?? "";
@@ -315,7 +315,7 @@ function checkPosterData(path, url, page) {
     /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(images[1] ?? ""),
     String(images[1]),
   );
-  check(`${path} shows the framed photo alone, with the cover behind its thumbnail`, showsFramedPhotoOnly(page));
+  check(`${path} shows the framed photo alone, with the rest of the image set behind thumbnails`, showsFramedPhotoOnly(page));
   check(`${path} has variants`, variants.length > 0, `${variants.length} variants`);
   check(
     `${path} every variant has sku, name, image, size, price in USD and a landing URL`,
@@ -434,7 +434,7 @@ async function checkVariantPage(offer) {
   if (!offer.delivered || !page.html.includes(`Add to bag · $${offer.delivered}<`)) {
     return `${path} does not show delivered $${offer.delivered ?? "?"}`;
   }
-  if (!showsFramedPhotoOnly(page)) return `${path} does not show the framed photo alone, with the cover behind its thumbnail`;
+  if (!showsFramedPhotoOnly(page)) return `${path} does not show the framed photo alone, with the rest of the image set behind thumbnails`;
   const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
   if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
   return null;
