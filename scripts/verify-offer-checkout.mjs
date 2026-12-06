@@ -10,25 +10,25 @@ import { createHmac } from "node:crypto";
 
 const PRICES = {
   unframed: {
-    a4: { classic: 19.99, premium: 24.99 },
-    s13x19: { classic: 29.99, premium: 39.99 },
-    a2: { classic: 49.99, premium: 74.99 },
-    a1: { classic: 69.99, premium: 99.99 },
-    s30x40: { classic: 89.99, premium: 129.99 },
+    a4: { classic: 14.99, premium: 19.99 },
+    s13x19: { classic: 24.99, premium: 34.99 },
+    a2: { classic: 39.99, premium: 64.99 },
+    a1: { classic: 54.99, premium: 84.99 },
+    s30x40: { classic: 69.99, premium: 109.99 },
   },
   framed: {
-    a4: { classic: 54.99, premium: 64.99 },
-    s13x19: { classic: 79.99, premium: 89.99 },
-    a2: { classic: 109.99, premium: 134.99 },
-    a1: { classic: 169.99, premium: 199.99 },
-    s30x40: { classic: 219.99, premium: 259.99 },
+    a4: { classic: 34.99, premium: 39.99 },
+    s13x19: { classic: 49.99, premium: 59.99 },
+    a2: { classic: 71.99, premium: 96.99 },
+    a1: { classic: 91.99, premium: 121.99 },
+    s30x40: { classic: 108.99, premium: 148.99 },
   },
 };
 
 const FREE_US = new Set(["a4", "s13x19"]);
-const SHIPPING = { a4: 12, s13x19: 15, a2: 22, a1: 32, s30x40: 42 };
+const SHIPPING = { a4: 12, s13x19: 15, a2: 27, a1: 35, s30x40: 46 };
 const COLLECTION = ["boxing-1974", "kickline-91", "six-four-1993"];
-const COLLECTION_DISCOUNT_CENTS = Math.round((29.99 * 3 - 69) * 100);
+const COLLECTION_DISCOUNT_CENTS = Math.round((24.99 * 3 - 59) * 100);
 
 function priceFor(sizeId, finishId, frameId) {
   return PRICES[frameId][sizeId][finishId];
@@ -130,13 +130,13 @@ const cases = [
     name: "A /offers/13x19-classic",
     lines: [{ posterId: "boxing-1974", sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 }],
     offer: null,
-    expectCents: 2999,
+    expectCents: 2499,
   },
   {
     name: "B /offers/13x19-premium-framed",
     lines: [{ posterId: "kickline-91", sizeId: "s13x19", finishId: "premium", frameId: "framed", quantity: 1 }],
     offer: null,
-    expectCents: 8999,
+    expectCents: 5999,
   },
   {
     name: "C /offers/three-classic with signed claim",
@@ -148,7 +148,7 @@ const cases = [
       quantity: 1,
     })),
     offer: collectionClaim,
-    expectCents: 6900,
+    expectCents: 5900,
   },
   {
     name: "C2 three-classic with alternate catalog picks",
@@ -160,7 +160,7 @@ const cases = [
       quantity: 1,
     })),
     offer: alternateClaim,
-    expectCents: 6900,
+    expectCents: 5900,
   },
 ];
 
@@ -187,16 +187,16 @@ for (const test of cases) {
   }
 }
 
-// Tamper check: wrong discount must not price to $69
+// Tamper check: wrong discount must not price to $59
 const bad = priceOrder(cases[2].lines, {
   country: "US",
   offer: { ...collectionClaim, discountCents: 1, token: "x" },
 });
-if (bad.total === 69) {
+if (bad.total === 59) {
   failed += 1;
-  console.error("FAIL tamper: forged discount still hit $69");
+  console.error("FAIL tamper: forged discount still hit $59");
 } else {
-  console.log("ok   forged collection discount does not force $69");
+  console.log("ok   forged collection discount does not force $59");
 }
 
 if (failed) {

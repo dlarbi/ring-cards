@@ -754,8 +754,8 @@ for (const path of PHASE4_PATHS) {
     if (path === "/collections/muay-thai-gifts-by-budget") {
       check(`${path} lists under $50`, /Under \$50/.test(page.html));
       check(`${path} lists under $100`, /Under \$100/.test(page.html));
-      // US free shipping on A4 / 13 × 19 puts four unframed options under $50.
-      check(`${path} under-$50 group is non-empty`, /4 options stay under this total/.test(page.html));
+      // US free shipping on A4 / 13 × 19 puts seven options under $50.
+      check(`${path} under-$50 group is non-empty`, /7 options stay under this total/.test(page.html));
     }
     if (path === "/collections/muay-thai-office-decor") {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));

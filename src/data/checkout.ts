@@ -41,19 +41,20 @@ export const SHIPPING_METHODS: readonly ShippingMethod[] = [
 /**
  * Size-based shipping (USD per print unit) — same rate framed or unframed.
  *
- * Large-size anchors from Gelato US ship quotes (2026-12-05): A2 ≈ $21.90 → $22,
- * A1 near 24×32″ ≈ $29.90 → $32, 30×40 ≈ $40.90 → $42. A4 / 13 × 19 stay $12 / $15
- * for Canada. United States A4 and 13 × 19 lines charge $0 at checkout (see
- * unitShipping); Canada and large sizes always use this table.
+ * Charged rates ≈ Gelato US ship + $5 (framed quotes 2026-12-05): A2 $21.90 → $27,
+ * A1 near 24×32″ $29.90 → $35, 30×40 $40.90 → $46. A4 / 13 × 19 stay $12 / $15
+ * for Canada (below Gelato+$5 so Canada does not get more expensive). United
+ * States A4 and 13 × 19 lines charge $0 at checkout (see unitShipping); Canada
+ * and large sizes always use this table.
  *
  * Multi-item bags: **sum per unit** (quantity × rate for each line).
  */
 export const SHIPPING_BY_SIZE: Record<SizeId, number> = {
   a4: 12,
   s13x19: 15,
-  a2: 22,
-  a1: 32,
-  s30x40: 42,
+  a2: 27,
+  a1: 35,
+  s30x40: 46,
 };
 
 /** Sizes that ship free to the United States (every finish and frame). */

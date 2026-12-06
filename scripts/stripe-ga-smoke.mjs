@@ -32,9 +32,8 @@ const REQUEST_LIMIT = 38;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
- * One A2 Classic unframed and one A2 Classic framed: 49.99 + 109.99, plus 22 + 22 shipping → 20398 cents.
- * Same total on live (39.99 + 89.99 + 37 + 37): A2 unframed delivered dropped $5 and A2 framed rose $5,
- * so pre-smoke can pass before the Gelato pricing swap.
+ * One A2 Classic unframed and one A2 Classic framed: 39.99 + 71.99, plus 27 + 27 shipping → 16598 cents.
+ * Matches tip after the framed Gelato COGS correction (unframed restored to pre-#56).
  */
 const INTENT_ORDER = {
   lines: [
@@ -53,7 +52,7 @@ const INTENT_ORDER = {
     country: "US",
   },
 };
-const INTENT_AMOUNT_CENTS = 20398;
+const INTENT_AMOUNT_CENTS = 16598;
 
 const USAGE = "Usage: node scripts/stripe-ga-smoke.mjs [baseUrl] [--static-dir=<path>] [--skip-intent] [--max-requests=N]";
 const args = process.argv.slice(2);
@@ -184,7 +183,7 @@ if (skipIntent) {
     body.status === "ready" ? String(intent.status) : `${intent.status} ${withoutKeys(body.message)}`.trim(),
   );
   check(
-    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 unframed + A2 framed, $44 shipping)`,
+    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 unframed + A2 framed, $54 shipping)`,
     body.amount === INTENT_AMOUNT_CENTS,
     `${Number(body.amount) || 0} cents`,
   );
