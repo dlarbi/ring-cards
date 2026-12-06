@@ -6,7 +6,7 @@ import { SITE_NAME } from "@/data/site";
 
 export const metadata: Metadata = {
   title: `Giveaway entries | ${SITE_NAME}`,
-  description: "Token-gated list of giveaway email entries.",
+  description: "Token-gated giveaway emails and checkout abandon survey results.",
   robots: { index: false, follow: false },
   alternates: { canonical: `${GIVEAWAY_PATH}/entries` },
 };
