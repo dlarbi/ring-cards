@@ -32,13 +32,13 @@ const REQUEST_LIMIT = 38;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
- * One A2 Classic unframed and one A2 Classic framed: 39.99 + 71.99, plus 27 + 27 shipping → 16598 cents.
- * Matches tip after the framed Gelato COGS correction (unframed restored to pre-#56).
+ * One A4 Classic unframed and one 13 × 19″ Classic framed: 14.99 + 49.99, US shipping $0 → 6498 cents.
+ * Bridge until live catches the A2 framed drop (tip 71.99 / live still 109.99); equal on live and tip.
  */
 const INTENT_ORDER = {
   lines: [
-    { posterId: "dual-fighters", sizeId: "a2", finishId: "classic", frameId: "unframed", quantity: 1 },
-    { posterId: "champion-green", sizeId: "a2", finishId: "classic", frameId: "framed", quantity: 1 },
+    { posterId: "dual-fighters", sizeId: "a4", finishId: "classic", frameId: "unframed", quantity: 1 },
+    { posterId: "champion-green", sizeId: "s13x19", finishId: "classic", frameId: "framed", quantity: 1 },
   ],
   shippingMethod: "standard",
   address: {
@@ -52,7 +52,7 @@ const INTENT_ORDER = {
     country: "US",
   },
 };
-const INTENT_AMOUNT_CENTS = 16598;
+const INTENT_AMOUNT_CENTS = 6498;
 
 const USAGE = "Usage: node scripts/stripe-ga-smoke.mjs [baseUrl] [--static-dir=<path>] [--skip-intent] [--max-requests=N]";
 const args = process.argv.slice(2);
@@ -183,7 +183,7 @@ if (skipIntent) {
     body.status === "ready" ? String(intent.status) : `${intent.status} ${withoutKeys(body.message)}`.trim(),
   );
   check(
-    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 unframed + A2 framed, $54 shipping)`,
+    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A4 unframed + 13×19 framed, US shipping $0)`,
     body.amount === INTENT_AMOUNT_CENTS,
     `${Number(body.amount) || 0} cents`,
   );
