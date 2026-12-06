@@ -582,6 +582,33 @@
   cursor: zoom-in;
 }
 
+/* ── /gallery: CSS columns masonry (component layout cannot pack uneven photo heights) ── */
+.galleryMasonry {
+  /* Override Astryx VStack flex so column-count can pack uneven photo heights. */
+  display: block !important;
+  column-count: 2;
+  column-gap: var(--spacing-3);
+}
+
+@media (min-width: 900px) {
+  .galleryMasonry {
+    column-count: 3;
+    column-gap: var(--spacing-4);
+  }
+}
+
+.galleryCell {
+  break-inside: avoid;
+  margin-block-end: var(--spacing-4);
+  width: 100%;
+}
+
+.galleryShot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* Gallery thumbnails keep each photo's own shape; the one on show wears the accent rule. */
 .galleryThumb {
   height: auto;
