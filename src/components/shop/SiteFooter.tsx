@@ -2,6 +2,7 @@ import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { COLLECTIONS } from "@/data/collections";
 import { GALLERY_PATH } from "@/data/gallery";
 import { JOURNAL_PATH } from "@/data/journal";
+import { PRODUCTS_PATH } from "@/data/products";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -22,6 +23,9 @@ export function SiteFooter() {
           <HStack gap={3} wrap="wrap">
             <Link href="/" hasUnderline color="secondary" type="supporting">
               Home
+            </Link>
+            <Link href={PRODUCTS_PATH} hasUnderline color="secondary" type="supporting">
+              Products
             </Link>
             {COLLECTIONS.filter(collection => collection.inFooter !== false).map(collection => (
               <Link

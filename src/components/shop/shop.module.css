@@ -766,6 +766,15 @@
   text-transform: uppercase;
 }
 
+.sessionOfferThumb {
+  flex: none;
+  width: calc(var(--spacing-12) + var(--spacing-2));
+  height: auto;
+  object-fit: cover;
+  border: var(--border-width) solid var(--color-text-primary);
+  background-color: var(--color-background-body);
+}
+
 .sessionOfferDismiss {
   color: var(--color-on-accent);
   flex: none;

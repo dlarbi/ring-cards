@@ -10,7 +10,12 @@ const chrome =
   process.env.PUPPETEER_EXECUTABLE_PATH ||
   ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/usr/bin/google-chrome"].find(existsSync);
 
-const OFFER_SLUGS = new Set(["13x19-classic", "13x19-premium-framed", "three-classic"]);
+const OFFER_SLUGS = new Set([
+  "13x19-classic",
+  "13x19-classic-wall-mount",
+  "13x19-premium-framed",
+  "three-classic",
+]);
 
 if (!chrome) {
   console.error("No Chromium found");
@@ -93,7 +98,7 @@ if (gallery.slug !== home.slug) {
 }
 console.log("gallery soft-nav: same slug");
 
-for (const path of ["/offers/13x19-classic", "/giveaway", "/checkout"]) {
+for (const path of ["/offers/13x19-classic", "/products", "/giveaway", "/checkout"]) {
   await page.goto(`${base}${path}`, { waitUntil: "networkidle0" });
   const hidden = await page.evaluate(() => !document.querySelector('[class*="sessionOfferPromo"]'));
   if (!hidden) await fail(`promo should be hidden on ${path}`);
@@ -166,10 +171,10 @@ const stack = await page.evaluate(() => {
 if (!stack.ok) await fail(`phone PDP offer/buy stack: ${JSON.stringify(stack)}`);
 console.log("phone PDP stack:", stack.reason, "sticky-buy-height=", stack.stickyVar);
 
-// Fresh loads should rotate among the three landers (not stick on one forever).
+// Fresh loads should rotate among the four landers (not stick on one forever).
 const rotationCounts = Object.fromEntries([...OFFER_SLUGS].map(s => [s, 0]));
 const rotationPicks = [];
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 16; i++) {
   const tab = await browser.newPage();
   await tab.setViewport({ width: 390, height: 844 });
   await tab.goto(`${base}/`, { waitUntil: "networkidle0" });

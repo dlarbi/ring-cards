@@ -3,7 +3,7 @@ import { LANDERS, landerPath, type LanderConfig, type LanderSlug } from "./lande
 /**
  * Legacy sessionStorage key for the promoted offer slug.
  * Offer pick is no longer persisted here: a full page load re-rolls among the
- * three Phase 2 landers (module cache keeps the pick across client navigations).
+ * Phase 2 landers (module cache keeps the pick across client navigations).
  * Kept so older tabs can clear a stuck value if needed.
  */
 export const SESSION_OFFER_PROMO_SLUG_KEY = "ring-cards.session-offer-promo.slug.v1";
@@ -18,13 +18,26 @@ export type SessionOfferPromoCopy = {
   eyebrow: string;
   title: string;
   cta: string;
+  /** Optional small product still (wall-mount hanger). */
+  thumbSrc?: string;
+  thumbAlt?: string;
 };
 
-const PROMO_COPY: Record<LanderSlug, { eyebrow: string; title: string; cta: string }> = {
+const PROMO_COPY: Record<
+  LanderSlug,
+  { eyebrow: string; title: string; cta: string; thumbSrc?: string; thumbAlt?: string }
+> = {
   "13x19-classic": {
     eyebrow: "Ring Cards offer",
-    title: "13 × 19″ Classic with wall mount for $29.99",
+    title: "13 × 19″ Classic unframed for $24.99",
     cta: "Shop the print",
+  },
+  "13x19-classic-wall-mount": {
+    eyebrow: "Ring Cards offer",
+    title: "13 × 19″ Classic, wall mounted, for $36.99",
+    cta: "Shop wall mounted",
+    thumbSrc: "/media/wall-mount-promo/wall-hang.jpg",
+    thumbAlt: "Print hung with wooden magnetic wall mount bars",
   },
   "13x19-premium-framed": {
     eyebrow: "Ring Cards offer",
@@ -47,10 +60,12 @@ export function sessionOfferPromoFor(lander: LanderConfig): SessionOfferPromoCop
     eyebrow: copy.eyebrow,
     title: copy.title,
     cta: copy.cta,
+    thumbSrc: copy.thumbSrc,
+    thumbAlt: copy.thumbAlt,
   };
 }
 
-/** Pick one of the three Phase 2 landers at random (caller may cache for this page load). */
+/** Pick one of the Phase 2 landers at random (caller may cache for this page load). */
 export function pickSessionOfferLander(random: () => number = Math.random): LanderConfig {
   const n = LANDERS.length;
   const index = Math.floor(random() * n) % n;
@@ -62,5 +77,6 @@ export function isSessionOfferPromoSuppressed(pathname: string | null): boolean 
   if (pathname === "/giveaway" || pathname.startsWith("/giveaway/")) return true;
   if (pathname === "/checkout" || pathname.startsWith("/checkout/")) return true;
   if (pathname === "/offers" || pathname.startsWith("/offers/")) return true;
+  if (pathname === "/products" || pathname.startsWith("/products/")) return true;
   return false;
 }

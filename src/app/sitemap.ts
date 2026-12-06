@@ -5,6 +5,7 @@ import { JOURNAL_ARTICLES, JOURNAL_PATH, journalArticlePath } from "@/data/journ
 import { GIVEAWAY_PATH, GIVEAWAY_PRIZE_IMAGE } from "@/data/giveaway";
 import { LANDERS, landerPath } from "@/data/landers";
 import { RETURNS_PATH } from "@/data/policies";
+import { PRODUCTS_PATH } from "@/data/products";
 import { POSTERS, posterPath } from "@/data/posters";
 import { absoluteUrl } from "@/data/site";
 import { GYM_OWNERS_PATH } from "@/lib/structured-data";
@@ -16,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(posterPath(poster)),
       images: [absoluteUrl(poster.imagePath)],
     })),
+    { url: absoluteUrl(PRODUCTS_PATH) },
     ...LANDERS.map(lander => ({ url: absoluteUrl(landerPath(lander)) })),
     ...COLLECTIONS.map(collection => ({ url: absoluteUrl(collectionPath(collection)) })),
     { url: absoluteUrl(GYM_OWNERS_PATH) },

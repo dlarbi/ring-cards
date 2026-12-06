@@ -13,6 +13,8 @@ import {
   type JournalArticle,
   journalArticlePath,
 } from "@/data/journal";
+import { LANDERS, landerPath } from "@/data/landers";
+import { productOfferCards, PRODUCTS_PATH } from "@/data/products";
 import { frameFor, posterPath, type Poster } from "@/data/posters";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
@@ -218,6 +220,66 @@ export function galleryJsonLd() {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
           { "@type": "ListItem", position: 2, name: "Gallery", item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function productsJsonLd() {
+  const url = absoluteUrl(PRODUCTS_PATH);
+  const cards = productOfferCards();
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "ItemList",
+        "@id": `${url}#list`,
+        name: "Offer prints",
+        description:
+          "Current Ring Cards offer landers: Classic unframed, wall mounted Classic, Premium framed, and the three-print Classic set.",
+        url,
+        numberOfItems: cards.length,
+        itemListElement: cards.map((card, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: card.headline,
+          url: absoluteUrl(card.href),
+          image: absoluteUrl(card.imagePath),
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Products", item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function offerLanderJsonLd(slug: string) {
+  const lander = LANDERS.find(entry => entry.slug === slug);
+  if (!lander) return null;
+  const url = absoluteUrl(landerPath(lander));
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": url,
+        name: lander.headline,
+        description: lander.metaDescription,
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Products", item: absoluteUrl(PRODUCTS_PATH) },
+          { "@type": "ListItem", position: 3, name: lander.headline, item: url },
         ],
       },
     ],
