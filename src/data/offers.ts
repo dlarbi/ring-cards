@@ -1,7 +1,13 @@
-import { collectionBagFingerprint, landerFor, type LanderSlug } from "./landers";
+import {
+  collectionBagFingerprint,
+  collectionPickCount,
+  landerFor,
+  type LanderSlug,
+} from "./landers";
 import { migrateSizeId } from "./legacy";
 import {
   formatPrice,
+  posterFor,
   priceFor,
   sizeFor,
   type FinishId,
@@ -78,15 +84,42 @@ export function lineEligibleForCampaign(campaignId: OfferCampaignId, line: Offer
   return true;
 }
 
-/** Whether a bag matches a collection lander (exact posters, qty 1 each, fixed variant). */
+/**
+ * Whether selected poster ids are a valid collection pick for a lander
+ * (exact pick count, unique, each in the lander's sellable catalog).
+ */
+export function normalizeCollectionPosterIds(
+  landerSlug: LanderSlug,
+  posterIds: readonly string[] | undefined,
+): string[] | null {
+  const lander = landerFor(landerSlug);
+  if (!lander || lander.kind !== "collection") return null;
+  const pickCount = collectionPickCount(lander);
+  if (!posterIds || pickCount <= 0 || posterIds.length !== pickCount) return null;
+  const catalog = new Set(lander.posterIds);
+  const unique: string[] = [];
+  const seen = new Set<string>();
+  for (const id of posterIds) {
+    if (typeof id !== "string" || !catalog.has(id) || !posterFor(id) || seen.has(id)) return null;
+    seen.add(id);
+    unique.push(id);
+  }
+  if (unique.length !== pickCount) return null;
+  return unique;
+}
+
+/** Whether a bag matches a collection pick (exact posters, qty 1 each, fixed variant). */
 export function bagMatchesCollectionLander(
   lines: readonly OfferLine[],
   landerSlug: LanderSlug,
+  selectedPosterIds: readonly string[],
 ): boolean {
   const lander = landerFor(landerSlug);
   if (!lander || lander.kind !== "collection") return false;
-  if (lines.length !== lander.posterIds.length) return false;
-  const needed = new Set(lander.posterIds);
+  const neededIds = normalizeCollectionPosterIds(landerSlug, selectedPosterIds);
+  if (!neededIds) return false;
+  if (lines.length !== neededIds.length) return false;
+  const needed = new Set(neededIds);
   for (const line of lines) {
     if (!needed.has(line.posterId)) return false;
     if (line.sizeId !== lander.sizeId || line.finishId !== lander.finishId || line.frameId !== lander.frameId) {
@@ -98,10 +131,15 @@ export function bagMatchesCollectionLander(
   return needed.size === 0;
 }
 
-export function collectionClaimFingerprint(landerSlug: LanderSlug): string | null {
+export function collectionClaimFingerprint(
+  landerSlug: LanderSlug,
+  selectedPosterIds: readonly string[],
+): string | null {
   const lander = landerFor(landerSlug);
   if (!lander || lander.kind !== "collection") return null;
-  return collectionBagFingerprint(lander.posterIds, lander.sizeId, lander.finishId, lander.frameId);
+  const posterIds = normalizeCollectionPosterIds(landerSlug, selectedPosterIds);
+  if (!posterIds) return null;
+  return collectionBagFingerprint(posterIds, lander.sizeId, lander.finishId, lander.frameId);
 }
 
 /** US list print minus merchandise discount (shipping applied by priceOrder). */

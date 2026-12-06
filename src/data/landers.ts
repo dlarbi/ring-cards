@@ -1,4 +1,4 @@
-import { priceFor, type FinishId, type FrameId, type SizeId } from "./posters";
+import { POSTERS, priceFor, type FinishId, type FrameId, type SizeId } from "./posters";
 
 /**
  * Dedicated ad / campaign landing offers at `/offers/[slug]`.
@@ -23,9 +23,13 @@ export type LanderConfig = {
   sizeId: SizeId;
   finishId: FinishId;
   frameId: FrameId;
-  /** Selectable covers for single landers; fixed set for collection */
+  /** Full sellable catalog shoppers can pick from on this lander */
   posterIds: readonly string[];
   defaultPosterId: string;
+  /** Collection only: how many distinct covers to pick */
+  pickCount?: number;
+  /** Collection only: starting selection (length must equal pickCount) */
+  defaultPosterIds?: readonly string[];
   /** Merchandise total shown on the lander (USD) */
   targetPrice: number;
   /** List merchandise before any collection discount */
@@ -38,21 +42,17 @@ export type LanderConfig = {
 
 const SIZE: SizeId = "s13x19";
 
-/** Splash covers with strong colour variety (stay off onHero edits). */
+/** Every sellable cover is available on offer landers. */
+export const LANDER_CATALOG_POSTER_IDS: readonly string[] = POSTERS.map(poster => poster.id);
+
+/** Default three-print set when the shopper has not changed the picks. */
 export const COLLECTION_POSTER_IDS = ["boxing-1974", "kickline-91", "six-four-1993"] as const;
 
-/** Covers a single-print lander can switch between without leaving the offer. */
-export const SINGLE_LANDER_POSTER_IDS = [
-  "boxing-1974",
-  "kickline-91",
-  "six-four-1993",
-  "champion-green",
-  "champ-muay-162",
-] as const;
+export const COLLECTION_PICK_COUNT = COLLECTION_POSTER_IDS.length;
 
 const classicUnframed = priceFor(SIZE, "classic", "unframed");
 const premiumFramed = priceFor(SIZE, "premium", "framed");
-const collectionList = classicUnframed * COLLECTION_POSTER_IDS.length;
+const collectionList = classicUnframed * COLLECTION_PICK_COUNT;
 const collectionTarget = 59;
 const collectionDiscountCents = Math.round((collectionList - collectionTarget) * 100);
 
@@ -71,7 +71,7 @@ export const LANDERS: readonly LanderConfig[] = [
     sizeId: SIZE,
     finishId: "classic",
     frameId: "unframed",
-    posterIds: SINGLE_LANDER_POSTER_IDS,
+    posterIds: LANDER_CATALOG_POSTER_IDS,
     defaultPosterId: "boxing-1974",
     targetPrice: classicUnframed,
     listPrice: classicUnframed,
@@ -93,7 +93,7 @@ export const LANDERS: readonly LanderConfig[] = [
     sizeId: SIZE,
     finishId: "premium",
     frameId: "framed",
-    posterIds: SINGLE_LANDER_POSTER_IDS,
+    posterIds: LANDER_CATALOG_POSTER_IDS,
     defaultPosterId: "kickline-91",
     targetPrice: premiumFramed,
     listPrice: premiumFramed,
@@ -115,8 +115,10 @@ export const LANDERS: readonly LanderConfig[] = [
     sizeId: SIZE,
     finishId: "classic",
     frameId: "unframed",
-    posterIds: COLLECTION_POSTER_IDS,
+    posterIds: LANDER_CATALOG_POSTER_IDS,
     defaultPosterId: COLLECTION_POSTER_IDS[0],
+    pickCount: COLLECTION_PICK_COUNT,
+    defaultPosterIds: COLLECTION_POSTER_IDS,
     targetPrice: collectionTarget,
     listPrice: collectionList,
     discountCents: collectionDiscountCents,
@@ -151,4 +153,9 @@ export function collectionBagFingerprint(
     .sort()
     .map(posterId => `${posterId}|${sizeId}|${finishId}|${frameId}`)
     .join(";");
+}
+
+/** How many distinct covers a collection lander expects in the bag. */
+export function collectionPickCount(lander: LanderConfig): number {
+  return lander.pickCount ?? lander.defaultPosterIds?.length ?? 0;
 }

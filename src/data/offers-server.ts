@@ -8,6 +8,7 @@ import {
   collectionClaimFingerprint,
   discountCentsFor,
   lineEligibleForCampaign,
+  normalizeCollectionPosterIds,
   normalizeOfferLine,
   offerLineFingerprint,
   type OfferCampaignId,
@@ -55,6 +56,8 @@ export type QuoteRequest = {
   line?: OfferLine;
   /** Collection lander slug when campaign is lander_collection. */
   landerSlug?: LanderSlug;
+  /** Collection lander: shopper-selected covers (exact pick count). */
+  posterIds?: readonly string[];
 };
 
 export type QuoteResult =
@@ -72,19 +75,23 @@ export function issueOfferQuote(request: QuoteRequest): QuoteResult {
     if (!lander || lander.kind !== "collection" || lander.discountCents <= 0) {
       return { ok: false, message: "That collection offer is not available.", blockedReason: "lander" };
     }
-    const fingerprint = collectionClaimFingerprint(landerSlug);
+    const posterIds = normalizeCollectionPosterIds(landerSlug, request.posterIds);
+    if (!posterIds) {
+      return { ok: false, message: "Pick different covers for this set.", blockedReason: "posters" };
+    }
+    const fingerprint = collectionClaimFingerprint(landerSlug, posterIds);
     if (!fingerprint) return { ok: false, message: "That collection offer is not available.", blockedReason: "lander" };
 
     const claim = signOfferClaim({
       campaignId: "lander_collection",
       discountCents: lander.discountCents,
       lineFingerprint: fingerprint,
-      posterId: lander.defaultPosterId,
+      posterId: posterIds[0] ?? lander.defaultPosterId,
       sizeId: lander.sizeId,
       finishId: lander.finishId,
       frameId: lander.frameId,
       expiresAt: Date.now() + OFFER_QUOTE_TTL_MS,
-      posterIds: [...lander.posterIds],
+      posterIds,
       landerSlug,
     });
     return { ok: true, claim };
@@ -149,12 +156,16 @@ export function verifyOfferClaim(
     if (raw.discountCents !== discountCentsFor("lander_collection", landerSlug)) {
       return { ok: false, message: "The offer amount does not match." };
     }
-    const expectedFingerprint = collectionClaimFingerprint(landerSlug);
+    const posterIds = normalizeCollectionPosterIds(landerSlug, raw.posterIds);
+    if (!posterIds) {
+      return { ok: false, message: "The offer no longer matches the bag." };
+    }
+    const expectedFingerprint = collectionClaimFingerprint(landerSlug, posterIds);
     if (!expectedFingerprint || raw.lineFingerprint !== expectedFingerprint) {
       return { ok: false, message: "The offer no longer matches the bag." };
     }
     const normalized = lines.map(line => normalizeOfferLine(line));
-    if (!bagMatchesCollectionLander(normalized, landerSlug)) {
+    if (!bagMatchesCollectionLander(normalized, landerSlug, posterIds)) {
       return { ok: false, message: "The offer no longer matches the bag." };
     }
 
@@ -167,7 +178,7 @@ export function verifyOfferClaim(
       finishId: raw.finishId,
       frameId: raw.frameId,
       expiresAt: raw.expiresAt,
-      posterIds: raw.posterIds,
+      posterIds,
       landerSlug,
     });
     if (!tokensMatch(expected.token, String(raw.token ?? ""))) {

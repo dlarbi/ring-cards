@@ -126,11 +126,14 @@ export async function requestOfferQuote(
 }
 
 /** Signed quote for a collection lander (multi-line bag, fixed merchandise total). */
-export async function requestCollectionLanderQuote(landerSlug: string): Promise<OfferClaim | null> {
+export async function requestCollectionLanderQuote(
+  landerSlug: string,
+  posterIds: readonly string[],
+): Promise<OfferClaim | null> {
   const response = await fetch("/api/offers/quote", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ campaignId: "lander_collection", landerSlug }),
+    body: JSON.stringify({ campaignId: "lander_collection", landerSlug, posterIds }),
   });
   const result = (await response.json()) as { status: string; claim?: OfferClaim };
   if (result.status !== "ready" || !result.claim) return null;

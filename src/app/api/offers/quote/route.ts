@@ -6,6 +6,7 @@ type QuoteBody = {
   campaignId?: OfferCampaignId;
   line?: Partial<OfferLine>;
   landerSlug?: LanderSlug;
+  posterIds?: string[];
 };
 
 /**
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
     const result = issueOfferQuote({
       campaignId,
       landerSlug: body.landerSlug,
+      posterIds: Array.isArray(body.posterIds) ? body.posterIds : undefined,
     });
     if (!result.ok) {
       return Response.json(

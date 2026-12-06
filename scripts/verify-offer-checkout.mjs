@@ -116,6 +116,15 @@ const collectionClaimBase = {
 };
 const collectionClaim = { ...collectionClaimBase, token: sign(collectionClaimBase, secret) };
 
+const ALTERNATE = ["champion-green", "dual-fighters", "samson-roi-et"];
+const alternateClaimBase = {
+  ...collectionClaimBase,
+  lineFingerprint: bagFingerprint(ALTERNATE, "s13x19", "classic", "unframed"),
+  posterId: ALTERNATE[0],
+  posterIds: [...ALTERNATE],
+};
+const alternateClaim = { ...alternateClaimBase, token: sign(alternateClaimBase, secret) };
+
 const cases = [
   {
     name: "A /offers/13x19-classic",
@@ -139,6 +148,18 @@ const cases = [
       quantity: 1,
     })),
     offer: collectionClaim,
+    expectCents: 5900,
+  },
+  {
+    name: "C2 three-classic with alternate catalog picks",
+    lines: ALTERNATE.map(posterId => ({
+      posterId,
+      sizeId: "s13x19",
+      finishId: "classic",
+      frameId: "unframed",
+      quantity: 1,
+    })),
+    offer: alternateClaim,
     expectCents: 5900,
   },
 ];
@@ -182,4 +203,4 @@ if (failed) {
   console.error(`\n${failed} checkout verify case(s) failed`);
   process.exit(1);
 }
-console.log("\nAll three offers verify at expected intent totals.");
+console.log("\nOffer checkout cases verify at expected intent totals.");
