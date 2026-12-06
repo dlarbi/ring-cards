@@ -1,3 +1,5 @@
+import { DELIVERY_MAX_DAYS } from "./policies";
+
 export type JournalLink = { href: string; label: string };
 
 /** One paragraph: plain text, or text and links in reading order. */
@@ -149,7 +151,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Shipping",
         paragraphs: [
           [
-            "A4 and 13 × 19″ ship free in the United States. Canada and larger sizes use the size-based rate, the same framed or unframed. We ship to the United States and Canada, and orders arrive within seven days of ordering. Our 30-day return policy is on the ",
+            `A4 and 13 × 19″ ship free in the United States. Canada and larger sizes use the size-based rate, the same framed or unframed. We ship to the United States and Canada, and orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. Our 30-day return policy is on the `,
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],
@@ -310,7 +312,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       {
         heading: "Delivery time",
         paragraphs: [
-          "Orders arrive within seven days of ordering. That window covers making the print and transit together. If you need a gift for a fixed date, order at least seven days ahead.",
+          `Orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. That window covers making the print and transit together. If you need a gift for a fixed date, order at least ${DELIVERY_MAX_DAYS} days ahead.`,
         ],
       },
       {
