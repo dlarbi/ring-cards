@@ -37,6 +37,7 @@ import {
   type ShippingField,
   type ShippingMethodId,
 } from "@/data/checkout";
+import { DELIVERY_MAX_DAYS } from "@/data/policies";
 import {
   trackAddPaymentInfo,
   trackAddShippingInfo,
@@ -119,7 +120,8 @@ function CheckoutForm({
                     Checkout
                   </Heading>
                   <Text color="secondary">
-                    We ship to the United States and Canada only. Your receipt goes to the email below.
+                    We ship to the United States and Canada only. Orders arrive within {DELIVERY_MAX_DAYS} days of
+                    ordering. Your receipt goes to the email below.
                   </Text>
                   <Text type="supporting" color="secondary">
                     Questions?{" "}

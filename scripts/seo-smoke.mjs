@@ -34,7 +34,12 @@ const RETURNS_URL = `${SITE_URL}/returns`;
 const PINTEREST_DOMAIN_VERIFY = "9974fd4ef0a0ed6f44087412990e898c";
 const HANDLING_MAX_DAYS = 2;
 const TRANSIT_MAX_DAYS = 5;
+const DELIVERY_MAX_DAYS = HANDLING_MAX_DAYS + TRANSIT_MAX_DAYS;
 const HAND_MADE_LINE = `making your piece by hand: allow up to ${HANDLING_MAX_DAYS} days to make it and up to ${TRANSIT_MAX_DAYS} days in transit`;
+if (DELIVERY_MAX_DAYS !== 7) {
+  console.error(`Delivery promise must stay 7 days (handling ${HANDLING_MAX_DAYS} + transit ${TRANSIT_MAX_DAYS}).`);
+  process.exit(2);
+}
 const FEEDS = { "/feeds/google.xml": "in_stock", "/feeds/pinterest.xml": "in stock" };
 
 /** The most requests one run may send to a host that is not a local build. */

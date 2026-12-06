@@ -14,7 +14,7 @@ export const HANDLING_MAX_DAYS = 2;
 /** The most days a parcel spends with the carrier. */
 export const TRANSIT_MAX_DAYS = 5;
 
-/** Orders arrive within this many days of ordering, making and shipping together (Gelato 4–6 business days plus buffer). */
+/** Orders arrive within this many days of ordering, making and shipping together. */
 export const DELIVERY_MAX_DAYS = HANDLING_MAX_DAYS + TRANSIT_MAX_DAYS;
 
 export const RETURNS_TITLE = "Returns & Refunds";

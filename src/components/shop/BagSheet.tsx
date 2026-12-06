@@ -18,6 +18,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { ShoppingBagIcon } from "@heroicons/react/24/outline";
 import { deliveredPrice, priceOrder } from "@/data/checkout";
 import { offerCopy } from "@/data/offers";
+import { DELIVERY_MAX_DAYS } from "@/data/policies";
 import { finishFor, formatPrice, frameFor, posterFor, posterRatio, priceFor, sizeFor } from "@/data/posters";
 import { QuantityStepper } from "./QuantityStepper";
 import { requestOfferQuote, returningBagEligible, saveActiveOfferClaim } from "./offersClient";
@@ -197,7 +198,8 @@ export function BagSheet() {
                 </Text>
               </HStack>
               <Text type="supporting" color="secondary">
-                Canada and final shipping are confirmed at checkout.
+                Orders arrive within {DELIVERY_MAX_DAYS} days of ordering. Canada and final shipping are confirmed at
+                checkout.
               </Text>
             </VStack>
 
