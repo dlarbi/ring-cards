@@ -70,7 +70,7 @@ export default function GiveawayPage() {
                   Win this framed 13 × 19″ print
                 </Heading>
                 <Text type="large" weight="semibold" textWrap="pretty">
-                  Original vintage-inspired Muay Thai artwork in a black wood frame. $69 value. Free if you win.
+                  Original vintage-inspired Muay Thai artwork in a black wood frame. $79 value. Free if you win.
                   Enter with your email.
                 </Text>
                 <GiveawayEntry />

@@ -87,21 +87,22 @@ export const FRAMES: readonly FrameOption[] = [
 
 export const DEFAULT_FRAME: FrameId = "unframed";
 
-// Prices in USD by frame → size → finish, matching the published price list.
+// Prices in USD by frame → size → finish. Framed large anchors target ~40–50%
+// gross margin on Gelato list product + US ship COGS (2026-12-05).
 const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
   unframed: {
-    a4: { classic: 14.99, premium: 19.99 },
-    s13x19: { classic: 24.99, premium: 34.99 },
-    a2: { classic: 39.99, premium: 64.99 },
-    a1: { classic: 54.99, premium: 84.99 },
-    s30x40: { classic: 69.99, premium: 109.99 },
+    a4: { classic: 19.99, premium: 24.99 },
+    s13x19: { classic: 29.99, premium: 39.99 },
+    a2: { classic: 49.99, premium: 74.99 },
+    a1: { classic: 69.99, premium: 99.99 },
+    s30x40: { classic: 89.99, premium: 129.99 },
   },
   framed: {
-    a4: { classic: 34.99, premium: 39.99 },
-    s13x19: { classic: 49.99, premium: 59.99 },
-    a2: { classic: 89.99, premium: 114.99 },
-    a1: { classic: 129.99, premium: 159.99 },
-    s30x40: { classic: 159.99, premium: 199.99 },
+    a4: { classic: 54.99, premium: 64.99 },
+    s13x19: { classic: 79.99, premium: 89.99 },
+    a2: { classic: 109.99, premium: 134.99 },
+    a1: { classic: 169.99, premium: 199.99 },
+    s30x40: { classic: 219.99, premium: 259.99 },
   },
 };
 

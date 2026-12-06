@@ -23,17 +23,17 @@ export type SessionOfferPromoCopy = {
 const PROMO_COPY: Record<LanderSlug, { eyebrow: string; title: string; cta: string }> = {
   "13x19-classic": {
     eyebrow: "Ring Cards offer",
-    title: "13 × 19″ Classic for $24.99",
+    title: "13 × 19″ Classic for $29.99",
     cta: "Shop the print",
   },
   "13x19-premium-framed": {
     eyebrow: "Ring Cards offer",
-    title: "Premium framed 13 × 19″ for $59.99",
+    title: "Premium framed 13 × 19″ for $89.99",
     cta: "Shop framed",
   },
   "three-classic": {
     eyebrow: "Ring Cards offer",
-    title: "Three Classic covers for $59",
+    title: "Three Classic covers for $69",
     cta: "Shop the set",
   },
 };

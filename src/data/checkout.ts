@@ -41,9 +41,9 @@ export const SHIPPING_METHODS: readonly ShippingMethod[] = [
 /**
  * Size-based shipping (USD per print unit) — same rate framed or unframed.
  *
- * Anchors from Dean: ~13×19 → $15, 30×40 → $89 (framing already included; no
- * separate handling surcharge). A2/A1 interpolate by long-edge inches; A4 floors
- * at $12. United States A4 and 13 × 19 lines charge $0 at checkout (see
+ * Large-size anchors from Gelato US ship quotes (2026-12-05): A2 ≈ $21.90 → $22,
+ * A1 near 24×32″ ≈ $29.90 → $32, 30×40 ≈ $40.90 → $42. A4 / 13 × 19 stay $12 / $15
+ * for Canada. United States A4 and 13 × 19 lines charge $0 at checkout (see
  * unitShipping); Canada and large sizes always use this table.
  *
  * Multi-item bags: **sum per unit** (quantity × rate for each line).
@@ -51,9 +51,9 @@ export const SHIPPING_METHODS: readonly ShippingMethod[] = [
 export const SHIPPING_BY_SIZE: Record<SizeId, number> = {
   a4: 12,
   s13x19: 15,
-  a2: 37,
-  a1: 67,
-  s30x40: 89,
+  a2: 22,
+  a1: 32,
+  s30x40: 42,
 };
 
 /** Sizes that ship free to the United States (every finish and frame). */
