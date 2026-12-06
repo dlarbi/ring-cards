@@ -1,4 +1,11 @@
 import { adminTokenMatches, readGiveawayEntries } from "@/lib/giveaway-entries";
+import {
+  countAbandonSurveyReasons,
+  readAbandonSurveyRows,
+  type StoredAbandonSurveyRow,
+} from "@/lib/abandon-survey-store";
+
+const RECENT_LIMIT = 25;
 
 function tokenFrom(request: Request): string | null {
   const url = new URL(request.url);
@@ -12,8 +19,11 @@ function tokenFrom(request: Request): string | null {
 }
 
 /**
- * Token-gated email list for Dean. Default: plain text, one address per line.
- * `?format=csv` adds a tiny spreadsheet header.
+ * Token-gated admin list for Dean.
+ * Default: giveaway emails, plain text, one address per line.
+ * `?format=csv` → email CSV.
+ * `?resource=survey` → abandon survey JSON (counts + recent rows).
+ * `?resource=survey&format=csv` → abandon survey CSV.
  */
 export async function GET(request: Request) {
   if (!process.env.GIVEAWAY_ADMIN_TOKEN?.trim()) {
@@ -30,6 +40,21 @@ export async function GET(request: Request) {
     });
   }
 
+  const url = new URL(request.url);
+  const resource = (url.searchParams.get("resource") ?? "emails").trim().toLowerCase();
+  const format = (url.searchParams.get("format") ?? "").trim().toLowerCase();
+
+  if (resource === "survey") {
+    return surveyResponse(format);
+  }
+
+  if (resource !== "emails") {
+    return new Response("Unknown resource. Use emails or survey.\n", {
+      status: 400,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
   let entries;
   try {
     entries = await readGiveawayEntries();
@@ -40,11 +65,8 @@ export async function GET(request: Request) {
     });
   }
 
-  const url = new URL(request.url);
-  const format = (url.searchParams.get("format") ?? "text").trim().toLowerCase();
-
   if (format === "csv") {
-    const lines = ["email,createdAt", ...entries.map((e) => `${csvCell(e.email)},${csvCell(e.createdAt)}`)];
+    const lines = ["email,createdAt", ...entries.map(e => `${csvCell(e.email)},${csvCell(e.createdAt)}`)];
     return new Response(`${lines.join("\n")}\n`, {
       status: 200,
       headers: {
@@ -54,7 +76,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const body = entries.map((e) => e.email).join("\n");
+  const body = entries.map(e => e.email).join("\n");
   return new Response(body ? `${body}\n` : "", {
     status: 200,
     headers: {
@@ -62,6 +84,57 @@ export async function GET(request: Request) {
       "cache-control": "no-store",
     },
   });
+}
+
+async function surveyResponse(format: string): Promise<Response> {
+  let rows: StoredAbandonSurveyRow[];
+  try {
+    rows = await readAbandonSurveyRows();
+  } catch {
+    return new Response("Could not read survey responses.\n", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  if (format === "csv") {
+    const lines = [
+      "at,reasonId,reasonLabel,note,offerId,path,utmSource,utmMedium,utmCampaign",
+      ...rows.map(row =>
+        [
+          csvCell(row.at),
+          csvCell(row.reasonId),
+          csvCell(row.reasonLabel),
+          csvCell(row.note ?? ""),
+          csvCell(row.offerId ?? ""),
+          csvCell(row.path ?? ""),
+          csvCell(row.attribution?.utmSource ?? ""),
+          csvCell(row.attribution?.utmMedium ?? ""),
+          csvCell(row.attribution?.utmCampaign ?? ""),
+        ].join(","),
+      ),
+    ];
+    return new Response(`${lines.join("\n")}\n`, {
+      status: 200,
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "cache-control": "no-store",
+      },
+    });
+  }
+
+  const recent = [...rows].reverse().slice(0, RECENT_LIMIT);
+  return Response.json(
+    {
+      total: rows.length,
+      counts: countAbandonSurveyReasons(rows),
+      recent,
+    },
+    {
+      status: 200,
+      headers: { "cache-control": "no-store" },
+    },
+  );
 }
 
 function csvCell(value: string): string {
