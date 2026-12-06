@@ -5,8 +5,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { FREE_US_SHIPPING_SIZES } from "@/data/checkout";
 import {
+  CATALOG_FRAMES,
   FINISHES,
-  FRAMES,
   SIZES,
   formatPrice,
   priceFor,
@@ -81,7 +81,7 @@ export function SizePicker({
       </RadioList>
 
       <RadioList label="Framing" value={frameId} onChange={value => onFrameChange(value as FrameId)}>
-        {FRAMES.map(option => (
+        {CATALOG_FRAMES.map(option => (
           <RadioListItem
             key={option.id}
             value={option.id}

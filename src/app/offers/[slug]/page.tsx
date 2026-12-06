@@ -19,14 +19,22 @@ export async function generateMetadata({ params }: OfferPageProps): Promise<Meta
   if (!lander) return {};
 
   const poster = posterFor(lander.defaultPosterId);
-  const image: ShareImage | undefined = poster
+  const wallShot = lander.mediaShots?.[0];
+  const image: ShareImage | undefined = wallShot
     ? {
-        url: lander.frameId === "framed" ? poster.framedImagePath : poster.imagePath,
-        width: lander.frameId === "framed" ? poster.framedImage.width : poster.image.width,
-        height: lander.frameId === "framed" ? poster.framedImage.height : poster.image.height,
-        alt: lander.frameId === "framed" ? framedAlt(poster) : poster.alt,
+        url: wallShot.src,
+        width: 1122,
+        height: 1402,
+        alt: wallShot.alt,
       }
-    : undefined;
+    : poster
+      ? {
+          url: lander.frameId === "framed" ? poster.framedImagePath : poster.imagePath,
+          width: lander.frameId === "framed" ? poster.framedImage.width : poster.image.width,
+          height: lander.frameId === "framed" ? poster.framedImage.height : poster.image.height,
+          alt: lander.frameId === "framed" ? framedAlt(poster) : poster.alt,
+        }
+      : undefined;
 
   return {
     title: lander.metaTitle,

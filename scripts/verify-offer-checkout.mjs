@@ -23,6 +23,13 @@ const PRICES = {
     a1: { classic: 91.99, premium: 121.99 },
     s30x40: { classic: 108.99, premium: 148.99 },
   },
+  wall_mount: {
+    a4: { classic: 19.99, premium: 24.99 },
+    s13x19: { classic: 29.99, premium: 39.99 },
+    a2: { classic: 44.99, premium: 69.99 },
+    a1: { classic: 59.99, premium: 89.99 },
+    s30x40: { classic: 74.99, premium: 114.99 },
+  },
 };
 
 const FREE_US = new Set(["a4", "s13x19"]);
@@ -128,9 +135,9 @@ const alternateClaim = { ...alternateClaimBase, token: sign(alternateClaimBase, 
 const cases = [
   {
     name: "A /offers/13x19-classic",
-    lines: [{ posterId: "boxing-1974", sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 }],
+    lines: [{ posterId: "ring-shot-94", sizeId: "s13x19", finishId: "classic", frameId: "wall_mount", quantity: 1 }],
     offer: null,
-    expectCents: 2499,
+    expectCents: 2999,
   },
   {
     name: "B /offers/13x19-premium-framed",

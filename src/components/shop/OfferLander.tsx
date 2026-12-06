@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
+import Image, { type StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -11,9 +11,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Lightbox } from "@astryxdesign/core/Lightbox";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { collectionPickCount, type LanderConfig } from "@/data/landers";
 import { formatPrice, framedAlt, posterFor, posterRatio, type Poster } from "@/data/posters";
+import { WALL_MOUNT_PHOTOS } from "@/data/wall-mount-media";
 import {
   trackAddToCart,
   trackAddToCartLines,
@@ -24,6 +27,17 @@ import { requestCollectionLanderQuote, saveActiveOfferClaim } from "./offersClie
 import { useShop } from "./ShopProvider";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
+
+type StageShot = {
+  key: string;
+  image: StaticImageData;
+  width: number;
+  height: number;
+  alt: string;
+  thumbLabel: string;
+  caption: string;
+  hasBlur: boolean;
+};
 
 function rememberOfferId(offerId: string) {
   try {
@@ -85,9 +99,30 @@ function CoverThumb({
   );
 }
 
+/** Keep the collapsed strip short, but always show the current selection(s). */
+function visibleCoverIds(
+  posters: readonly Poster[],
+  selectedIds: readonly string[],
+  limit: number,
+  expanded: boolean,
+): string[] {
+  if (expanded || posters.length <= limit) return posters.map(poster => poster.id);
+  const selected = selectedIds.filter(id => posters.some(poster => poster.id === id));
+  const out: string[] = [];
+  for (const id of selected) {
+    if (!out.includes(id)) out.push(id);
+  }
+  for (const poster of posters) {
+    if (out.length >= limit) break;
+    if (!out.includes(poster.id)) out.push(poster.id);
+  }
+  return out;
+}
+
 export function OfferLander({ lander }: { lander: LanderConfig }) {
   const router = useRouter();
   const pickerLabelId = useId();
+  const mediaLabelId = useId();
   const { addToBag, replaceBag, setOfferClaim, setBagOpen } = useShop();
   const posters = lander.posterIds.map(id => posterFor(id)).filter((p): p is Poster => Boolean(p));
   const pickCount = lander.kind === "collection" ? collectionPickCount(lander) : 1;
@@ -99,15 +134,86 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
   const [focusId, setFocusId] = useState(selectedIds[0] ?? lander.defaultPosterId);
   const [busy, setBusy] = useState(false);
   const [cols, setCols] = useState(4);
+  const [coversExpanded, setCoversExpanded] = useState(false);
+  const [isLightboxOpen, setLightboxOpen] = useState(false);
   const pickerGridId = `${pickerLabelId}-grid`;
-
+  const isWallMount = lander.frameId === "wall_mount";
   const showFramed = lander.frameId === "framed";
   const active = posterFor(focusId) ?? posters[0];
-  const heroImage = showFramed ? active.framedImage : active.image;
-  const heroAlt = showFramed ? framedAlt(active) : active.alt;
   const analyticsCtx = { trafficType: "commercial" as const, offerId: lander.offerId };
   const selectionReady = lander.kind === "collection" ? selectedIds.length === pickCount : selectedIds.length === 1;
   const selectedSet = new Set(selectedIds);
+
+  const stageShots: StageShot[] = useMemo(() => {
+    if (!active) return [];
+    if (isWallMount) {
+      const cover: StageShot = {
+        key: "cover",
+        image: active.image,
+        width: active.image.width,
+        height: active.image.height,
+        alt: active.alt,
+        thumbLabel: "Your cover",
+        caption: `${active.title} · ${active.place} · ${active.date}`,
+        hasBlur: true,
+      };
+      return [
+        ...WALL_MOUNT_PHOTOS.map(
+          (photo): StageShot => ({
+            key: photo.id,
+            image: photo.image,
+            width: photo.image.width,
+            height: photo.image.height,
+            alt: photo.alt,
+            thumbLabel: photo.label,
+            caption: photo.caption,
+            hasBlur: true,
+          }),
+        ),
+        cover,
+      ];
+    }
+    const lead = showFramed ? active.framedImage : active.image;
+    return [
+      {
+        key: "print",
+        image: lead,
+        width: lead.width,
+        height: lead.height,
+        alt: showFramed ? framedAlt(active) : active.alt,
+        thumbLabel: showFramed ? "Framed print" : "Print",
+        caption: showFramed
+          ? `${active.title} in a black wood frame`
+          : `${active.title} · ${active.place} · ${active.date}`,
+        hasBlur: true,
+      },
+    ];
+  }, [active, isWallMount, showFramed]);
+
+  const [shotKey, setShotKey] = useState(stageShots[0]?.key ?? "wall-hang");
+  useEffect(() => {
+    if (!stageShots.some(shot => shot.key === shotKey)) {
+      setShotKey(stageShots[0]?.key ?? "wall-hang");
+    }
+  }, [stageShots, shotKey]);
+
+  const shotIndex = Math.max(
+    0,
+    stageShots.findIndex(shot => shot.key === shotKey),
+  );
+  const shot = stageShots[shotIndex] ?? stageShots[0];
+  const stageRatio = isWallMount
+    ? WALL_MOUNT_PHOTOS[0]!.image.width / WALL_MOUNT_PHOTOS[0]!.image.height
+    : active
+      ? posterRatio(active)
+      : 2 / 3;
+
+  const collapsedLimit = Math.max(cols * 2, pickCount + cols);
+  const visibleIds = visibleCoverIds(posters, selectedIds, collapsedLimit, coversExpanded);
+  const visiblePosters = visibleIds
+    .map(id => posters.find(poster => poster.id === id))
+    .filter((poster): poster is Poster => Boolean(poster));
+  const hiddenCoverCount = Math.max(0, posters.length - visiblePosters.length);
 
   useEffect(() => {
     const syncCols = () => {
@@ -155,10 +261,12 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
   const selectSingle = (id: string) => {
     if (id === selectedIds[0]) {
       setFocusId(id);
+      if (isWallMount) setShotKey("cover");
       return;
     }
     setSelectedIds([id]);
     setFocusId(id);
+    if (isWallMount) setShotKey("cover");
     trackSelectItem(
       {
         posterId: id,
@@ -193,20 +301,20 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
     });
   };
 
-  const onKeyNav = (index: number, event: KeyboardEvent<HTMLButtonElement>) => {
+  const onKeyNav = (index: number, event: KeyboardEvent<HTMLButtonElement>, idList: string[]) => {
     const key = event.key;
     if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
     event.preventDefault();
     let next = index;
-    if (key === "ArrowRight") next = (index + 1) % posters.length;
-    if (key === "ArrowLeft") next = (index - 1 + posters.length) % posters.length;
-    if (key === "ArrowDown") next = Math.min(posters.length - 1, index + cols);
+    if (key === "ArrowRight") next = (index + 1) % idList.length;
+    if (key === "ArrowLeft") next = (index - 1 + idList.length) % idList.length;
+    if (key === "ArrowDown") next = Math.min(idList.length - 1, index + cols);
     if (key === "ArrowUp") next = Math.max(0, index - cols);
     if (key === "Home") next = 0;
-    if (key === "End") next = posters.length - 1;
-    const poster = posters[next];
-    if (!poster) return;
-    setFocusId(poster.id);
+    if (key === "End") next = idList.length - 1;
+    const posterId = idList[next];
+    if (!posterId) return;
+    setFocusId(posterId);
     const root = document.getElementById(pickerGridId);
     const buttons = root?.querySelectorAll<HTMLButtonElement>('[role="radio"], [role="checkbox"]');
     buttons?.[next]?.focus();
@@ -255,25 +363,86 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
       ? selectedIds.length === pickCount
         ? `${pickCount} covers selected. Tap a cover to swap one in.`
         : `Pick ${pickCount} covers · ${selectedIds.length} of ${pickCount} selected`
-      : "Pick any cover from the catalog";
+      : isWallMount
+        ? "Pick any cover. The wall mount fits every 13 × 19″ print."
+        : "Pick any cover from the catalog";
+
+  if (!active || !shot) return null;
 
   return (
     <HStack as="main" justify="center" className={styles.offerLander}>
       <VStack width="100%" maxWidth={1100} paddingInline={4} paddingBlockStart={6} paddingBlockEnd={10} gap={8}>
         <Grid columns={{ minWidth: 300, max: 2 }} columnGap={10} rowGap={8} align="start">
           <VStack className={styles.offerStage} gap={4}>
-            <VStack className={styles.offerHeroFrame}>
-              <AspectRatio ratio={posterRatio(active)} fit="cover">
-                <Image
-                  src={heroImage}
-                  alt={heroAlt}
-                  fill
-                  priority
-                  placeholder="blur"
-                  sizes="(min-width: 900px) min(48vw, 540px), 92vw"
-                  className={styles.offerHeroImage}
-                />
-              </AspectRatio>
+            <VStack gap={3}>
+              <ClickableCard
+                label={`Zoom into ${shot.alt}`}
+                padding={0}
+                onClick={() => setLightboxOpen(true)}
+                className={styles.offerHeroFrame}
+              >
+                <AspectRatio ratio={stageRatio} fit="contain">
+                  <Image
+                    key={shot.key}
+                    src={shot.image}
+                    alt={shot.alt}
+                    fill
+                    priority
+                    placeholder={shot.hasBlur ? "blur" : "empty"}
+                    sizes="(min-width: 900px) min(48vw, 540px), 92vw"
+                    className={styles.offerHeroImageContain}
+                  />
+                </AspectRatio>
+              </ClickableCard>
+
+              {stageShots.length > 1 ? (
+                <VStack gap={2}>
+                  <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
+                    <Text type="supporting" weight="semibold" id={mediaLabelId}>
+                      Wall mount shots
+                    </Text>
+                    <Text type="supporting" color="secondary">
+                      Tap to zoom
+                    </Text>
+                  </HStack>
+                  <HStack
+                    gap={2}
+                    wrap="wrap"
+                    role="radiogroup"
+                    aria-labelledby={mediaLabelId}
+                    className={styles.offerMediaThumbs}
+                  >
+                    {stageShots.map(item => {
+                      const selected = item.key === shot.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          aria-label={item.thumbLabel}
+                          className={`${styles.offerMediaThumb} ${selected ? styles.offerMediaThumbSelected : ""}`}
+                          onClick={() => setShotKey(item.key)}
+                        >
+                          <AspectRatio ratio={item.width / item.height} fit="contain">
+                            <Image
+                              src={item.image}
+                              alt=""
+                              fill
+                              placeholder={item.hasBlur ? "blur" : "empty"}
+                              sizes="72px"
+                              className={styles.offerHeroImageContain}
+                            />
+                          </AspectRatio>
+                        </button>
+                      );
+                    })}
+                  </HStack>
+                  <Text type="supporting" color="secondary" textWrap="pretty">
+                    {shot.caption}
+                  </Text>
+                </VStack>
+              ) : null}
             </VStack>
 
             {lander.kind === "collection" ? (
@@ -344,10 +513,10 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
                 gap={0}
                 role={lander.kind === "collection" ? "group" : "radiogroup"}
                 aria-labelledby={pickerLabelId}
-                className={styles.offerPickerGrid}
+                className={styles.offerPickerGridCompact}
               >
                 <Grid columns={{ minWidth: 72, max: 6 }} gap={2}>
-                  {posters.map((poster, index) => {
+                  {visiblePosters.map((poster, index) => {
                     const selected = selectedSet.has(poster.id);
                     const pickIndex = selected ? selectedIds.indexOf(poster.id) + 1 : undefined;
                     const isFocus = poster.id === focusId;
@@ -370,13 +539,31 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
                             else selectSingle(poster.id);
                             return;
                           }
-                          onKeyNav(index, event);
+                          onKeyNav(
+                            index,
+                            event,
+                            visiblePosters.map(item => item.id),
+                          );
                         }}
                       />
                     );
                   })}
                 </Grid>
               </VStack>
+              {hiddenCoverCount > 0 || coversExpanded ? (
+                <HStack>
+                  <Button
+                    label={
+                      coversExpanded
+                        ? "Show fewer covers"
+                        : `View more · ${hiddenCoverCount} more`
+                    }
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setCoversExpanded(open => !open)}
+                  />
+                </HStack>
+              ) : null}
               <VisuallyHidden as="p">
                 <Text as="span" aria-live="polite">
                   {lander.kind === "collection"
@@ -434,6 +621,7 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
               {lander.kind === "single" ? (
                 <Text type="supporting" color="secondary">
                   {active.title} · {active.place} · {active.date}
+                  {isWallMount ? " · with wall mount" : ""}
                 </Text>
               ) : (
                 <Text type="supporting" color="secondary">
@@ -449,9 +637,39 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
                 <ListItem key={item} itemKey={item} label={item} />
               ))}
             </List>
+
+            {isWallMount ? (
+              <VStack gap={3} className={styles.offerStory}>
+                <Heading level={2}>How the wall mount works</Heading>
+                <List hasDividers edge="flush">
+                  <ListItem
+                    itemKey="clip"
+                    label="Clip the print between magnetic wooden bars at the top and bottom."
+                  />
+                  <ListItem itemKey="hang" label="Hang the cord from one nail or hook." />
+                  <ListItem
+                    itemKey="swap"
+                    label="Swap covers later. The same mount fits every 13 × 19″ Ring Cards print."
+                  />
+                </List>
+              </VStack>
+            ) : null}
           </VStack>
         </Grid>
       </VStack>
+
+      <Lightbox
+        isOpen={isLightboxOpen}
+        onOpenChange={setLightboxOpen}
+        hasZoom
+        media={stageShots.map(item => ({
+          src: item.image.src,
+          alt: item.alt,
+          caption: item.caption,
+        }))}
+        index={shotIndex}
+        onIndexChange={index => setShotKey(stageShots[index]?.key ?? shot.key)}
+      />
     </HStack>
   );
 }
