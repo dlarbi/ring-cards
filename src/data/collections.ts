@@ -1,4 +1,4 @@
-import { MAX_QUANTITY, unitShipping } from "@/data/checkout";
+import { MAX_QUANTITY, deliveredPrice, unitShipping } from "@/data/checkout";
 import { GALLERY_ITEMS } from "@/data/gallery";
 import { DELIVERY_MAX_DAYS } from "@/data/policies";
 import {
@@ -106,7 +106,7 @@ const a2ClassicFramed = priceFor("a2", DEFAULT_FINISH, "framed");
 const a2ClassicUnframed = priceFor("a2", DEFAULT_FINISH, "unframed");
 const midClassicUnframed = priceFor("s13x19", DEFAULT_FINISH, "unframed");
 const a4ClassicUnframed = priceFor("a4", DEFAULT_FINISH, "unframed");
-const midFramedDelivered = midClassicFramed + unitShipping("s13x19", "framed", "US");
+const midFramedDelivered = deliveredPrice("s13x19", DEFAULT_FINISH, "framed", 1, "US").total;
 
 export const COLLECTIONS: readonly Collection[] = [
   {
@@ -494,8 +494,7 @@ export function budgetOptions(): readonly BudgetOption[] {
   for (const size of SIZES) {
     for (const finish of FINISHES) {
       for (const frame of FRAMES) {
-        const print = priceFor(size.id, finish.id, frame.id);
-        const shipping = unitShipping(size.id, frame.id, "US");
+        const { print, shipping, total } = deliveredPrice(size.id, finish.id, frame.id, 1, "US");
         rows.push({
           id: `${size.id}-${finish.id}-${frame.id}`,
           sizeId: size.id,
@@ -504,7 +503,7 @@ export function budgetOptions(): readonly BudgetOption[] {
           label: optionLabel(size.id, finish.id, frame.id),
           print,
           shipping,
-          total: print + shipping,
+          total,
         });
       }
     }

@@ -196,8 +196,7 @@ export function ProductView({
                         {formatPrice(us.total)}
                       </Text>
                       <Text color="secondary">
-                        {variantLabel}
-                        {us.shipping === 0 ? " · delivered in the US" : ""}
+                        {variantLabel} · delivered in the US
                       </Text>
                     </HStack>
                     {us.shipping === 0 ? (
@@ -342,6 +341,9 @@ export function ProductView({
                 <Text weight="semibold">{poster.title}</Text>
                 <Text type="supporting" color="secondary">
                   {variantLabel} · {formatPrice(us.total)}
+                  {us.shipping === 0
+                    ? " delivered in the US"
+                    : ` · print ${formatPrice(us.print)} · ship ${formatPrice(us.shipping)}`}
                 </Text>
               </VStack>
               <Button label="Add to bag" variant="primary" size="md" onClick={handleAdd} />
