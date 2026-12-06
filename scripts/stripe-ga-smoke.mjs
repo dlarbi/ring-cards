@@ -32,13 +32,14 @@ const REQUEST_LIMIT = 38;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
- * One A2 and one 30 × 40 Classic unframed: 49.99 + 89.99, plus 22 + 42 shipping → 20398 cents.
- * Uses sizes shared by live (A3 catalog) and tip (13×19 catalog) so pre-smoke can pass before swap.
+ * One A2 Classic unframed and one A2 Classic framed: 49.99 + 109.99, plus 22 + 22 shipping → 20398 cents.
+ * Same total on live (39.99 + 89.99 + 37 + 37): A2 unframed delivered dropped $5 and A2 framed rose $5,
+ * so pre-smoke can pass before the Gelato pricing swap.
  */
 const INTENT_ORDER = {
   lines: [
     { posterId: "dual-fighters", sizeId: "a2", finishId: "classic", frameId: "unframed", quantity: 1 },
-    { posterId: "champion-green", sizeId: "s30x40", finishId: "classic", frameId: "unframed", quantity: 1 },
+    { posterId: "champion-green", sizeId: "a2", finishId: "classic", frameId: "framed", quantity: 1 },
   ],
   shippingMethod: "standard",
   address: {
@@ -183,7 +184,7 @@ if (skipIntent) {
     body.status === "ready" ? String(intent.status) : `${intent.status} ${withoutKeys(body.message)}`.trim(),
   );
   check(
-    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 + 30 × 40, $64 shipping)`,
+    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 unframed + A2 framed, $44 shipping)`,
     body.amount === INTENT_AMOUNT_CENTS,
     `${Number(body.amount) || 0} cents`,
   );
