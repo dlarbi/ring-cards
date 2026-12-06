@@ -1,5 +1,6 @@
 import { CURRENCY, unitShipping } from "@/data/checkout";
 import { HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
+import { galleryItemsForPoster } from "@/data/gallery";
 import { POSTERS, finishFor, frameFor, posterPath, sizeFor, type Poster } from "@/data/posters";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
@@ -73,6 +74,7 @@ function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): strin
     tag("g:canonical_link", absoluteUrl(posterPath(poster))),
     tag("g:image_link", absoluteUrl(poster.framedImagePath)),
     tag("g:additional_image_link", absoluteUrl(poster.imagePath)),
+    ...galleryItemsForPoster(poster.id).map(item => tag("g:additional_image_link", absoluteUrl(item.imagePath))),
     tag("g:availability", AVAILABILITY[channel]),
     tag("g:price", money(variantPrice(variant))),
     tag("g:brand", SITE_NAME),
