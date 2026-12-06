@@ -112,6 +112,24 @@ for (const test of tests) {
   }
 }
 
+// PDP chips and Add to bag must share delivered = print + US ship (screenshot: 30×40 Classic framed).
+const pdpCases = [
+  { name: "A4 Classic framed free US", print: 34.99, sizeId: "a4", expectTotal: 34.99 },
+  { name: "13×19 Classic framed free US", print: 49.99, sizeId: "s13x19", expectTotal: 49.99 },
+  { name: "30×40 Classic framed US delivered", print: 108.99, sizeId: "s30x40", expectTotal: 154.99 },
+];
+console.log("\nPDP delivered totals (print + US ship):\n");
+for (const caseRow of pdpCases) {
+  const ship = unitShipping(caseRow.sizeId, "US");
+  const total = Math.round((caseRow.print + ship) * 100) / 100;
+  if (total !== caseRow.expectTotal) {
+    failed += 1;
+    console.log(`FAIL ${caseRow.name}: expected $${caseRow.expectTotal}, got $${total}`);
+  } else {
+    console.log(`OK   ${caseRow.name}: $${caseRow.print} + $${ship} = $${total}`);
+  }
+}
+
 if (failed) {
   console.error(`\n${failed} shipping smoke case(s) failed.`);
   process.exit(1);

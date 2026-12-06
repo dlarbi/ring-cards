@@ -69,6 +69,8 @@ export function SizeSheet() {
     closePoster();
   };
 
+  const us = deliveredPrice(sizeId, finishId, frameId, quantity, "US");
+
   return (
     <>
       <BottomSheet
@@ -146,7 +148,7 @@ export function SizeSheet() {
           />
 
           <Button
-            label={`Add to bag · ${formatPrice(deliveredPrice(sizeId, finishId, frameId, quantity, "US").total)}`}
+            label={`Add to bag · ${formatPrice(us.total)}`}
             variant="primary"
             size="lg"
             width="100%"
@@ -157,9 +159,9 @@ export function SizeSheet() {
 
           <Text type="supporting" color="secondary" textWrap="pretty">
             {sizeFor(sizeId).label} · {finishFor(finishId).label} · {frameFor(frameId).label}
-            {deliveredPrice(sizeId, finishId, frameId, quantity, "US").shipping === 0
+            {us.shipping === 0
               ? " · free standard shipping in the US"
-              : ""}
+              : ` · print ${formatPrice(us.print)} · ship ${formatPrice(us.shipping)} · ${formatPrice(us.total)} delivered in the US`}
             .{" "}
             {frameId === "framed"
               ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
