@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
@@ -15,6 +15,7 @@ import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Link } from "@astryxdesign/core/Link";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { collectionPickCount, type LanderConfig } from "@/data/landers";
 import { PRODUCTS_PATH } from "@/data/products";
 import { formatPrice, framedAlt, posterFor, posterRatio, type Poster } from "@/data/posters";
@@ -126,6 +127,8 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
   const pickerLabelId = useId();
   const mediaLabelId = useId();
   const { addToBag, replaceBag, setOfferClaim, setBagOpen } = useShop();
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const buyRef = useRef<HTMLDivElement>(null);
   const posters = lander.posterIds.map(id => posterFor(id)).filter((p): p is Poster => Boolean(p));
   const pickCount = lander.kind === "collection" ? collectionPickCount(lander) : 1;
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
@@ -138,6 +141,7 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
   const [cols, setCols] = useState(4);
   const [coversExpanded, setCoversExpanded] = useState(false);
   const [isLightboxOpen, setLightboxOpen] = useState(false);
+  const [stickyVisible, setStickyVisible] = useState(false);
   const pickerGridId = `${pickerLabelId}-grid`;
   const isWallMount = lander.frameId === "wall_mount";
   const showFramed = lander.frameId === "framed";
@@ -145,6 +149,8 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
   const analyticsCtx = { trafficType: "commercial" as const, offerId: lander.offerId };
   const selectionReady = lander.kind === "collection" ? selectedIds.length === pickCount : selectedIds.length === 1;
   const selectedSet = new Set(selectedIds);
+  const stickyCtaLabel = lander.kind === "collection" ? "Add the set" : "Add to bag";
+  const stickyDetail = `${formatPrice(lander.targetPrice)} · free US shipping`;
 
   const stageShots: StageShot[] = useMemo(() => {
     if (!active) return [];
@@ -259,6 +265,40 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
     // Intentionally once per lander mount; selection changes use select_item.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lander]);
+
+  useEffect(() => {
+    if (!isMobile || !buyRef.current) return;
+    const node = buyRef.current;
+    const observer = new IntersectionObserver(([entry]) => setStickyVisible(!entry.isIntersecting), {
+      threshold: 0,
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isMobile]);
+
+  // Same sticky-buy height publish as print PDPs so page padding clears the bar.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!isMobile || !stickyVisible) {
+      root.style.removeProperty("--sticky-buy-height");
+      root.removeAttribute("data-pdp-sticky-buy");
+      return;
+    }
+    const node = document.querySelector(`.${styles.stickyBuy}`) as HTMLElement | null;
+    if (!node) return;
+    const publish = () => {
+      root.style.setProperty("--sticky-buy-height", `${node.offsetHeight}px`);
+      root.setAttribute("data-pdp-sticky-buy", "1");
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(node);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--sticky-buy-height");
+      root.removeAttribute("data-pdp-sticky-buy");
+    };
+  }, [isMobile, stickyVisible]);
 
   const selectSingle = (id: string) => {
     if (id === selectedIds[0]) {
@@ -626,25 +666,28 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
               <Text type="supporting" color="secondary">
                 {lander.shippingBlurb}
               </Text>
-              <Button
-                label={busy ? "Adding…" : lander.cta}
-                variant="primary"
-                size="lg"
-                isDisabled={busy || !selectionReady}
-                onClick={lander.kind === "collection" ? handleCollectionAdd : handleSingleAdd}
-              />
-              {lander.kind === "single" ? (
-                <Text type="supporting" color="secondary">
-                  {active.title} · {active.place} · {active.date}
-                  {isWallMount ? " · with wall mount" : ""}
-                </Text>
-              ) : (
-                <Text type="supporting" color="secondary">
-                  {selectionReady
-                    ? "One tap adds your three covers and opens checkout."
-                    : `Select ${pickCount - selectedIds.length} more cover${pickCount - selectedIds.length === 1 ? "" : "s"} to continue.`}
-                </Text>
-              )}
+              <VStack gap={2} ref={buyRef}>
+                <Button
+                  label={busy ? "Adding…" : lander.cta}
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  isDisabled={busy || !selectionReady}
+                  onClick={lander.kind === "collection" ? handleCollectionAdd : handleSingleAdd}
+                />
+                {lander.kind === "single" ? (
+                  <Text type="supporting" color="secondary">
+                    {active.title} · {active.place} · {active.date}
+                    {isWallMount ? " · with wall mount" : ""}
+                  </Text>
+                ) : (
+                  <Text type="supporting" color="secondary">
+                    {selectionReady
+                      ? "One tap adds your three covers and opens checkout."
+                      : `Select ${pickCount - selectedIds.length} more cover${pickCount - selectedIds.length === 1 ? "" : "s"} to continue.`}
+                  </Text>
+                )}
+              </VStack>
             </VStack>
 
             <List hasDividers edge="flush">
@@ -685,6 +728,24 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
         index={shotIndex}
         onIndexChange={index => setShotKey(stageShots[index]?.key ?? shot.key)}
       />
+
+      {isMobile && stickyVisible ? (
+        <HStack className={styles.stickyBuy} gap={3} vAlign="center" justify="between">
+          <VStack gap={0.5} width="100%">
+            <Text weight="semibold">{lander.kind === "single" ? active.title : lander.headline}</Text>
+            <Text type="supporting" color="secondary">
+              {stickyDetail}
+            </Text>
+          </VStack>
+          <Button
+            label={busy ? "Adding…" : stickyCtaLabel}
+            variant="primary"
+            size="md"
+            isDisabled={busy || !selectionReady}
+            onClick={lander.kind === "collection" ? handleCollectionAdd : handleSingleAdd}
+          />
+        </HStack>
+      ) : null}
     </HStack>
   );
 }
