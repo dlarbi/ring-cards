@@ -18,9 +18,16 @@ export type ProductOfferCard = {
   imageAlt: string;
 };
 
-/** Cards for `/products`: one per lander, in rotation order. */
+const WALL_MOUNT_SLUG = "13x19-classic-wall-mount" as const;
+
+/** Cards for `/products`: wall-mounted Classic first, then the other landers. */
 export function productOfferCards(): readonly ProductOfferCard[] {
-  return LANDERS.map(lander => {
+  const ordered = [
+    ...LANDERS.filter(lander => lander.slug === WALL_MOUNT_SLUG),
+    ...LANDERS.filter(lander => lander.slug !== WALL_MOUNT_SLUG),
+  ];
+
+  return ordered.map(lander => {
     const poster = posterFor(lander.defaultPosterId)!;
     const wall = lander.mediaShots?.[0] ? WALL_MOUNT_PHOTOS[0]! : undefined;
     const framed = lander.frameId === "framed";
