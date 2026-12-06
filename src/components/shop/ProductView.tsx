@@ -17,7 +17,7 @@ import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { ArrowLeftIcon } from "@heroicons/react/20/solid";
-import { catalogShipping, deliveredPrice } from "@/data/checkout";
+import { FREE_US_SHIPPING_SIZES, catalogShipping } from "@/data/checkout";
 import { DELIVERY_MAX_DAYS, HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import {
   DEFAULT_FINISH,
@@ -29,6 +29,7 @@ import {
   frameFor,
   posterFor,
   posterRatio,
+  priceFor,
   sizeFor,
   type FinishId,
   type FrameId,
@@ -106,8 +107,9 @@ export function ProductView({
   const [viewedAt, setViewedAt] = useState(0);
   const buyRef = useRef<HTMLDivElement>(null);
   const size = sizeFor(sizeId);
-  const us = deliveredPrice(sizeId, finishId, frameId, quantity, "US");
-  const caShip = catalogShipping(sizeId) * quantity;
+  const printPrice = priceFor(sizeId, finishId, frameId) * quantity;
+  const isFreeUsShip = FREE_US_SHIPPING_SIZES.includes(sizeId);
+  const shipNote = isFreeUsShip ? "free US shipping" : "plus shipping";
   const variantLabel = `${size.label} · ${finishFor(finishId).label} · ${frameFor(frameId).label}`;
 
   useEffect(() => {
@@ -193,23 +195,15 @@ export function ProductView({
                     </Text>
                     <HStack gap={2} vAlign="end" wrap="wrap">
                       <Text type="large" weight="bold" hasTabularNumbers>
-                        {formatPrice(us.total)}
+                        {formatPrice(printPrice)}
                       </Text>
                       <Text color="secondary">
-                        {variantLabel} · delivered in the US
+                        {variantLabel} · {shipNote}
                       </Text>
                     </HStack>
-                    {us.shipping === 0 ? (
-                      <Text type="supporting" color="secondary" textWrap="pretty">
-                        Canada: {formatPrice(us.print)} + {formatPrice(caShip)} shipping ={" "}
-                        {formatPrice(us.print + caShip)} at checkout.
-                      </Text>
-                    ) : (
-                      <Text type="supporting" color="secondary" textWrap="pretty">
-                        Print {formatPrice(us.print)} · shipping {formatPrice(us.shipping)} in the US · Canada adds the
-                        same size-based rate at checkout.
-                      </Text>
-                    )}
+                    <Text type="supporting" color="secondary" textWrap="pretty">
+                      Print price shown. Shipping is added in the bag and at checkout.
+                    </Text>
                   </VStack>
 
                   <HStack gap={2} wrap="wrap">
@@ -266,13 +260,14 @@ export function ProductView({
 
                   <VStack gap={2} ref={buyRef}>
                     <Button
-                      label={`Add to bag · ${formatPrice(us.total)}`}
+                      label={`Add to bag · ${formatPrice(printPrice)}`}
                       variant="primary"
                       size="lg"
                       width="100%"
                       onClick={handleAdd}
                     />
                     <Text type="supporting" color="secondary" textWrap="pretty">
+                      {isFreeUsShip ? "Free US shipping. " : "Plus shipping. "}
                       {frameId === "framed"
                         ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
                         : "Printed to order on heavyweight matte stock and shipped rolled."}
@@ -340,10 +335,7 @@ export function ProductView({
               <VStack gap={0.5} width="100%">
                 <Text weight="semibold">{poster.title}</Text>
                 <Text type="supporting" color="secondary">
-                  {variantLabel} · {formatPrice(us.total)}
-                  {us.shipping === 0
-                    ? " delivered in the US"
-                    : ` · print ${formatPrice(us.print)} · ship ${formatPrice(us.shipping)}`}
+                  {variantLabel} · {formatPrice(printPrice)} · {shipNote}
                 </Text>
               </VStack>
               <Button label="Add to bag" variant="primary" size="md" onClick={handleAdd} />

@@ -14,7 +14,7 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ArrowRightIcon, ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
-import { deliveredPrice } from "@/data/checkout";
+import { FREE_US_SHIPPING_SIZES } from "@/data/checkout";
 import {
   DEFAULT_FINISH,
   DEFAULT_FRAME,
@@ -24,6 +24,7 @@ import {
   frameFor,
   posterFor,
   posterRatio,
+  priceFor,
   sizeFor,
   type FinishId,
   type FrameId,
@@ -69,7 +70,9 @@ export function SizeSheet() {
     closePoster();
   };
 
-  const us = deliveredPrice(sizeId, finishId, frameId, quantity, "US");
+  const printPrice = priceFor(sizeId, finishId, frameId) * quantity;
+  const isFreeUsShip = FREE_US_SHIPPING_SIZES.includes(sizeId);
+  const shipNote = isFreeUsShip ? "free US shipping" : "plus shipping";
 
   return (
     <>
@@ -148,7 +151,7 @@ export function SizeSheet() {
           />
 
           <Button
-            label={`Add to bag · ${formatPrice(us.total)}`}
+            label={`Add to bag · ${formatPrice(printPrice)}`}
             variant="primary"
             size="lg"
             width="100%"
@@ -158,11 +161,7 @@ export function SizeSheet() {
           <Divider />
 
           <Text type="supporting" color="secondary" textWrap="pretty">
-            {sizeFor(sizeId).label} · {finishFor(finishId).label} · {frameFor(frameId).label}
-            {us.shipping === 0
-              ? " · free standard shipping in the US"
-              : ` · print ${formatPrice(us.print)} · ship ${formatPrice(us.shipping)} · ${formatPrice(us.total)} delivered in the US`}
-            .{" "}
+            {sizeFor(sizeId).label} · {finishFor(finishId).label} · {frameFor(frameId).label} · {shipNote}.{" "}
             {frameId === "framed"
               ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
               : "Printed to order on heavyweight matte stock and shipped rolled."}

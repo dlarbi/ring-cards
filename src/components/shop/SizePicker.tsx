@@ -3,12 +3,13 @@
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
-import { deliveredPrice } from "@/data/checkout";
+import { FREE_US_SHIPPING_SIZES } from "@/data/checkout";
 import {
   FINISHES,
   FRAMES,
   SIZES,
   formatPrice,
+  priceFor,
   type FinishId,
   type FrameId,
   type SizeId,
@@ -27,9 +28,8 @@ type SizePickerProps = {
   onQuantityChange: (quantity: number) => void;
 };
 
-/** US delivered total for one unit: print + shipping from checkout. */
-function usDelivered(sizeId: SizeId, finishId: FinishId, frameId: FrameId) {
-  return deliveredPrice(sizeId, finishId, frameId, 1, "US");
+function shippingNote(sizeId: SizeId): string {
+  return FREE_US_SHIPPING_SIZES.includes(sizeId) ? "free US shipping" : "plus shipping";
 }
 
 export function SizePicker({
@@ -52,64 +52,44 @@ export function SizePicker({
   return (
     <VStack gap={5}>
       <Text type="supporting" color="secondary" textWrap="pretty">
-        Prices below are US delivered totals (print + shipping). A4 and 13 × 19″ include free standard US shipping.
+        Prices below are print only. Shipping is added in the bag and at checkout. A4 and 13 × 19″ include free
+        standard US shipping.
       </Text>
 
       <RadioList label="Size" value={sizeId} onChange={value => onSizeChange(value as SizeId)}>
-        {SIZES.map(option => {
-          const delivered = usDelivered(option.id, finishId, frameId);
-          return (
-            <RadioListItem
-              key={option.id}
-              value={option.id}
-              label={option.label}
-              description={
-                delivered.shipping === 0
-                  ? `${option.metric} · ${option.imperial} · free US ship`
-                  : `${option.metric} · ${option.imperial} · print ${formatPrice(delivered.print)} · ship ${formatPrice(delivered.shipping)}`
-              }
-              endContent={priceText(delivered.total)}
-            />
-          );
-        })}
+        {SIZES.map(option => (
+          <RadioListItem
+            key={option.id}
+            value={option.id}
+            label={option.label}
+            description={`${option.metric} · ${option.imperial} · ${shippingNote(option.id)}`}
+            endContent={priceText(priceFor(option.id, finishId, frameId))}
+          />
+        ))}
       </RadioList>
 
       <RadioList label="Finish" value={finishId} onChange={value => onFinishChange(value as FinishId)}>
-        {FINISHES.map(option => {
-          const delivered = usDelivered(sizeId, option.id, frameId);
-          return (
-            <RadioListItem
-              key={option.id}
-              value={option.id}
-              label={option.label}
-              description={
-                delivered.shipping === 0
-                  ? option.description
-                  : `${option.description} · print ${formatPrice(delivered.print)}`
-              }
-              endContent={priceText(delivered.total)}
-            />
-          );
-        })}
+        {FINISHES.map(option => (
+          <RadioListItem
+            key={option.id}
+            value={option.id}
+            label={option.label}
+            description={`${option.description} · ${shippingNote(sizeId)}`}
+            endContent={priceText(priceFor(sizeId, option.id, frameId))}
+          />
+        ))}
       </RadioList>
 
       <RadioList label="Framing" value={frameId} onChange={value => onFrameChange(value as FrameId)}>
-        {FRAMES.map(option => {
-          const delivered = usDelivered(sizeId, finishId, option.id);
-          return (
-            <RadioListItem
-              key={option.id}
-              value={option.id}
-              label={option.label}
-              description={
-                delivered.shipping === 0
-                  ? option.description
-                  : `${option.description} · print ${formatPrice(delivered.print)}`
-              }
-              endContent={priceText(delivered.total)}
-            />
-          );
-        })}
+        {FRAMES.map(option => (
+          <RadioListItem
+            key={option.id}
+            value={option.id}
+            label={option.label}
+            description={`${option.description} · ${shippingNote(sizeId)}`}
+            endContent={priceText(priceFor(sizeId, finishId, option.id))}
+          />
+        ))}
       </RadioList>
 
       <HStack justify="between" vAlign="center">
