@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { OfferLander } from "@/components/shop/OfferLander";
 import { LANDER_SLUGS, landerFor, landerPath } from "@/data/landers";
 import { framedAlt, posterFor } from "@/data/posters";
 import { SITE_NAME, pageMetadata, type ShareImage } from "@/data/site";
+import { offerLanderJsonLd } from "@/lib/structured-data";
 
 type OfferPageProps = PageProps<"/offers/[slug]">;
 
@@ -52,5 +54,11 @@ export default async function OfferPage({ params }: OfferPageProps) {
   const { slug } = await params;
   const lander = landerFor(slug);
   if (!lander) notFound();
-  return <OfferLander lander={lander} />;
+  const jsonLd = offerLanderJsonLd(lander.slug);
+  return (
+    <>
+      {jsonLd ? <JsonLd data={jsonLd} /> : null}
+      <OfferLander lander={lander} />
+    </>
+  );
 }

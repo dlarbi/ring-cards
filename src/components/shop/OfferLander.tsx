@@ -13,8 +13,10 @@ import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Link } from "@astryxdesign/core/Link";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { collectionPickCount, type LanderConfig } from "@/data/landers";
+import { PRODUCTS_PATH } from "@/data/products";
 import { formatPrice, framedAlt, posterFor, posterRatio, type Poster } from "@/data/posters";
 import { WALL_MOUNT_PHOTOS } from "@/data/wall-mount-media";
 import {
@@ -575,6 +577,19 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
           </VStack>
 
           <VStack gap={5} className={styles.offerCopy}>
+            <Text type="supporting" className={styles.fadeUp}>
+              <Link href="/" hasUnderline type="supporting">
+                Home
+              </Link>
+              {" · "}
+              <Link href={PRODUCTS_PATH} hasUnderline type="supporting">
+                Products
+              </Link>
+              {" · "}
+              <Text as="span" type="supporting" color="secondary">
+                {lander.headline}
+              </Text>
+            </Text>
             <Text as="div" type="label" weight="semibold" className={`${styles.kicker} ${styles.fadeUp}`}>
               <Thai>ข้อเสนอ</Thai> ·{" "}
               <Text as="span" type="inherit" className={styles.tracked}>

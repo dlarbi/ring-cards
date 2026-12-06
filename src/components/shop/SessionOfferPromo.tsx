@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
@@ -77,7 +78,7 @@ function dismissPromo() {
 }
 
 /**
- * Floating session offer card. Random Phase 2 offer on each full page load;
+ * Floating session offer card. Random Phase 2 lander on each full page load;
  * same pick across client navigations until refresh. Hidden for the tab after dismiss.
  * Giveaway stays in the top masthead strip; this accent-red card docks at the bottom.
  * On phone PDPs it lifts above the sticky Add to bag bar via --sticky-buy-height.
@@ -145,14 +146,25 @@ export function SessionOfferPromo() {
       aria-label="Ring Cards offer"
     >
       <HStack gap={2} vAlign="start" justify="between">
-        <VStack gap={0.5} width="100%">
-          <Text type="label" size="xsm" weight="bold" color="inherit" className={styles.sessionOfferEyebrow}>
-            {promo.eyebrow}
-          </Text>
-          <Text weight="semibold" color="inherit">
-            {promo.title}
-          </Text>
-        </VStack>
+        <HStack gap={2} vAlign="start" width="100%">
+          {promo.thumbSrc ? (
+            <Image
+              src={promo.thumbSrc}
+              alt={promo.thumbAlt ?? ""}
+              width={56}
+              height={70}
+              className={styles.sessionOfferThumb}
+            />
+          ) : null}
+          <VStack gap={0.5} width="100%">
+            <Text type="label" size="xsm" weight="bold" color="inherit" className={styles.sessionOfferEyebrow}>
+              {promo.eyebrow}
+            </Text>
+            <Text weight="semibold" color="inherit">
+              {promo.title}
+            </Text>
+          </VStack>
+        </HStack>
         <IconButton
           label="Dismiss offer promo"
           icon={<Icon icon="close" />}

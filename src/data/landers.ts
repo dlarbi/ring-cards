@@ -12,7 +12,11 @@ import {
  * New landers are data + creatives; checkout still prices from the catalog
  * (collection discount is a signed merchandise claim).
  */
-export type LanderSlug = "13x19-classic" | "13x19-premium-framed" | "three-classic";
+export type LanderSlug =
+  | "13x19-classic"
+  | "13x19-classic-wall-mount"
+  | "13x19-premium-framed"
+  | "three-classic";
 
 export type LanderKind = "single" | "collection";
 
@@ -70,14 +74,15 @@ export const COLLECTION_POSTER_IDS = ["boxing-1974", "kickline-91", "six-four-19
 
 export const COLLECTION_PICK_COUNT = COLLECTION_POSTER_IDS.length;
 
+const classicUnframed = priceFor(SIZE, "classic", "unframed");
 const classicWallMount = priceFor(SIZE, "classic", "wall_mount");
 const premiumFramed = priceFor(SIZE, "premium", "framed");
-const collectionList = priceFor(SIZE, "classic", "unframed") * COLLECTION_PICK_COUNT;
+const collectionList = classicUnframed * COLLECTION_PICK_COUNT;
 /** Bundle target keeps about a 21% set discount versus three list prints. */
 const collectionTarget = 59;
 const collectionDiscountCents = Math.round((collectionList - collectionTarget) * 100);
 
-/** Wooden magnetic hanger stills for the classic 13×19 promo lander. */
+/** Wooden magnetic hanger stills for the classic 13×19 wall-mount promo lander. */
 export const WALL_MOUNT_MEDIA: readonly LanderMediaShot[] = [
   {
     id: "wall-hang",
@@ -107,10 +112,31 @@ export const LANDERS: readonly LanderConfig[] = [
     slug: "13x19-classic",
     kind: "single",
     offerId: "entry_13x19_classic",
-    metaTitle: `13 × 19″ Classic with wall mount · ${formatPrice(classicWallMount)}`,
-    metaDescription: `13 × 19″ Classic Ring Cards print with wooden magnetic wall mount for ${formatPrice(classicWallMount)} delivered in the US with free standard shipping. Original vintage-inspired Muay Thai artwork.`,
-    kicker: "Offer · Print with wall mount",
-    headline: "13 × 19″ Classic with wall mount",
+    metaTitle: `13 × 19″ Classic print · ${formatPrice(classicUnframed)}`,
+    metaDescription: `13 × 19″ Classic unframed Ring Cards print for ${formatPrice(classicUnframed)} delivered in the US with free standard shipping. Original vintage-inspired Muay Thai artwork.`,
+    kicker: "Offer · Entry print",
+    headline: "13 × 19″ Classic, unframed",
+    subhead: "One cover on heavyweight matte stock. Rolled in a tube. Free standard shipping in the US.",
+    cta: `Add to bag · ${formatPrice(classicUnframed)}`,
+    sizeId: SIZE,
+    finishId: "classic",
+    frameId: "unframed",
+    posterIds: LANDER_CATALOG_POSTER_IDS,
+    defaultPosterId: "boxing-1974",
+    targetPrice: classicUnframed,
+    listPrice: classicUnframed,
+    discountCents: 0,
+    shippingBlurb: "US: free standard shipping. Canada adds $15 at checkout.",
+    includes: ["13 × 19″ print", "Classic matte stock", "Shipped rolled in a tube"],
+  },
+  {
+    slug: "13x19-classic-wall-mount",
+    kind: "single",
+    offerId: "entry_13x19_classic_wall_mount",
+    metaTitle: `13 × 19″ Classic wall mounted · ${formatPrice(classicWallMount)}`,
+    metaDescription: `13 × 19″ Classic Ring Cards print, wall mounted with wooden magnetic hanger bars, for ${formatPrice(classicWallMount)} delivered in the US with free standard shipping. Original vintage-inspired Muay Thai artwork.`,
+    kicker: "Offer · Wall mounted print",
+    headline: "13 × 19″ Classic, wall mounted",
     subhead:
       "One cover on heavyweight matte stock plus wooden magnetic hanger bars. Ready to hang. Free standard shipping in the US.",
     cta: `Add to bag · ${formatPrice(classicWallMount)}`,

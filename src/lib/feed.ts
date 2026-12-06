@@ -1,7 +1,17 @@
 import { CURRENCY, unitShipping } from "@/data/checkout";
 import { HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import { galleryItemsForPoster } from "@/data/gallery";
-import { POSTERS, finishFor, frameFor, posterPath, sizeFor, type Poster } from "@/data/posters";
+import { LANDERS, landerPath, type LanderConfig } from "@/data/landers";
+import { PRODUCTS_PATH } from "@/data/products";
+import {
+  POSTERS,
+  finishFor,
+  frameFor,
+  posterFor,
+  posterPath,
+  sizeFor,
+  type Poster,
+} from "@/data/posters";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
   VARIANTS,
@@ -26,6 +36,9 @@ const AVAILABILITY: Record<FeedChannel, string> = { google: "in_stock", pinteres
 
 const GOOGLE_CATEGORY = "Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork";
 
+/** Stable feed id for a Phase 2 offer lander (not a catalog PDP SKU). */
+export const offerFeedId = (lander: LanderConfig) => `offer-${lander.slug}`;
+
 const money = (amount: number) => `${amount.toFixed(2)} ${PRICE_CURRENCY}`;
 
 const escapeXml = (text: string) =>
@@ -42,10 +55,10 @@ const tag = (name: string, value: string) => `<${name}>${escapeXml(value)}</${na
  * Shipping to the feed country: the rate checkout charges, and the longest a piece takes
  * to make and to travel. Only the maximums are stated; the minimums are optional and unknown.
  */
-const shippingFields = (variant: Variant) =>
+const shippingFields = (sizeId: Variant["sizeId"], frameId: Variant["frameId"]) =>
   [
     tag("g:country", FEED_COUNTRY),
-    tag("g:price", money(unitShipping(variant.sizeId, variant.frameId, "US"))),
+    tag("g:price", money(unitShipping(sizeId, frameId, "US"))),
     tag("g:max_handling_time", String(HANDLING_MAX_DAYS)),
     tag("g:max_transit_time", String(TRANSIT_MAX_DAYS)),
   ].join("");
@@ -83,14 +96,73 @@ function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): strin
     tag("g:google_product_category", GOOGLE_CATEGORY),
     tag("g:size", variantSize(variant)),
     tag("g:material", variantMaterial(variant)),
-    `<g:shipping>${shippingFields(variant)}</g:shipping>`,
+    `<g:shipping>${shippingFields(variant.sizeId, variant.frameId)}</g:shipping>`,
   ];
   return `<item>${fields.join("")}</item>`;
 }
 
-/** Product feed (RSS 2.0 with Google's `g:` fields): one item per poster variant, straight from the catalog. */
+function offerFeedTitle(lander: LanderConfig): string {
+  return `${lander.headline} – Vintage-Inspired Muay Thai Poster Offer`;
+}
+
+function offerFeedDescription(lander: LanderConfig): string {
+  return `${lander.metaDescription} ${lander.includes.join(" ")}`;
+}
+
+function offerFeedImage(lander: LanderConfig): { primary: string; extra: string[] } {
+  const wall = lander.mediaShots?.[0];
+  if (wall) {
+    return {
+      primary: absoluteUrl(wall.src),
+      extra: lander.mediaShots!.slice(1).map(shot => absoluteUrl(shot.src)),
+    };
+  }
+  const poster = posterFor(lander.defaultPosterId)!;
+  if (lander.frameId === "framed") {
+    return {
+      primary: absoluteUrl(poster.framedImagePath),
+      extra: [absoluteUrl(poster.imagePath)],
+    };
+  }
+  return {
+    primary: absoluteUrl(poster.imagePath),
+    extra: [absoluteUrl(poster.framedImagePath)],
+  };
+}
+
+function offerFeedItem(lander: LanderConfig, channel: FeedChannel): string {
+  const images = offerFeedImage(lander);
+  const size = sizeFor(lander.sizeId);
+  const finish = finishFor(lander.finishId);
+  const frame = frameFor(lander.frameId);
+  const fields = [
+    tag("g:id", offerFeedId(lander)),
+    tag("g:item_group_id", "offer-landers"),
+    tag("title", offerFeedTitle(lander)),
+    tag("description", offerFeedDescription(lander)),
+    tag("link", absoluteUrl(landerPath(lander))),
+    tag("g:canonical_link", absoluteUrl(PRODUCTS_PATH)),
+    tag("g:image_link", images.primary),
+    ...images.extra.map(src => tag("g:additional_image_link", src)),
+    tag("g:availability", AVAILABILITY[channel]),
+    tag("g:price", money(lander.targetPrice)),
+    tag("g:brand", SITE_NAME),
+    tag("g:condition", "new"),
+    tag("g:identifier_exists", "no"),
+    tag("g:google_product_category", GOOGLE_CATEGORY),
+    tag("g:size", `${size.label} (${size.metric})`),
+    tag("g:material", `${finish.label}, ${frame.label}`),
+    `<g:shipping>${shippingFields(lander.sizeId, lander.frameId)}</g:shipping>`,
+  ];
+  return `<item>${fields.join("")}</item>`;
+}
+
+/** Product feed (RSS 2.0 with Google's `g:` fields): catalog variants plus Phase 2 offer landers. */
 export function productFeedXml(channel: FeedChannel): string {
-  const items = POSTERS.flatMap(poster => VARIANTS.map(variant => feedItem(poster, variant, channel)));
+  const catalogItems = POSTERS.flatMap(poster =>
+    VARIANTS.map(variant => feedItem(poster, variant, channel)),
+  );
+  const offerItems = LANDERS.map(lander => offerFeedItem(lander, channel));
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">',
@@ -98,7 +170,8 @@ export function productFeedXml(channel: FeedChannel): string {
     tag("title", SITE_NAME),
     tag("link", SITE_URL),
     tag("description", "Original vintage-inspired Muay Thai posters, framed or unframed."),
-    ...items,
+    ...catalogItems,
+    ...offerItems,
     "</channel>",
     "</rss>",
   ].join("\n");

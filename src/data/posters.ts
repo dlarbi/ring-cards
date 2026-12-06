@@ -104,7 +104,7 @@ export const DEFAULT_FRAME: FrameId = "unframed";
 // Prices in USD by frame → size → finish. Unframed stays at the pre-#56 baseline.
 // Framed retail ≈ Gelato flash product COGS + $30–40 when that drops vs baseline;
 // never raise (A4 / 13×19 framed keep baseline). See internal/gelato-pricing-v2.md.
-// Wall mount: promo lander bundle = unframed + $5 (13×19 Classic is the live offer).
+// Wall mount: promo lander bundle = unframed + $12 (13×19 Classic is the live offer).
 const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
   unframed: {
     a4: { classic: 14.99, premium: 19.99 },
@@ -121,11 +121,11 @@ const PRICES: Record<FrameId, Record<SizeId, Record<FinishId, number>>> = {
     s30x40: { classic: 108.99, premium: 148.99 },
   },
   wall_mount: {
-    a4: { classic: 19.99, premium: 24.99 },
-    s13x19: { classic: 29.99, premium: 39.99 },
-    a2: { classic: 44.99, premium: 69.99 },
-    a1: { classic: 59.99, premium: 89.99 },
-    s30x40: { classic: 74.99, premium: 114.99 },
+    a4: { classic: 26.99, premium: 31.99 },
+    s13x19: { classic: 36.99, premium: 46.99 },
+    a2: { classic: 51.99, premium: 76.99 },
+    a1: { classic: 66.99, premium: 96.99 },
+    s30x40: { classic: 81.99, premium: 121.99 },
   },
 };
 

@@ -516,7 +516,19 @@ check(
 check("/sitemap.xml lists the returns page", pageUrls.includes(RETURNS_URL));
 check("/sitemap.xml lists the gallery page", pageUrls.includes(`${SITE_URL}/gallery`));
 
-// Product feeds: one item per variant, agreeing with the structured data and the landing pages
+// Product feeds: catalog variants plus Phase 2 offer landers
+const OFFER_FEED_IDS = [
+  "offer-13x19-classic",
+  "offer-13x19-classic-wall-mount",
+  "offer-13x19-premium-framed",
+  "offer-three-classic",
+];
+const OFFER_FEED_PRICES = {
+  "offer-13x19-classic": "24.99",
+  "offer-13x19-classic-wall-mount": "36.99",
+  "offer-13x19-premium-framed": "59.99",
+  "offer-three-classic": "59.00",
+};
 const field = (item, name) => decode(item.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1] ?? "");
 const offersBySku = new Map(variantOffers.map(offer => [offer.sku, offer]));
 for (const [path, availability] of Object.entries(FEEDS)) {
@@ -525,8 +537,14 @@ for (const [path, availability] of Object.entries(FEEDS)) {
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(match => match[1]);
   check(`${path} returns XML`, response.status === 200 && type.includes("xml"), `${response.status} ${type}`);
   const ids = new Set(items.map(item => field(item, "g:id")));
+  const catalogItems = items.filter(item => !field(item, "g:id").startsWith("offer-"));
+  const offerItems = items.filter(item => field(item, "g:id").startsWith("offer-"));
   if (allPostersChecked) {
-    check(`${path} has one item per variant`, items.length > 0 && items.length === variantOffers.length, `${items.length} items`);
+    check(
+      `${path} has one item per catalog variant plus offer landers`,
+      catalogItems.length === variantOffers.length && offerItems.length === OFFER_FEED_IDS.length,
+      `${catalogItems.length} catalog + ${offerItems.length} offers`,
+    );
   } else {
     check(
       `${path} has an item for every variant of the checked posters`,
@@ -534,13 +552,36 @@ for (const [path, availability] of Object.entries(FEEDS)) {
       `${items.length} items`,
     );
   }
+  check(
+    `${path} lists the four offer landers`,
+    OFFER_FEED_IDS.every(id => ids.has(id)),
+    OFFER_FEED_IDS.filter(id => !ids.has(id)).join(", "),
+  );
   check(`${path} item ids are unique`, ids.size === items.length);
   const problems = [];
   for (const item of items) {
     const id = field(item, "g:id");
-    const offer = offersBySku.get(id);
     const shippingBlock = item.match(/<g:shipping>([\s\S]*?)<\/g:shipping>/)?.[1] ?? "";
     const shipping = field(shippingBlock, "g:country") === "US" ? field(shippingBlock, "g:price").match(/^([\d.]+) USD$/)?.[1] : undefined;
+    if (id.startsWith("offer-")) {
+      const expectedPrice = OFFER_FEED_PRICES[id];
+      const linkPath = pathOf(field(item, "link"));
+      if (!expectedPrice) problems.push(`${id}: unexpected offer id`);
+      else if (field(item, "g:price") !== `${expectedPrice} USD`) problems.push(`${id}: price ${field(item, "g:price")}`);
+      else if (!linkPath.startsWith("/offers/")) problems.push(`${id}: link ${field(item, "link")}`);
+      else if (field(item, "g:canonical_link") !== `${SITE_URL}/products`) problems.push(`${id}: canonical_link`);
+      else if (field(item, "g:item_group_id") !== "offer-landers") problems.push(`${id}: item_group_id`);
+      else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
+      else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
+      else if (field(item, "description").length < 50) problems.push(`${id}: description`);
+      else if (field(item, "g:brand") !== "Ring Cards" || field(item, "g:condition") !== "new") problems.push(`${id}: brand or condition`);
+      else if (!(Number(shipping) >= 0) || shipping === undefined) problems.push(`${id}: shipping`);
+      else if (field(shippingBlock, "g:max_handling_time") !== String(HANDLING_MAX_DAYS)) problems.push(`${id}: max_handling_time`);
+      else if (field(shippingBlock, "g:max_transit_time") !== String(TRANSIT_MAX_DAYS)) problems.push(`${id}: max_transit_time`);
+      else if (/min_(handling|transit)_time/.test(item)) problems.push(`${id}: states a minimum time`);
+      continue;
+    }
+    const offer = offersBySku.get(id);
     if (!offer) {
       // An item of a poster this run did not open cannot be compared with anything.
       if (allPostersChecked || checkedPosterUrls.includes(field(item, "g:canonical_link"))) problems.push(`${id}: not a known SKU`);
@@ -622,6 +663,7 @@ if (baseUrl === SITE_URL) {
  * raising the production request cap.
  */
 const PHASE2_PATHS = [
+  "/products",
   "/collections/framed-muay-thai-posters",
   "/collections/muay-thai-gym-wall-art",
   "/collections/muay-thai-gifts",
