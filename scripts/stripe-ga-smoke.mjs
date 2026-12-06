@@ -32,7 +32,7 @@ const REQUEST_LIMIT = 38;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 /**
- * One A2 and one 30 × 40 Classic unframed: 39.99 + 69.99, plus 37 + 89 shipping → 23598 cents.
+ * One A2 and one 30 × 40 Classic unframed: 49.99 + 89.99, plus 22 + 42 shipping → 20398 cents.
  * Uses sizes shared by live (A3 catalog) and tip (13×19 catalog) so pre-smoke can pass before swap.
  */
 const INTENT_ORDER = {
@@ -52,7 +52,7 @@ const INTENT_ORDER = {
     country: "US",
   },
 };
-const INTENT_AMOUNT_CENTS = 23598;
+const INTENT_AMOUNT_CENTS = 20398;
 
 const USAGE = "Usage: node scripts/stripe-ga-smoke.mjs [baseUrl] [--static-dir=<path>] [--skip-intent] [--max-requests=N]";
 const args = process.argv.slice(2);
@@ -183,7 +183,7 @@ if (skipIntent) {
     body.status === "ready" ? String(intent.status) : `${intent.status} ${withoutKeys(body.message)}`.trim(),
   );
   check(
-    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 + 30 × 40, $126 shipping)`,
+    `POST /api/pay/intent charges ${INTENT_AMOUNT_CENTS} cents (A2 + 30 × 40, $64 shipping)`,
     body.amount === INTENT_AMOUNT_CENTS,
     `${Number(body.amount) || 0} cents`,
   );

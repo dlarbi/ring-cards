@@ -4,7 +4,7 @@
  * Run: node scripts/shipping-rates-smoke.mjs
  */
 
-const SHIPPING = { a4: 12, s13x19: 15, a2: 37, a1: 67, s30x40: 89 };
+const SHIPPING = { a4: 12, s13x19: 15, a2: 22, a1: 32, s30x40: 42 };
 const FREE_US = new Set(["a4", "s13x19"]);
 
 function unitShipping(sizeId, country = "US") {
@@ -49,25 +49,25 @@ const tests = [
     name: "30×40 unframed anchor (US)",
     lines: [{ sizeId: "s30x40", frameId: "unframed", quantity: 1 }],
     country: "US",
-    expect: { shipping: 89 },
+    expect: { shipping: 42 },
   },
   {
     name: "30×40 framed same rate",
     lines: [{ sizeId: "s30x40", frameId: "framed", quantity: 1 }],
     country: "US",
-    expect: { shipping: 89 },
+    expect: { shipping: 42 },
   },
   {
     name: "A2 US",
     lines: [{ sizeId: "a2", frameId: "unframed", quantity: 1 }],
     country: "US",
-    expect: { shipping: 37 },
+    expect: { shipping: 22 },
   },
   {
     name: "A1 US",
     lines: [{ sizeId: "a1", frameId: "unframed", quantity: 1 }],
     country: "US",
-    expect: { shipping: 67 },
+    expect: { shipping: 32 },
   },
   {
     name: "US mixed A4 + 13 × 19 free",
@@ -85,7 +85,7 @@ const tests = [
       { sizeId: "s30x40", frameId: "unframed", quantity: 1 },
     ],
     country: "US",
-    expect: { shipping: 89 },
+    expect: { shipping: 42 },
   },
   {
     name: "Canada mixed A4 + 13 × 19",

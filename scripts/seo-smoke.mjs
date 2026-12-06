@@ -32,7 +32,7 @@ const POSTER_TITLE_SUFFIX = " – Vintage Muay Thai Poster | Ring Cards";
 const SITE_TITLE_SUFFIX = " | Ring Cards";
 const RETURNS_URL = `${SITE_URL}/returns`;
 const PINTEREST_DOMAIN_VERIFY = "9974fd4ef0a0ed6f44087412990e898c";
-const HANDLING_MAX_DAYS = 5;
+const HANDLING_MAX_DAYS = 2;
 const TRANSIT_MAX_DAYS = 5;
 const HAND_MADE_LINE = `making your piece by hand: allow up to ${HANDLING_MAX_DAYS} days to make it and up to ${TRANSIT_MAX_DAYS} days in transit`;
 const FEEDS = { "/feeds/google.xml": "in_stock", "/feeds/pinterest.xml": "in stock" };
@@ -754,8 +754,8 @@ for (const path of PHASE4_PATHS) {
     if (path === "/collections/muay-thai-gifts-by-budget") {
       check(`${path} lists under $50`, /Under \$50/.test(page.html));
       check(`${path} lists under $100`, /Under \$100/.test(page.html));
-      // US free shipping on A4 / 13 × 19 puts seven options under $50.
-      check(`${path} under-$50 group is non-empty`, /7 options stay under this total/.test(page.html));
+      // US free shipping on A4 / 13 × 19 puts four unframed options under $50.
+      check(`${path} under-$50 group is non-empty`, /4 options stay under this total/.test(page.html));
     }
     if (path === "/collections/muay-thai-office-decor") {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));
