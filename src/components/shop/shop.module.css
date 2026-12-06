@@ -549,6 +549,10 @@
   object-fit: cover;
 }
 
+.offerHeroImageContain {
+  object-fit: contain;
+}
+
 .offerPicker {
   min-width: 0;
 }
@@ -560,6 +564,44 @@
   padding-inline-end: var(--spacing-1);
   scroll-behavior: smooth;
   border-block-end: var(--border-width) solid color-mix(in srgb, var(--color-text-primary) 18%, transparent);
+}
+
+.offerPickerGridCompact {
+  padding-block-end: var(--spacing-1);
+  padding-inline-end: var(--spacing-1);
+}
+
+.offerMediaThumbs {
+  width: 100%;
+}
+
+.offerMediaThumb {
+  all: unset;
+  display: block;
+  inline-size: 4.5rem;
+  cursor: pointer;
+  border: var(--border-width) solid var(--color-text-primary);
+  background: var(--color-background-body);
+  box-shadow: var(--spacing-0-5, 2px) var(--spacing-0-5, 2px) 0 transparent;
+  transition:
+    box-shadow var(--duration-fast, 120ms) var(--ease-entrance, ease),
+    transform var(--duration-fast, 120ms) var(--ease-entrance, ease);
+}
+
+.offerMediaThumbSelected {
+  outline: var(--border-width-lg, 3px) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5, 2px);
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
+}
+
+.offerMediaThumb:focus-visible {
+  outline: var(--border-width-lg, 3px) solid var(--color-info);
+  outline-offset: var(--spacing-1);
+}
+
+.offerStory {
+  animation: fadeUp var(--duration-slow) var(--ease-entrance) both;
+  animation-delay: 80ms;
 }
 
 .offerCoverSelected {
@@ -628,6 +670,14 @@
 
   .offerPickerGrid {
     scroll-behavior: auto;
+  }
+
+  .offerStory {
+    animation: none;
+  }
+
+  .offerMediaThumb {
+    transition: none;
   }
 }
 

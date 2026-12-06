@@ -7,6 +7,7 @@
 const PRICES = {
   unframed: { s13x19: { classic: 24.99, premium: 34.99 } },
   framed: { s13x19: { classic: 49.99, premium: 59.99 } },
+  wall_mount: { s13x19: { classic: 29.99, premium: 39.99 } },
 };
 
 const FREE_US = new Set(["a4", "s13x19"]);
@@ -39,11 +40,11 @@ const collectionDiscount = Number((collectionList - collectionTarget).toFixed(2)
 
 const tests = [
   {
-    name: "A entry 13×19 Classic unframed US",
-    lines: [{ sizeId: "s13x19", finishId: "classic", frameId: "unframed", quantity: 1 }],
+    name: "A entry 13×19 Classic with wall mount US",
+    lines: [{ sizeId: "s13x19", finishId: "classic", frameId: "wall_mount", quantity: 1 }],
     country: "US",
     discount: 0,
-    expect: { total: 24.99, shipping: 0 },
+    expect: { total: 29.99, shipping: 0 },
   },
   {
     name: "B Premium Matte framed 13×19 US",

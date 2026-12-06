@@ -1,6 +1,6 @@
 import {
+  CATALOG_FRAMES,
   FINISHES,
-  FRAMES,
   SIZES,
   finishFor,
   frameFor,
@@ -22,9 +22,10 @@ export type Variant = {
   frameId: FrameId;
 };
 
+/** Catalog PDP / feed variants only (excludes promo wall-mount bundle). */
 export const VARIANTS: readonly Variant[] = SIZES.flatMap(size =>
   FINISHES.flatMap(finish =>
-    FRAMES.map(frame => ({
+    CATALOG_FRAMES.map(frame => ({
       key: `${size.id}-${finish.id}-${frame.id}`,
       sizeId: size.id,
       finishId: finish.id,

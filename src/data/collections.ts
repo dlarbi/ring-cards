@@ -2,9 +2,9 @@ import { MAX_QUANTITY, deliveredPrice, unitShipping } from "@/data/checkout";
 import { GALLERY_ITEMS } from "@/data/gallery";
 import { DELIVERY_MAX_DAYS } from "@/data/policies";
 import {
+  CATALOG_FRAMES,
   DEFAULT_FINISH,
   FINISHES,
-  FRAMES,
   HERO_POSTERS,
   POSTERS,
   SIZES,
@@ -493,7 +493,7 @@ export function budgetOptions(): readonly BudgetOption[] {
   const rows: BudgetOption[] = [];
   for (const size of SIZES) {
     for (const finish of FINISHES) {
-      for (const frame of FRAMES) {
+      for (const frame of CATALOG_FRAMES) {
         const { print, shipping, total } = deliveredPrice(size.id, finish.id, frame.id, 1, "US");
         rows.push({
           id: `${size.id}-${finish.id}-${frame.id}`,
