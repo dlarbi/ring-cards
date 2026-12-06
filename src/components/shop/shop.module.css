@@ -549,9 +549,23 @@
   object-fit: cover;
 }
 
+.offerPicker {
+  min-width: 0;
+}
+
+.offerPickerGrid {
+  max-block-size: min(28rem, 58vh);
+  overflow: auto;
+  padding-block-end: var(--spacing-1);
+  padding-inline-end: var(--spacing-1);
+  scroll-behavior: smooth;
+  border-block-end: var(--border-width) solid color-mix(in srgb, var(--color-text-primary) 18%, transparent);
+}
+
 .offerCoverSelected {
   outline: var(--border-width-lg, 3px) solid var(--color-accent);
   outline-offset: var(--spacing-1);
+  box-shadow: var(--spacing-1) var(--spacing-1) 0 var(--color-text-primary);
 }
 
 .offerThumbButton {
@@ -559,6 +573,38 @@
   display: block;
   width: 100%;
   cursor: pointer;
+  border-radius: 0;
+}
+
+.offerThumbButton:focus-visible {
+  outline: var(--border-width-lg, 3px) solid var(--color-info);
+  outline-offset: var(--spacing-1);
+}
+
+.offerPickMark {
+  position: absolute;
+  inset-block-start: var(--spacing-1);
+  inset-inline-start: var(--spacing-1);
+  z-index: 1;
+  min-inline-size: 1.35rem;
+  min-block-size: 1.35rem;
+  display: grid;
+  place-items: center;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent, var(--color-background-body));
+  border: var(--border-width) solid var(--color-text-primary);
+  box-shadow: var(--spacing-0-5, 2px) var(--spacing-0-5, 2px) 0 var(--color-text-primary);
+  line-height: 1;
+}
+
+.offerSlotFilled {
+  position: relative;
+}
+
+.offerSlotEmpty {
+  border: var(--border-width) dashed var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-background-body) 88%, var(--color-text-primary));
+  min-block-size: 0;
 }
 
 @media (min-width: 700px) {
@@ -569,11 +615,19 @@
   .offerStage {
     margin-inline: 0;
   }
+
+  .offerPickerGrid {
+    max-block-size: min(32rem, 62vh);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .offerStage {
     animation: none;
+  }
+
+  .offerPickerGrid {
+    scroll-behavior: auto;
   }
 }
 

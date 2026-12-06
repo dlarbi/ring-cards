@@ -238,8 +238,8 @@ export function priceOrder(
 
   let discount = 0;
   let offerCampaignId: OfferCampaignId | undefined;
-  if (offer?.campaignId === "lander_collection" && offer.landerSlug) {
-    if (bagMatchesCollectionLander(priced, offer.landerSlug) && offer.discountCents > 0) {
+  if (offer?.campaignId === "lander_collection" && offer.landerSlug && offer.posterIds?.length) {
+    if (bagMatchesCollectionLander(priced, offer.landerSlug, offer.posterIds) && offer.discountCents > 0) {
       const dollars = offer.discountCents / 100;
       priced[0].discount = dollars;
       discount = dollars;
