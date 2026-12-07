@@ -420,6 +420,7 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
               <ClickableCard
                 label={`Zoom into ${shot.alt}`}
                 padding={0}
+                variant="transparent"
                 onClick={() => setLightboxOpen(true)}
                 className={styles.offerHeroFrame}
               >

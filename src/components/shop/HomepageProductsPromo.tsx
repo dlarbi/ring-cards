@@ -31,7 +31,7 @@ export function HomepageProductsPromo() {
       wrap="wrap"
       className={styles.productsPromo}
     >
-      <Card padding={0} className={styles.productsPromoFrame}>
+      <Card padding={0} variant="transparent" className={styles.productsPromoFrame}>
         <AspectRatio ratio={ratio} fit="contain">
           <Image
             src={photo.image}

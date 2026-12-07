@@ -570,6 +570,8 @@
   border: var(--border-width) solid var(--color-text-primary);
   box-shadow: var(--spacing-2) var(--spacing-2) 0 var(--color-text-primary);
   overflow: clip;
+  /* Letterbox gaps match the yellow page, never a white card fill. */
+  background-color: var(--color-background-body);
 }
 
 .offerHeroImage {
@@ -709,8 +711,15 @@
 }
 
 /* ── Product page ───────────────────────────────────────── */
+/* Transparent ClickableCard + body fill: contain letterboxing matches the yellow page. */
 .productFrame {
   cursor: zoom-in;
+  overflow: clip;
+  background-color: var(--color-background-body);
+}
+
+.productShot {
+  object-fit: contain;
 }
 
 /* ── /gallery: CSS columns masonry (component layout cannot pack uneven photo heights) ── */
@@ -740,22 +749,35 @@
   height: auto;
 }
 
-/* Gallery thumbnails keep each photo's own shape; the one on show wears the accent rule. */
+/* Gallery thumbnails keep each photo's own shape; the one on show wears the accent rule.
+   Yellow fill + flush image (no padded white chip) so thumbs sit on the page like the hero. */
 .galleryThumb {
   height: auto;
-  padding: var(--spacing-1);
-  border: var(--border-width) solid transparent;
+  min-height: 0;
+  padding: 0;
+  line-height: 0;
+  border: var(--border-width) solid var(--color-text-primary);
+  background-color: var(--color-background-body);
+  box-shadow: none;
+}
+
+/* Kill Button label flex struts so the chip hugs the photo. */
+.galleryThumb :global(span) {
+  display: contents;
 }
 
 .galleryThumb[aria-pressed="true"] {
   border-color: var(--color-accent);
+  outline: var(--border-width) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5, 2px);
 }
 
 .galleryThumbImage {
-  display: inline-block;
-  vertical-align: top;
+  display: block;
   width: auto;
   height: calc(var(--spacing-8) * 2);
+  object-fit: contain;
+  background-color: var(--color-background-body);
 }
 
 @media (min-width: 700px) {
