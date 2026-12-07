@@ -86,7 +86,12 @@ export function SizeSheet() {
         <VStack gap={5}>
           <HStack gap={4} vAlign="start">
             <VStack width={104}>
-              <ClickableCard label={`View ${poster.title} full screen`} padding={0} onClick={() => setLightboxOpen(true)}>
+              <ClickableCard
+                label={`View ${poster.title} full screen`}
+                padding={0}
+                variant="transparent"
+                onClick={() => setLightboxOpen(true)}
+                className={styles.productFrame}>
                 <AspectRatio ratio={posterRatio(poster)} fit="cover">
                   <Image src={poster.image} alt="" fill sizes="104px" placeholder="blur" />
                 </AspectRatio>
