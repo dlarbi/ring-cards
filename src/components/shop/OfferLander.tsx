@@ -716,18 +716,20 @@ export function OfferLander({ lander }: { lander: LanderConfig }) {
         </Grid>
       </VStack>
 
-      <Lightbox
-        isOpen={isLightboxOpen}
-        onOpenChange={setLightboxOpen}
-        hasZoom
-        media={stageShots.map(item => ({
-          src: item.image.src,
-          alt: item.alt,
-          caption: item.caption,
-        }))}
-        index={shotIndex}
-        onIndexChange={index => setShotKey(stageShots[index]?.key ?? shot.key)}
-      />
+      {isLightboxOpen ? (
+        <Lightbox
+          isOpen={isLightboxOpen}
+          onOpenChange={setLightboxOpen}
+          hasZoom
+          media={stageShots.map(item => ({
+            src: item.image.src,
+            alt: item.alt,
+            caption: item.caption,
+          }))}
+          index={shotIndex}
+          onIndexChange={index => setShotKey(stageShots[index]?.key ?? shot.key)}
+        />
+      ) : null}
 
       {isMobile && stickyVisible ? (
         <HStack className={styles.stickyBuy} gap={3} vAlign="center" justify="between">

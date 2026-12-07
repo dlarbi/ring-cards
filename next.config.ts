@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
-  images: { qualities: [75, 90] },
+  images: {
+    qualities: [75, 90],
+    // Cap srcset so desktop retina never asks the optimizer for 2048/3840w variants.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+  },
   basePath: basePath || undefined,
   // Cloudflare quick tunnels (and similar) load /_next assets cross-origin in
   // dev; without this the HTML renders but client JS never hydrates, so

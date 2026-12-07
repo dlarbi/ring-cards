@@ -143,14 +143,17 @@ export function ProductGallery({ poster }: { poster: Poster }) {
         />
       </HStack>
 
-      <Lightbox
-        isOpen={isLightboxOpen}
-        onOpenChange={setLightboxOpen}
-        hasZoom
-        media={shots.map(item => ({ src: mediaSrc(item.image), alt: item.alt, caption: item.caption }))}
-        index={shotIndex}
-        onIndexChange={index => setShotKey(shots[index]?.key ?? "framed")}
-      />
+      {/* Mount only while open: Astryx Lightbox keeps full-res <img>s in a closed dialog. */}
+      {isLightboxOpen ? (
+        <Lightbox
+          isOpen={isLightboxOpen}
+          onOpenChange={setLightboxOpen}
+          hasZoom
+          media={shots.map(item => ({ src: mediaSrc(item.image), alt: item.alt, caption: item.caption }))}
+          index={shotIndex}
+          onIndexChange={index => setShotKey(shots[index]?.key ?? "framed")}
+        />
+      ) : null}
     </VStack>
   );
 }

@@ -138,18 +138,21 @@ export function GalleryWall() {
         ))}
       </VStack>
 
-      <Lightbox
-        isOpen={isLightboxOpen}
-        onOpenChange={setLightboxOpen}
-        hasZoom
-        media={tiles.map(tile => ({
-          src: mediaSrc(tile.src),
-          alt: tile.alt,
-          caption: tile.caption,
-        }))}
-        index={lightboxIndex}
-        onIndexChange={setLightboxIndex}
-      />
+      {/* Mount only while open: closed Lightbox still decodes full-size neighbor <img>s. */}
+      {isLightboxOpen ? (
+        <Lightbox
+          isOpen={isLightboxOpen}
+          onOpenChange={setLightboxOpen}
+          hasZoom
+          media={tiles.map(tile => ({
+            src: mediaSrc(tile.src),
+            alt: tile.alt,
+            caption: tile.caption,
+          }))}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+        />
+      ) : null}
     </VStack>
   );
 }
