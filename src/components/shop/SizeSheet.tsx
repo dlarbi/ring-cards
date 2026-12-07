@@ -169,16 +169,18 @@ export function SizeSheet() {
         </VStack>
       </BottomSheet>
 
-      <Lightbox
-        isOpen={isLightboxOpen}
-        onOpenChange={setLightboxOpen}
-        hasZoom
-        media={{
-          src: poster.image.src,
-          alt: poster.alt,
-          caption: `${poster.title} · ${poster.place}, ${poster.date}`,
-        }}
-      />
+      {isLightboxOpen ? (
+        <Lightbox
+          isOpen={isLightboxOpen}
+          onOpenChange={setLightboxOpen}
+          hasZoom
+          media={{
+            src: poster.image.src,
+            alt: poster.alt,
+            caption: `${poster.title} · ${poster.place}, ${poster.date}`,
+          }}
+        />
+      ) : null}
     </>
   );
 }

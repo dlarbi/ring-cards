@@ -100,7 +100,9 @@ export function SessionOfferPromo() {
     trackPromoView({ offerId: promo.offerId, slug: promo.slug });
   }, [visible, promo]);
 
-  // Publish clearance so .page can pad the footer clear of the fixed card (+ gap).
+  // Publish footer clearance for the fixed card (+ float gap / safe area).
+  // Do not MutationObserver html[style]: this effect writes --session-offer-height
+  // there, which re-fired publish in a tight loop and could freeze desktop tabs.
   useEffect(() => {
     const root = document.documentElement;
     if (!visible) {
@@ -114,17 +116,19 @@ export function SessionOfferPromo() {
       const rect = node.getBoundingClientRect();
       const stickyPx =
         parseFloat(getComputedStyle(root).getPropertyValue("--sticky-buy-height")) || 0;
-      // Distance from card top to the sticky-buy top (or viewport bottom). Includes float gap.
-      const clearance = Math.max(0, Math.round(window.innerHeight - rect.top - stickyPx));
-      root.style.setProperty("--session-offer-height", `${clearance}px`);
+      // Space from card top down to sticky-buy top (or the viewport bottom).
+      const next = `${Math.max(0, Math.round(window.innerHeight - rect.top - stickyPx))}px`;
+      if (root.style.getPropertyValue("--session-offer-height") === next) return;
+      root.style.setProperty("--session-offer-height", next);
     };
 
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(node);
     window.addEventListener("resize", publish);
+    // Sticky buy only toggles this attribute (not style), so this cannot self-loop.
     const mo = new MutationObserver(publish);
-    mo.observe(root, { attributes: true, attributeFilter: ["style", "data-pdp-sticky-buy"] });
+    mo.observe(root, { attributes: true, attributeFilter: ["data-pdp-sticky-buy"] });
 
     return () => {
       ro.disconnect();
