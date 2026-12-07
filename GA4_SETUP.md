@@ -14,6 +14,7 @@ Dean pastes a Measurement ID.
 | `select_item` | Size / finish / frame / cover change (does **not** fire `add_to_cart`) |
 | `add_to_cart` | Add to bag (PDP, size sheet, or offer lander) |
 | `begin_checkout` | Checkout page loads with items in the bag |
+| `checkout_form_start` | First edit of the checkout contact / shipping fields on this checkout visit (custom; not GA4 automatic `form_start`) |
 | `add_shipping_info` | Shipping address becomes complete |
 | `add_payment_info` | Shopper starts payment |
 | `purchase` | Payment succeeds (inline wallet/card or redirect recover) — once per order id |
@@ -22,6 +23,12 @@ Dean pastes a Measurement ID.
 | `giveaway_view` / `giveaway_submit` | Giveaway page (`traffic_type: giveaway`) |
 
 Commercial events include `traffic_type: commercial`. Offer landers also send `offer_id`.
+
+### Form events: giveaway vs checkout
+
+- **Do not use automatic `form_start` / `form_submit` as the giveaway signal.** The giveaway email entry on `/giveaway` is **not** a `<form>`, so Enhanced Measurement should not count it. Use `giveaway_view` (page mount) and `giveaway_submit` (successful entry) instead.
+- **Checkout form engagement:** use custom `checkout_form_start` (fires once per checkout page visit, on the first change to email / address / country). Automatic Enhanced Measurement `form_start` may still fire on the real checkout `<form>`; prefer the custom event in reports and funnels so giveaway noise stays out of the metric you care about.
+- Optional Admin tweak: stream → **Enhanced measurement** → turn **Form interactions** off if you want zero automatic form events sitewide. Custom events above still work.
 
 ## Microsoft Clarity (optional)
 
@@ -74,7 +81,8 @@ a rebuild will not enable tracking in production.
      2. `view_item`
      3. `add_to_cart`
      4. `begin_checkout`
-     5. `purchase`
+     5. `checkout_form_start` (optional engagement step)
+     6. `purchase`
    - Or **Reports → Monetization → Ecommerce purchases** once ecommerce
      reporting has data.
 
