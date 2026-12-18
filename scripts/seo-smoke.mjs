@@ -611,7 +611,12 @@ for (const [path, availability] of Object.entries(FEEDS)) {
       (id.endsWith("-framed") ? offer.framedImage : offer.flatImage)
     )
       problems.push(`${id}: image_link ${field(item, "g:image_link")}`);
-    else if (!imageUrls.includes(field(item, "g:additional_image_link")))
+    // First extra is the other main shot (framed ↔ flat). Do not require sitemap
+    // image:loc membership: framed photos are often omitted from the sitemap.
+    else if (
+      field(item, "g:additional_image_link") !==
+      (id.endsWith("-framed") ? offer.flatImage : offer.framedImage)
+    )
       problems.push(`${id}: additional_image_link ${field(item, "g:additional_image_link")}`);
     else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
     else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
