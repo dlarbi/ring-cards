@@ -88,7 +88,7 @@ function shotsForPoster(poster: Poster): ProductShot[] {
  */
 export function ProductGallery({ poster, frameId }: { poster: Poster; frameId: FrameId }) {
   const shots = shotsForPoster(poster);
-  const [shotKey, setShotKey] = useState(() => shotKeyForFrame(frameId));
+  const [shotKey, setShotKey] = useState<string>(() => shotKeyForFrame(frameId));
   const [isLightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
