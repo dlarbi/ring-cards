@@ -54,11 +54,12 @@ const tag = (name: string, value: string) => `<${name}>${escapeXml(value)}</${na
 /**
  * Shipping to the feed country: the rate checkout charges, and the longest a piece takes
  * to make and to travel. Only the maximums are stated; the minimums are optional and unknown.
+ * `units` is for multi-print offers (checkout sums shipping per print).
  */
-const shippingFields = (sizeId: Variant["sizeId"], frameId: Variant["frameId"]) =>
+const shippingFields = (sizeId: Variant["sizeId"], frameId: Variant["frameId"], units = 1) =>
   [
     tag("g:country", FEED_COUNTRY),
-    tag("g:price", money(unitShipping(sizeId, frameId, "US"))),
+    tag("g:price", money(unitShipping(sizeId, frameId, "US") * Math.max(1, units))),
     tag("g:max_handling_time", String(HANDLING_MAX_DAYS)),
     tag("g:max_transit_time", String(TRANSIT_MAX_DAYS)),
   ].join("");
@@ -77,7 +78,23 @@ function feedDescription(poster: Poster, variant: Variant): string {
   return `${poster.description} Size ${size.label} (${size.metric}, ${size.imperial}). ${finish.label}: ${finish.description}. ${frame.label}: ${frame.description}.`;
 }
 
+/**
+ * Primary image must match the advertised frame: framed photo for framed SKUs,
+ * flat cover for unframed. Mismatch (framed photo on unframed offers) is a
+ * Merchant Center misrepresentation / inaccurate product risk.
+ */
+function catalogFeedImages(poster: Poster, variant: Variant): { primary: string; extra: string[] } {
+  const framed = absoluteUrl(poster.framedImagePath);
+  const flat = absoluteUrl(poster.imagePath);
+  const gallery = galleryItemsForPoster(poster.id).map(item => absoluteUrl(item.imagePath));
+  if (variant.frameId === "framed") {
+    return { primary: framed, extra: [flat, ...gallery] };
+  }
+  return { primary: flat, extra: [framed, ...gallery] };
+}
+
 function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): string {
+  const images = catalogFeedImages(poster, variant);
   const fields = [
     tag("g:id", variantSku(poster, variant)),
     tag("g:item_group_id", poster.id),
@@ -85,9 +102,8 @@ function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): strin
     tag("description", feedDescription(poster, variant)),
     tag("link", absoluteUrl(variantPath(poster, variant))),
     tag("g:canonical_link", absoluteUrl(posterPath(poster))),
-    tag("g:image_link", absoluteUrl(poster.framedImagePath)),
-    tag("g:additional_image_link", absoluteUrl(poster.imagePath)),
-    ...galleryItemsForPoster(poster.id).map(item => tag("g:additional_image_link", absoluteUrl(item.imagePath))),
+    tag("g:image_link", images.primary),
+    ...images.extra.map(src => tag("g:additional_image_link", src)),
     tag("g:availability", AVAILABILITY[channel]),
     tag("g:price", money(variantPrice(variant))),
     tag("g:brand", SITE_NAME),
@@ -135,6 +151,8 @@ function offerFeedItem(lander: LanderConfig, channel: FeedChannel): string {
   const size = sizeFor(lander.sizeId);
   const finish = finishFor(lander.finishId);
   const frame = frameFor(lander.frameId);
+  /** Collection landers charge shipping per print; match checkout unit sum. */
+  const shipUnits = lander.kind === "collection" ? (lander.pickCount ?? lander.defaultPosterIds?.length ?? 1) : 1;
   const fields = [
     tag("g:id", offerFeedId(lander)),
     tag("g:item_group_id", "offer-landers"),
@@ -152,7 +170,7 @@ function offerFeedItem(lander: LanderConfig, channel: FeedChannel): string {
     tag("g:google_product_category", GOOGLE_CATEGORY),
     tag("g:size", `${size.label} (${size.metric})`),
     tag("g:material", `${finish.label}, ${frame.label}`),
-    `<g:shipping>${shippingFields(lander.sizeId, lander.frameId)}</g:shipping>`,
+    `<g:shipping>${shippingFields(lander.sizeId, lander.frameId, shipUnits)}</g:shipping>`,
   ];
   return `<item>${fields.join("")}</item>`;
 }
