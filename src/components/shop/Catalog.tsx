@@ -122,10 +122,10 @@ export function Catalog() {
             <Thai>ใบปิดมวย</Thai> · <Text as="span" type="inherit" className={styles.tracked}>The cards</Text>
           </Text>
           <Heading level={2} id="cards-title" textWrap="balance">
-            Muay Thai fight posters
+            Vintage-inspired Muay Thai posters
           </Heading>
           <Text color="secondary" textWrap="pretty">
-            {COVER_COUNT} original vintage-inspired {POSTERS.length === 1 ? "design" : "designs"}.
+            {COVER_COUNT} new prints of original artwork.
           </Text>
           <Text type="supporting" textWrap="pretty">
             Shop by room:{" "}

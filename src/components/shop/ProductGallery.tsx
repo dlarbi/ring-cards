@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Button } from "@astryxdesign/core/Button";
@@ -11,8 +11,13 @@ import { Lightbox } from "@astryxdesign/core/Lightbox";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { ArrowsPointingOutIcon } from "@heroicons/react/20/solid";
 import { galleryItemsForPoster, galleryThumbLabel } from "@/data/gallery";
-import { framedAlt, type Poster } from "@/data/posters";
+import { framedAlt, type FrameId, type Poster } from "@/data/posters";
 import styles from "./shop.module.css";
+
+/** Hero shot for the selected frame: framed photo when framed, flat cover when unframed. */
+function shotKeyForFrame(frameId: FrameId): "framed" | "cover" {
+  return frameId === "framed" ? "framed" : "cover";
+}
 
 type ProductShot = {
   key: string;
@@ -76,18 +81,26 @@ function shotsForPoster(poster: Poster): ProductShot[] {
 
 /**
  * One photo at a time from the product's full image set.
+ * Default (and frame-chip) selection matches the advertised frame: framed shot for framed,
+ * cover for unframed. No “frame shown / your pick is unframed” caption.
  * The stage keeps the framed photo's shape, so the thumbnails stay put when the photo changes;
  * other shots are fitted inside it whole, never cropped or stretched.
  */
-export function ProductGallery({ poster }: { poster: Poster }) {
+export function ProductGallery({ poster, frameId }: { poster: Poster; frameId: FrameId }) {
   const shots = shotsForPoster(poster);
-  const [shotKey, setShotKey] = useState(shots[0]?.key ?? "framed");
+  const [shotKey, setShotKey] = useState(() => shotKeyForFrame(frameId));
   const [isLightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    setShotKey(shotKeyForFrame(frameId));
+  }, [frameId]);
+
   const shotIndex = Math.max(
     0,
     shots.findIndex(shot => shot.key === shotKey),
   );
   const shot = shots[shotIndex] ?? shots[0];
+  const leadKey = shotKeyForFrame(frameId);
 
   if (!shot) return null;
 
@@ -107,7 +120,7 @@ export function ProductGallery({ poster }: { poster: Poster }) {
             placeholder={shot.hasBlur ? "blur" : "empty"}
             quality={90}
             loading="eager"
-            fetchPriority={shot.key === "framed" ? "high" : "auto"}
+            fetchPriority={shot.key === leadKey ? "high" : "auto"}
             sizes="(min-width: 1080px) 560px, (min-width: 700px) 50vw, 100vw"
           />
         </AspectRatio>

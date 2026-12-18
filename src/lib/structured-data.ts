@@ -90,8 +90,8 @@ const upToDays = (maxDays: number) => ({
 });
 
 /**
- * Shipping as charged per destination: US A4 / 13 × 19 are $0; Canada and large sizes
- * use the catalog table. Each country gets its own OfferShippingDetails block.
+ * Shipping as charged per destination: only US A4 unframed is $0; Canada and other
+ * sizes/frames use the catalog table. Each country gets its own OfferShippingDetails block.
  */
 function shippingDetails(variant: Variant) {
   return COUNTRIES.map(country => ({
@@ -110,13 +110,27 @@ function shippingDetails(variant: Variant) {
   }));
 }
 
-/** Framed lead, flat cover, then any wall/mailer stills — same order as the product page and the feeds. */
+/** ProductGroup hero: framed lead, flat cover, then wall/mailer stills. */
 function productImages(poster: Poster): string[] {
   return [
     absoluteUrl(poster.framedImagePath),
     absoluteUrl(poster.imagePath),
     ...galleryItemsForPoster(poster.id).map(item => absoluteUrl(item.imagePath)),
   ];
+}
+
+/**
+ * Variant primary image must match the advertised frame (same rule as the Google feed):
+ * framed photo for framed SKUs, flat cover for unframed.
+ */
+function variantImages(poster: Poster, variant: Variant): string[] {
+  const framed = absoluteUrl(poster.framedImagePath);
+  const flat = absoluteUrl(poster.imagePath);
+  const gallery = galleryItemsForPoster(poster.id).map(item => absoluteUrl(item.imagePath));
+  if (variant.frameId === "framed") {
+    return [framed, flat, ...gallery];
+  }
+  return [flat, framed, ...gallery];
 }
 
 function variantProduct(poster: Poster, variant: Variant) {
@@ -126,7 +140,7 @@ function variantProduct(poster: Poster, variant: Variant) {
     sku: variantSku(poster, variant),
     name: `${poster.title} – ${variantLabel(variant)}`,
     description: poster.description,
-    image: productImages(poster),
+    image: variantImages(poster, variant),
     size: variantSize(variant),
     material: variantMaterial(variant),
     additionalProperty: { "@type": "PropertyValue", name: "Framing", value: `${frame.label} – ${frame.description}` },

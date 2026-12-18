@@ -50,7 +50,7 @@ export function Hero() {
             <Text as="div" type="label" weight="semibold" className={`${styles.kicker} ${styles.fadeUp}`}>
               <Thai>โปสเตอร์มวยไทย</Thai> ·{" "}
               <Text as="h1" type="inherit" id="hero-title" className={`${styles.tracked} ${styles.heroHeading}`}>
-                Vintage Muay Thai Posters
+                Vintage-Inspired Muay Thai Posters
               </Text>
             </Text>
             {/* The brand mark keeps its look; the line above is the page heading. */}

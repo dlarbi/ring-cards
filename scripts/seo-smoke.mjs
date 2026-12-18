@@ -27,8 +27,8 @@
  */
 
 const SITE_URL = "https://muaythairingcards.com";
-const HOME_TITLE = "Vintage Muay Thai Posters & Wall Art | Ring Cards";
-const POSTER_TITLE_SUFFIX = " – Vintage Muay Thai Poster | Ring Cards";
+const HOME_TITLE = "Vintage-Inspired Muay Thai Posters & Wall Art | Ring Cards";
+const POSTER_TITLE_SUFFIX = " – Vintage-Inspired Muay Thai Poster | Ring Cards";
 const SITE_TITLE_SUFFIX = " | Ring Cards";
 const RETURNS_URL = `${SITE_URL}/returns`;
 const PINTEREST_DOMAIN_VERIFY = "9974fd4ef0a0ed6f44087412990e898c";

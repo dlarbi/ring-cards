@@ -23,7 +23,7 @@ function metaDescription(poster: Poster): string {
 export async function generateMetadata({ params }: PageProps<"/poster/[slug]">): Promise<Metadata> {
   const poster = posterFor((await params).slug);
   if (!poster) return {};
-  const title = `${poster.title} – Vintage Muay Thai Poster`;
+  const title = `${poster.title} – Vintage-Inspired Muay Thai Poster`;
   const description = metaDescription(poster);
   return {
     title,
