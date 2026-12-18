@@ -402,6 +402,9 @@ function checkPosterData(path, url, page) {
       url: variant.offers.url,
       // Print-only: feeds, JSON-LD, and PDP Add to bag all use this (shipping is separate copy).
       price: variant.offers.price,
+      // Feed primary image follows the SKU frame; PDP JSON-LD may still lead framed.
+      framedImage,
+      flatImage: images[1],
     });
   }
 }
@@ -603,7 +606,10 @@ for (const [path, availability] of Object.entries(FEEDS)) {
     else if (field(item, "g:canonical_link") !== offer.posterUrl) problems.push(`${id}: canonical_link`);
     else if (field(item, "g:price") !== `${offer.price} USD`) problems.push(`${id}: price ${field(item, "g:price")}`);
     else if (field(item, "g:item_group_id") !== pathOf(offer.posterUrl).split("/")[2]) problems.push(`${id}: item_group_id`);
-    else if (field(item, "g:image_link") !== `${SITE_URL}/posters/framed/${field(item, "g:item_group_id")}.jpg`)
+    else if (
+      field(item, "g:image_link") !==
+      (id.endsWith("-framed") ? offer.framedImage : offer.flatImage)
+    )
       problems.push(`${id}: image_link ${field(item, "g:image_link")}`);
     else if (!imageUrls.includes(field(item, "g:additional_image_link")))
       problems.push(`${id}: additional_image_link ${field(item, "g:additional_image_link")}`);
