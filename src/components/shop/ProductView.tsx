@@ -180,7 +180,7 @@ export function ProductView({
                 <Button label="All cards" variant="ghost" size="sm" icon={<Icon icon={ArrowLeftIcon} />} href="/#cards" />
               </HStack>
               <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} columnGap={10} rowGap={6}>
-                <ProductGallery poster={poster} />
+                <ProductGallery poster={poster} frameId={frameId} />
 
                 <VStack gap={6} className={styles.stickyInfo}>
                   <VStack gap={2}>

@@ -14,10 +14,10 @@ export const SITE_LOGO = "/marketing/ring-cards-logo.jpg";
 /** Pinterest's website-claim code for this domain, issued in Pinterest's claim settings. Public, not a secret. */
 export const PINTEREST_DOMAIN_VERIFY = "9974fd4ef0a0ed6f44087412990e898c";
 
-export const HOME_TITLE = `Vintage Muay Thai Posters & Wall Art | ${SITE_NAME}`;
+export const HOME_TITLE = `Vintage-Inspired Muay Thai Posters & Wall Art | ${SITE_NAME}`;
 
 export const HOME_DESCRIPTION =
-  "Shop Golden Era-inspired Muay Thai fight posters and Thai boxing magazine art. Available framed or unframed, from A4 to 30 × 40 inches.";
+  "New prints of original vintage-inspired Muay Thai artwork. Framed or unframed, from A4 to 30 × 40 inches.";
 
 export type ShareImage = {
   /** Path under `public/`, so the URL never changes between builds. */
