@@ -307,10 +307,10 @@ function showsFrameMatchedHero(page, lead) {
       covers.every(image => /\balt=""/.test(image))
     );
   }
+  // Cover lead: cover has a real alt; framed alt text is absent (framed shot is thumbs-only with alt="").
   return (
     covers.some(image => !/\balt=""/.test(image)) &&
-    framed.length > 0 &&
-    framed.every(image => /\balt=""/.test(image))
+    !framed.some(image => !/\balt=""/.test(image))
   );
 }
 
