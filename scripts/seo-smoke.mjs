@@ -288,21 +288,38 @@ const logoUrls = new Set();
 const imageList = image => (Array.isArray(image) ? image : image ? [image] : []);
 
 /**
- * On a poster or variant page the framed photograph is the one product shot on show.
- * Other shots in the product image set sit behind thumbnails with empty alt text.
+ * Gallery hero matches the selected frame: framed photo for framed, flat cover for unframed.
+ * The other main shot sits behind thumbnails with empty alt text.
+ * `lead` is "framed" or "cover".
  */
-function showsFramedPhotoOnly(page) {
+function showsFrameMatchedHero(page, lead) {
   const coverUrl = imageList(ofType(page, "ProductGroup")[0]?.image)[1] ?? "";
   const coverName = coverUrl.split("/").pop()?.replace(/\.jpg$/, "");
   if (!coverName) return false;
+  if (!page.html.includes('aria-label="Product photos"')) return false;
   const images = page.html.match(/<img\b[^>]*>/g) ?? [];
+  const framed = images.filter(image => image.includes("poster in a black wood frame"));
   const covers = images.filter(image => image.includes(coverName));
+  if (lead === "framed") {
+    return (
+      framed.some(image => !/\balt=""/.test(image)) &&
+      covers.length > 0 &&
+      covers.every(image => /\balt=""/.test(image))
+    );
+  }
   return (
-    images.some(image => image.includes("poster in a black wood frame")) &&
-    page.html.includes('aria-label="Product photos"') &&
-    covers.length > 0 &&
-    covers.every(image => /\balt=""/.test(image))
+    covers.some(image => !/\balt=""/.test(image)) &&
+    framed.length > 0 &&
+    framed.every(image => /\balt=""/.test(image))
   );
+}
+
+/** Catalog variant URLs end in `-framed` or `-unframed`. */
+function frameIdFromVariantUrl(url) {
+  const path = pathOf(url);
+  if (/-framed$/.test(path)) return "framed";
+  if (/-unframed$/.test(path)) return "unframed";
+  return null;
 }
 
 function checkPosterData(path, url, page) {
@@ -320,18 +337,26 @@ function checkPosterData(path, url, page) {
     /^https:\/\/muaythairingcards\.com\/posters\/[\w-]+\.jpg$/.test(images[1] ?? ""),
     String(images[1]),
   );
-  check(`${path} shows the framed photo alone, with the rest of the image set behind thumbnails`, showsFramedPhotoOnly(page));
+  // Generic poster URL defaults to unframed, so the gallery leads with the flat cover.
+  check(
+    `${path} shows the cover alone for default unframed, with the rest of the image set behind thumbnails`,
+    showsFrameMatchedHero(page, "cover"),
+  );
   check(`${path} has variants`, variants.length > 0, `${variants.length} variants`);
   check(
     `${path} every variant has sku, name, image, size, price in USD and a landing URL`,
     variants.every(variant => {
       const variantImages = imageList(variant.image);
+      const frameId = frameIdFromVariantUrl(variant.offers?.url ?? "");
+      const leadImage = frameId === "framed" ? framedImage : images[1];
+      const secondImage = frameId === "framed" ? images[1] : framedImage;
       return (
         variant.sku &&
         variant.name &&
         variant.size &&
-        variantImages[0] === framedImage &&
-        variantImages[1] === images[1] &&
+        frameId &&
+        variantImages[0] === leadImage &&
+        variantImages[1] === secondImage &&
         Number(variant.offers?.price) > 0 &&
         variant.offers?.priceCurrency === "USD" &&
         variant.offers?.url?.startsWith(`${url}/`)
@@ -396,20 +421,22 @@ function checkPosterData(path, url, page) {
     `${breadcrumb.length} items`,
   );
   for (const variant of variants) {
+    const frameId = frameIdFromVariantUrl(variant.offers.url);
     variantOffers.push({
       posterUrl: url,
       sku: variant.sku,
       url: variant.offers.url,
       // Print-only: feeds, JSON-LD, and PDP Add to bag all use this (shipping is separate copy).
       price: variant.offers.price,
-      // Feed primary image follows the SKU frame; PDP JSON-LD may still lead framed.
+      // Gallery + variant JSON-LD lead with the SKU frame (cover for unframed, framed photo for framed).
+      frameId,
       framedImage,
       flatImage: images[1],
     });
   }
 }
 
-/** A variant landing page: loads, points its canonical at the poster page, shows the print price on Add to bag and shows the framed photo alone. */
+/** Variant landing: loads, canonical to poster, print price on Add to bag, gallery hero matches frame. */
 async function checkVariantPage(offer) {
   const path = pathOf(offer.url);
   const response = await load(path);
@@ -420,7 +447,10 @@ async function checkVariantPage(offer) {
   if (!offer.price || !page.html.includes(`Add to bag · $${offer.price}<`)) {
     return `${path} does not show print price $${offer.price ?? "?"}`;
   }
-  if (!showsFramedPhotoOnly(page)) return `${path} does not show the framed photo alone, with the rest of the image set behind thumbnails`;
+  const lead = offer.frameId === "framed" ? "framed" : "cover";
+  if (!showsFrameMatchedHero(page, lead)) {
+    return `${path} does not show the ${lead === "framed" ? "framed photo" : "cover"} alone for ${offer.frameId}, with the rest of the image set behind thumbnails`;
+  }
   const own = ofType(page, "ProductGroup")[0]?.hasVariant?.find(variant => variant.offers?.url === offer.url);
   if (own?.offers?.price !== offer.price) return `${path} markup price is ${own?.offers?.price}, expected ${offer.price}`;
   return null;
@@ -510,7 +540,7 @@ check(
   !variantOffers.some(offer => pageUrls.includes(offer.url)),
 );
 check(
-  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the print price on Add to bag and show the framed photo alone`,
+  `${checkedOffers.length} of ${variantOffers.length} variant pages load, canonical to their poster, show the print price on Add to bag and show the frame-matched gallery hero`,
   checkedOffers.length > 0 && variantProblems.length === 0,
   variantProblems.slice(0, 5).join("; "),
 );
