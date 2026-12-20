@@ -1,7 +1,6 @@
 import type { StaticImageData } from "next/image";
 
 import rungritThongnoi from "../../public/posters/01-boxing-1974.jpg";
-import kickline91 from "../../public/posters/15-kickline-91.jpg";
 import phetsakJo from "../../public/posters/02-phetsak-jo-1986.jpg";
 import sixFour from "../../public/posters/04-six-four-1993.jpg";
 import saengsakJaoruean from "../../public/posters/03-saengsak-jaoruean-1993.jpg";
@@ -19,7 +18,6 @@ import champ23 from "../../public/posters/11-champ-23.jpg";
 import muayThai158 from "../../public/posters/10-muay-thai-158.jpg";
 import phapMuay32 from "../../public/posters/13-phap-muay-32.jpg";
 import boxing1974Framed from "../../public/posters/framed/boxing-1974.jpg";
-import kickline91Framed from "../../public/posters/framed/kickline-91.jpg";
 import phetsakJoFramed from "../../public/posters/framed/phetsak-jo-1986.jpg";
 import sixFourFramed from "../../public/posters/framed/six-four-1993.jpg";
 import saengsakJaorueanFramed from "../../public/posters/framed/saengsak-jaoruean-1993.jpg";
@@ -176,26 +174,8 @@ export const POSTERS: readonly Poster[] = [
     alt: "Original vintage-inspired fight-magazine artwork: two fighters in red and yellow trunks in front of the ring ropes, with four more fighters' portraits around them.",
   },
   {
-    id: "kickline-91",
-    number: "No. 02",
-    series: "Magazine cover",
-    title: "Kickline 91",
-    thai: "พ.ศ. 2534",
-    place: "Thailand",
-    date: "1991",
-    blurb:
-      "Original vintage-inspired artwork styled as a 1991 fight-magazine cover: a fighter in red trunks lands a high roundhouse kick on an opponent in blue trunks between the ropes.",
-    description:
-      "Vintage-inspired artwork in the look of an early-1990s fight weekly: a high kick lands in the ring on a 1991 cover, red trunks against blue. Order from A4 to 30 × 40″, framed in black wood or unframed; the kick exchange suits a home gym or studio wall beside the heavy bag.",
-    image: kickline91,
-    imagePath: "/posters/15-kickline-91.jpg",
-    framedImage: kickline91Framed,
-    framedImagePath: "/posters/framed/kickline-91.jpg",
-    alt: "Original vintage-inspired fight-magazine artwork of a high roundhouse kick between two fighters in red and blue trunks.",
-  },
-  {
     id: "phetsak-jo-1986",
-    number: "No. 03",
+    number: "No. 02",
     series: "Magazine cover",
     title: "Phetsak vs Jo Muangchon",
     thai: "พ.ศ. 2529",
@@ -214,7 +194,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "six-four-1993",
-    number: "No. 04",
+    number: "No. 03",
     series: "Magazine cover",
     title: "Six Champions, Four Legends",
     thai: "พ.ศ. 2536",
@@ -232,7 +212,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "saengsak-jaoruean-1993",
-    number: "No. 05",
+    number: "No. 04",
     series: "Magazine cover",
     title: "Saengsak vs Jaoruean",
     thai: "พ.ศ. 2536",
@@ -251,7 +231,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "fighter-195",
-    number: "No. 06",
+    number: "No. 05",
     series: "Magazine cover",
     title: "Saranyod vs Saransak",
     thai: "ศุกร์ 25 พ.ย.",
@@ -270,7 +250,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "kickwave-91",
-    number: "No. 07",
+    number: "No. 06",
     series: "Magazine cover",
     title: "Petchudon Victory",
     thai: "ฉบับที่ 27",
@@ -289,7 +269,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "samson-roi-et",
-    number: "No. 08",
+    number: "No. 07",
     series: "Magazine cover",
     title: "Samson Roi Et",
     thai: "ฉบับที่ 619",
@@ -308,7 +288,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "dual-fighters",
-    number: "No. 09",
+    number: "No. 08",
     series: "Magazine cover",
     title: "Main Event",
     thai: "คู่เอก",
@@ -327,7 +307,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "sangmanee-phetsuphan",
-    number: "No. 10",
+    number: "No. 09",
     series: "Magazine cover",
     title: "Sangmanee vs Phetsuphan",
     thai: "ฉบับที่ 137",
@@ -346,7 +326,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "champion-green",
-    number: "No. 11",
+    number: "No. 10",
     series: "Magazine cover",
     title: "The Champion",
     thai: "ยอดมวย",
@@ -364,7 +344,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "ring-shot-94",
-    number: "No. 12",
+    number: "No. 11",
     series: "Magazine cover",
     title: "Isan High Kick",
     thai: "ฉบับที่ 12",
@@ -379,11 +359,10 @@ export const POSTERS: readonly Poster[] = [
     framedImage: ringShot94Framed,
     framedImagePath: "/posters/framed/ring-shot-94.jpg",
     alt: "Original vintage-inspired fight-magazine artwork of a high roundhouse kick in the ring with a Thai headline below.",
-    onHero: false,
   },
   {
     id: "champ-muay-162",
-    number: "No. 13",
+    number: "No. 12",
     series: "Magazine cover",
     title: "Camp & Champion",
     thai: "ฉบับที่ 162",
@@ -401,7 +380,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "yod-muay-186",
-    number: "No. 14",
+    number: "No. 13",
     series: "Magazine cover",
     title: "Knee & Camp",
     thai: "ฉบับที่ 186",
@@ -420,7 +399,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "muay-thai-28",
-    number: "No. 15",
+    number: "No. 14",
     series: "Magazine cover",
     title: "Training Portrait",
     thai: "ฉบับที่ 28",
@@ -439,7 +418,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "champ-23",
-    number: "No. 16",
+    number: "No. 15",
     series: "Magazine cover",
     title: "Belt & Exchange",
     thai: "ฉบับที่ 23",
@@ -458,7 +437,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "muay-thai-158",
-    number: "No. 17",
+    number: "No. 16",
     series: "Magazine cover",
     title: "Green Belt Champion",
     thai: "ฉบับที่ 158",
@@ -477,7 +456,7 @@ export const POSTERS: readonly Poster[] = [
   },
   {
     id: "phap-muay-32",
-    number: "No. 18",
+    number: "No. 17",
     series: "Magazine cover",
     title: "Champions & Trophy",
     thai: "ฉบับที่ 32",

@@ -46,7 +46,7 @@ function priceOrder(lines, { country = "US", discount = 0 } = {}) {
   return { subtotal, discount, shipping, total: merchandise + shipping };
 }
 
-const collectionPosters = ["boxing-1974", "kickline-91", "six-four-1993"];
+const collectionPosters = ["boxing-1974", "ring-shot-94", "six-four-1993"];
 const collectionList = 23.99 * 3;
 const collectionTarget = 56;
 const collectionDiscount = Number((collectionList - collectionTarget).toFixed(2));

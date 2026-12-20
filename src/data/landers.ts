@@ -70,7 +70,7 @@ const SIZE: SizeId = "s13x19";
 export const LANDER_CATALOG_POSTER_IDS: readonly string[] = POSTERS.map(poster => poster.id);
 
 /** Default three-print set when the shopper has not changed the picks. */
-export const COLLECTION_POSTER_IDS = ["boxing-1974", "kickline-91", "six-four-1993"] as const;
+export const COLLECTION_POSTER_IDS = ["boxing-1974", "ring-shot-94", "six-four-1993"] as const;
 
 export const COLLECTION_PICK_COUNT = COLLECTION_POSTER_IDS.length;
 
@@ -175,7 +175,7 @@ export const LANDERS: readonly LanderConfig[] = [
     finishId: "premium",
     frameId: "framed",
     posterIds: LANDER_CATALOG_POSTER_IDS,
-    defaultPosterId: "kickline-91",
+    defaultPosterId: "ring-shot-94",
     targetPrice: premiumFramed,
     listPrice: premiumFramed,
     discountCents: 0,
