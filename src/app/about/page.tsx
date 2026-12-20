@@ -12,8 +12,7 @@ import {
   INSTAGRAM_HANDLE,
   SHOP_LOCATION,
 } from "@/data/contact";
-import { DELIVERY_MAX_DAYS, RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
-import { POSTERS } from "@/data/posters";
+import { RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
 import { SITE_NAME, pageMetadata } from "@/data/site";
 import { aboutJsonLd } from "@/lib/structured-data";
 
@@ -49,8 +48,8 @@ export default function AboutPage() {
               What we sell
             </Heading>
             <Text as="p" display="block" textWrap="pretty">
-              {POSTERS.length} covers, each an original design. Prints are new. Sizes run from A4 to 30 × 40 inches,
-              framed in black wood or unframed. Unframed prints ship rolled in a tube.
+              Each cover is an original design. Prints are new. Sizes run from A4 to 30 × 40 inches, framed in black
+              wood or unframed.
             </Text>
             <Text as="p" display="block" textWrap="pretty">
               Browse the{" "}
@@ -74,7 +73,7 @@ export default function AboutPage() {
               prints are made in Ann Arbor on our own high-dpi large-format printing equipment.
             </Text>
             <Text as="p" display="block" textWrap="pretty">
-              We ship to the United States and Canada. Orders arrive within {DELIVERY_MAX_DAYS} days of ordering.{" "}
+              We ship to the United States and Canada.{" "}
               <Link href={RETURNS_PATH} hasUnderline>
                 {RETURNS_TITLE}
               </Link>
