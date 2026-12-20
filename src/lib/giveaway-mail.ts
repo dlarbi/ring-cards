@@ -1,26 +1,6 @@
-import nodemailer from "nodemailer";
 import { CONTACT_EMAIL } from "@/data/checkout";
 import type { StoredGiveawayEntry } from "@/lib/giveaway-entries";
-
-type SmtpConfig = {
-  host: string;
-  port: number;
-  user: string;
-  pass: string;
-  from: string;
-};
-
-function readSmtpConfig(): SmtpConfig | null {
-  const host = process.env.GIVEAWAY_SMTP_HOST?.trim() ?? "";
-  const portRaw = process.env.GIVEAWAY_SMTP_PORT?.trim() ?? "";
-  const user = process.env.GIVEAWAY_SMTP_USER?.trim() ?? "";
-  const pass = process.env.GIVEAWAY_SMTP_PASS?.trim() ?? "";
-  const from = process.env.GIVEAWAY_MAIL_FROM?.trim() ?? "";
-  if (!host || !portRaw || !user || !pass || !from) return null;
-  const port = Number(portRaw);
-  if (!Number.isFinite(port) || port <= 0) return null;
-  return { host, port, user, pass, from };
-}
+import { readSmtpConfig, smtpTransport } from "@/lib/smtp";
 
 function confirmationBody(): string {
   return [
@@ -47,14 +27,7 @@ export async function sendGiveawayConfirmation(entry: StoredGiveawayEntry): Prom
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.port === 465,
-      auth: { user: smtp.user, pass: smtp.pass },
-    });
-
-    await transporter.sendMail({
+    await smtpTransport(smtp).sendMail({
       from: smtp.from,
       to: entry.email,
       subject: "You are entered: Ring Cards giveaway",

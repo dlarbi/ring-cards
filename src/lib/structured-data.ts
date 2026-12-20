@@ -16,6 +16,13 @@ import {
 import { LANDERS, landerPath } from "@/data/landers";
 import { productOfferCards, PRODUCTS_PATH } from "@/data/products";
 import { frameFor, posterPath, type Poster } from "@/data/posters";
+import {
+  ABOUT_PATH,
+  CONTACT_PATH,
+  SHOP_CITY,
+  SHOP_COUNTRY,
+  SHOP_REGION_CODE,
+} from "@/data/contact";
 import { SITE_ALTERNATE_NAME, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/data/site";
 import {
   VARIANTS,
@@ -64,6 +71,12 @@ export function siteJsonLd() {
         url: SITE_URL,
         logo: absoluteUrl(SITE_LOGO),
         email: CONTACT_EMAIL,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: SHOP_CITY,
+          addressRegion: SHOP_REGION_CODE,
+          addressCountry: SHOP_COUNTRY,
+        },
         hasMerchantReturnPolicy: returnPolicy(),
       },
       {
@@ -406,6 +419,56 @@ export function posterJsonLd(poster: Poster) {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
           { "@type": "ListItem", position: 2, name: poster.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function aboutJsonLd() {
+  const url = absoluteUrl(ABOUT_PATH);
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": url,
+        name: "About Ring Cards",
+        description:
+          "Ring Cards is a print shop in Ann Arbor, Michigan. New prints of original vintage-inspired Muay Thai artwork, printed to order.",
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "About", item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function contactJsonLd() {
+  const url = absoluteUrl(CONTACT_PATH);
+  return {
+    "@context": SCHEMA,
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": url,
+        name: "Contact Ring Cards",
+        description:
+          "Contact Ring Cards in Ann Arbor, Michigan. Send a message or write to the shop email. We reply within 1 business day.",
+        url,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Contact", item: url },
         ],
       },
     ],
