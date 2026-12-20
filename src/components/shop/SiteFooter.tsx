@@ -8,7 +8,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { CONTACT_EMAIL } from "@/data/checkout";
 import { ABOUT_PATH, CONTACT_PATH, INSTAGRAM_HANDLE, SHOP_LOCATION } from "@/data/contact";
-import { DELIVERY_MAX_DAYS, RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
+import { RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
@@ -62,10 +62,10 @@ export function SiteFooter() {
           </Text>
 
           <Text type="supporting" color="secondary">
-            Printed to order and shipped rolled · prices in USD · Apple Pay
+            Printed to order · prices in USD · Apple Pay
           </Text>
           <Text type="supporting" color="secondary">
-            Shipping: United States and Canada only. Orders arrive within {DELIVERY_MAX_DAYS} days of ordering.
+            Shipping: United States and Canada only.
           </Text>
           <Text type="supporting" color="secondary">
             <Link href={RETURNS_PATH} hasUnderline color="secondary" type="supporting">
