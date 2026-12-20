@@ -14,8 +14,6 @@ import {
 } from "./posters";
 import { migrateSizeId } from "./legacy";
 import { bagMatchesCollectionLander, offerLineFingerprint, type OfferCampaignId, type OfferClaim } from "./offers";
-import { DELIVERY_MAX_DAYS } from "./policies";
-
 export const MAX_QUANTITY = 10;
 
 export type BagLine = {
@@ -39,7 +37,7 @@ export const SHIPPING_METHODS: readonly ShippingMethod[] = [
   {
     id: "standard",
     label: "Standard",
-    description: `Tracked · US & Canada only · arrives within ${DELIVERY_MAX_DAYS} days`,
+    description: "Tracked · US & Canada only",
   },
 ];
 

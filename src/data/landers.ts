@@ -120,7 +120,7 @@ export const LANDERS: readonly LanderConfig[] = [
     metaDescription: `13 × 19″ Classic unframed Ring Cards print for ${formatPrice(classicUnframed)} plus shipping. Original vintage-inspired Muay Thai artwork.`,
     kicker: "Offer · Entry print",
     headline: "13 × 19″ Classic, unframed",
-    subhead: "One cover on heavyweight matte stock. Rolled in a tube. Shipping added at checkout.",
+    subhead: "One cover on heavyweight matte stock. Shipping added at checkout.",
     cta: `Add to bag · ${formatPrice(classicUnframed)}`,
     sizeId: SIZE,
     finishId: "classic",
@@ -131,7 +131,7 @@ export const LANDERS: readonly LanderConfig[] = [
     listPrice: classicUnframed,
     discountCents: 0,
     shippingBlurb: `US and Canada add ${formatPrice(shipUnframed)} shipping per print at checkout.`,
-    includes: ["13 × 19″ print", "Classic matte stock", "Shipped rolled in a tube"],
+    includes: ["13 × 19″ print", "Classic matte stock"],
   },
   {
     slug: "13x19-classic-wall-mount",
@@ -205,7 +205,7 @@ export const LANDERS: readonly LanderConfig[] = [
     shippingBlurb: `US and Canada add ${formatPrice(shipUnframed)} shipping per print at checkout.`,
     includes: [
       "Three 13 × 19″ Classic prints",
-      "Unframed, rolled in tubes",
+      "Unframed",
       `Set price $${collectionTarget} (save $${(collectionDiscountCents / 100).toFixed(2)})`,
     ],
   },

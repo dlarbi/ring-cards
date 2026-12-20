@@ -1,5 +1,3 @@
-import { DELIVERY_MAX_DAYS } from "./policies";
-
 export type JournalLink = { href: string; label: string };
 
 /** One paragraph: plain text, or text and links in reading order. */
@@ -123,7 +121,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
     title: "Framed or Unframed Muay Thai Posters",
     h1: "Framed or unframed",
     description:
-      "What you get when you order a print in the black wood frame, what you get when you order it rolled in a tube, and how shipping is priced.",
+      "What you get when you order a print in the black wood frame, what you get when you order it unframed, and how shipping is priced.",
     datePublished: "2026-12-01",
     indexPosterId: "phetsak-jo-1986",
     lead: { kind: "gallery", galleryId: "six-four-1993-wall" },
@@ -132,7 +130,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "What we send",
         paragraphs: [
           "Every cover is original vintage-inspired artwork, printed to order. On the product page you choose between two papers: Classic, a heavyweight matte poster stock, and Premium Matte, a museum-weight matte that is heavier and smoother.",
-          "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed.",
+          "A framed print comes in a black wood frame, ready to hang, and ships boxed.",
           ["There are photos of framed prints on a wall in the ", GALLERY, "."],
         ],
       },
@@ -151,7 +149,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Shipping",
         paragraphs: [
           [
-            `A4 unframed ships free in the United States. Framed prints, 13 × 19″, and larger sizes use the size-based rate (framed and unframed differ). We ship to the United States and Canada, and orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. Our 30-day return policy is on the `,
+            "A4 unframed ships free in the United States. Framed prints, 13 × 19″, and larger sizes use the size-based rate (framed and unframed differ). We ship to the United States and Canada. Our 30-day return policy is on the ",
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],
@@ -295,7 +293,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Frame",
         paragraphs: [
           [
-            "An unframed print ships rolled in a tube. A framed print comes in a black wood frame, ready to hang, and ships boxed. A4 unframed ships free in the US; framed prints and larger sizes use the size-based rate. The ",
+            "A framed print comes in a black wood frame, ready to hang, and ships boxed. A4 unframed ships free in the US; framed prints and larger sizes use the size-based rate. The ",
             { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed guide" },
             " covers when each option makes sense, and the ",
             { href: "/collections/framed-muay-thai-posters", label: "framed posters" },
@@ -307,12 +305,6 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
         heading: "Shipping country",
         paragraphs: [
           "We ship to the United States and Canada only. If your address is outside those two countries, we cannot take the order. Confirm the country at checkout before you pay.",
-        ],
-      },
-      {
-        heading: "Delivery time",
-        paragraphs: [
-          `Orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. That window covers making the print and transit together. If you need a gift for a fixed date, order at least ${DELIVERY_MAX_DAYS} days ahead.`,
         ],
       },
       {
@@ -363,7 +355,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       {
         heading: "What a new print is",
         paragraphs: [
-          "A Ring Cards print is a fresh sheet made when you order. You choose the size, the paper, and whether it ships framed or rolled. The artwork is ours: fighters, city or country lines, and date or issue marks laid out like a cover, not a scan of someone else's magazine.",
+          "A Ring Cards print is a fresh sheet made when you order. You choose the size, the paper, and whether it ships framed or unframed. The artwork is ours: fighters, city or country lines, and date or issue marks laid out like a cover, not a scan of someone else's magazine.",
           [
             "The ",
             { href: "/journal/thai-fight-magazine-cover-look", label: "cover look article" },
@@ -380,7 +372,7 @@ export const JOURNAL_ARTICLES: readonly JournalArticle[] = [
       {
         heading: "How to choose",
         paragraphs: [
-          "Buy a new print when you want a cover-style piece sized for a desk, sofa wall, or gym, with a clear frame or tube option and a return window. Buy an original magazine when you want the period object for a collection, and you are ready to judge condition yourself.",
+          "Buy a new print when you want a cover-style piece sized for a desk, sofa wall, or gym, with a framed or unframed option and a return window. Buy an original magazine when you want the period object for a collection, and you are ready to judge condition yourself.",
           [
             "If a new print is what you want, start with the ",
             { href: "/#cards", label: "catalog" },

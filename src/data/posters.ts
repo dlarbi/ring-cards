@@ -82,7 +82,7 @@ export type FrameOption = {
 
 /** PDP, feeds, and variant URLs: black wood frame or rolled print only. */
 export const CATALOG_FRAMES: readonly FrameOption[] = [
-  { id: "unframed", label: "Unframed", description: "Rolled in a tube" },
+  { id: "unframed", label: "Unframed", description: "Unframed print" },
   { id: "framed", label: "Framed", description: "Black wood frame, ready to hang" },
 ];
 
@@ -241,7 +241,7 @@ export const POSTERS: readonly Poster[] = [
     blurb:
       "Original vintage-inspired artwork styled as issue 416: Saengsak and Jaoruean as a bantamweight title bout, Sunday 15 August 2536 (1993), with five more fighters along the bottom.",
     description:
-      "Vintage-inspired artwork styled after early-1990s Thai fight weeklies: Saengsak and Jaoruean face off on a pink ground with a golden Buddha between them and five more fighters along the bottom. Choose A4 to 30 × 40″, framed or rolled; the bold colour reads well on a living-room or studio wall.",
+      "Vintage-inspired artwork styled after early-1990s Thai fight weeklies: Saengsak and Jaoruean face off on a pink ground with a golden Buddha between them and five more fighters along the bottom. Choose A4 to 30 × 40″, framed or unframed; the bold colour reads well on a living-room or studio wall.",
     image: saengsakJaoruean,
     imagePath: "/posters/03-saengsak-jaoruean-1993.jpg",
     framedImage: saengsakJaorueanFramed,
@@ -317,7 +317,7 @@ export const POSTERS: readonly Poster[] = [
     blurb:
       "Original vintage-inspired artwork framed as a fight-magazine main-event cover with two fighters in yellow and purple trunks against orange, green and Thai-flag colour blocks.",
     description:
-      "Vintage-inspired main-event cover art with two fighters in yellow and purple trunks set against orange, green, and Thai-flag colour blocks. Sized from A4 to 30 × 40″, framed in black wood or shipped rolled; the graphic layout fits a bold accent wall in a home gym.",
+      "Vintage-inspired main-event cover art with two fighters in yellow and purple trunks set against orange, green, and Thai-flag colour blocks. Sized from A4 to 30 × 40″, framed in black wood or unframed; the graphic layout fits a bold accent wall in a home gym.",
     image: dualFighters,
     imagePath: "/posters/06-dual-fighters-orange-green.jpg",
     framedImage: dualFightersFramed,
@@ -373,7 +373,7 @@ export const POSTERS: readonly Poster[] = [
     blurb:
       "Original vintage-inspired artwork styled as issue 12: a high roundhouse kick lands in the ring, with an Isan headline across the lower third.",
     description:
-      "Vintage-inspired artwork laid out like a 1994 fight monthly: a high kick between the ropes on issue 12, with an Isan headline below. Sized from A4 to 30 × 40″, framed in black wood or shipped rolled; the kick exchange suits a home gym or studio wall beside the heavy bag.",
+      "Vintage-inspired artwork laid out like a 1994 fight monthly: a high kick between the ropes on issue 12, with an Isan headline below. Sized from A4 to 30 × 40″, framed in black wood or unframed; the kick exchange suits a home gym or studio wall beside the heavy bag.",
     image: ringShot94,
     imagePath: "/posters/16-ring-shot-94.jpg",
     framedImage: ringShot94Framed,
@@ -467,7 +467,7 @@ export const POSTERS: readonly Poster[] = [
     blurb:
       "Original vintage-inspired artwork styled as issue 158: a belted fighter in green shorts and black gloves, a roundhouse kick inset, and a circular portrait on a field of green and yellow.",
     description:
-      "Vintage-inspired artwork built around a single champion in green shorts with a gold belt, plus a ring kick inset and a small headshot on issue 158. Choose A4 to 30 × 40″, framed or rolled; the green ground reads cleanly on a narrow wall beside equipment.",
+      "Vintage-inspired artwork built around a single champion in green shorts with a gold belt, plus a ring kick inset and a small headshot on issue 158. Choose A4 to 30 × 40″, framed or unframed; the green ground reads cleanly on a narrow wall beside equipment.",
     image: muayThai158,
     imagePath: "/posters/10-muay-thai-158.jpg",
     framedImage: muayThai158Framed,
@@ -486,7 +486,7 @@ export const POSTERS: readonly Poster[] = [
     blurb:
       "Original vintage-inspired artwork styled as issue 32: two fighters in red and green trunks pose inside the ropes on either side of a tall gold trophy, with wooden gym walls behind them.",
     description:
-      "Vintage-inspired cover art with two champions flanking a ribboned gold trophy between the ropes on issue 32, red gloves on one side and blue on the other. Sized from A4 to 30 × 40″, framed in black wood or shipped rolled; the symmetrical layout suits a centered living-room or gym entry wall.",
+      "Vintage-inspired cover art with two champions flanking a ribboned gold trophy between the ropes on issue 32, red gloves on one side and blue on the other. Sized from A4 to 30 × 40″, framed in black wood or unframed; the symmetrical layout suits a centered living-room or gym entry wall.",
     image: phapMuay32,
     imagePath: "/posters/13-phap-muay-32.jpg",
     framedImage: phapMuay32Framed,
