@@ -31,6 +31,17 @@ const nextConfig: NextConfig = {
         destination: "/collections/muay-thai-gifts",
         permanent: true,
       },
+      // Retired Kickline 91: keep old PDP and variant URLs working.
+      {
+        source: "/poster/kickline-91",
+        destination: "/poster/ring-shot-94",
+        permanent: true,
+      },
+      {
+        source: "/poster/kickline-91/:variant",
+        destination: "/poster/ring-shot-94/:variant",
+        permanent: true,
+      },
       // Retired A3 variants → live 13 × 19 (s13x19) equivalents.
       {
         source: "/poster/:slug/a3-:finish-:frame",

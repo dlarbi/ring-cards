@@ -687,6 +687,22 @@ if (!isSampled) {
       `${response.status} ${location}`,
     );
   }
+  for (const [path, expected] of [
+    ["/poster/kickline-91", "/poster/ring-shot-94"],
+    ["/poster/kickline-91/a4-classic-unframed", "/poster/ring-shot-94/a4-classic-unframed"],
+    ["/poster/kickline-91/a3-classic-unframed", "/poster/ring-shot-94/a3-classic-unframed"],
+  ]) {
+    const response = await get(path);
+    const location = response.headers.get("location") ?? "";
+    const locationPath = withoutTrailingSlash(
+      location.startsWith("http") ? pathOf(location) : location,
+    );
+    check(
+      `${path} permanently redirects to Isan High Kick`,
+      [301, 308].includes(response.status) && locationPath === expected,
+      `${response.status} ${location}`,
+    );
+  }
 }
 
 // Checkout stays out of the index
@@ -836,7 +852,7 @@ for (const path of PHASE4_PATHS) {
       check(`${path} ItemList has four covers`, Number(itemList?.numberOfItems) === 4, String(itemList?.numberOfItems));
     }
     if (path === "/collections/muay-thai-home-gym-posters") {
-      check(`${path} ItemList has eight covers`, Number(itemList?.numberOfItems) === 8, String(itemList?.numberOfItems));
+      check(`${path} ItemList has seven covers`, Number(itemList?.numberOfItems) === 7, String(itemList?.numberOfItems));
     }
   }
 }

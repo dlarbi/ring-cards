@@ -48,7 +48,7 @@ function isFreeUsShipping(sizeId, frameId = "unframed") {
   return sizeId === "a4" && shippingFrameKey(frameId) === "unframed";
 }
 
-const COLLECTION = ["boxing-1974", "kickline-91", "six-four-1993"];
+const COLLECTION = ["boxing-1974", "ring-shot-94", "six-four-1993"];
 const COLLECTION_DISCOUNT_CENTS = Math.round((23.99 * 3 - 56) * 100);
 
 function priceFor(sizeId, finishId, frameId) {
@@ -161,7 +161,7 @@ const cases = [
   },
   {
     name: "B /offers/13x19-premium-framed",
-    lines: [{ posterId: "kickline-91", sizeId: "s13x19", finishId: "premium", frameId: "framed", quantity: 1 }],
+    lines: [{ posterId: "ring-shot-94", sizeId: "s13x19", finishId: "premium", frameId: "framed", quantity: 1 }],
     offer: null,
     expectCents: 8299, // 59.99 + 23 ship
   },

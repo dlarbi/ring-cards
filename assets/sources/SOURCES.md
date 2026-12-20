@@ -1,6 +1,6 @@
 # Cover sources
 
-The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/`, `media/new-covers/`, `media/new-covers-2026-12-03/`, `media/kickline-91/`, `media/samson-roi-et/`, and `media/sangmanee-phetsuphan/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Covers with `onHero: false` are catalog/PDP only — omitted from the home splash wall (`HERO_POSTERS`). Covers 08–13 are copied unchanged from `media/new-covers/`; covers 14 and 16 and their framed product photos are copied unchanged from `media/new-covers-2026-12-03/` into `public/posters/` and `public/posters/framed/` for the PDP and feeds. Cover 15 (`kickline-91`) reclaims the retired Knee Strike / `ring-hit-94` file slot; `/poster/ring-hit-94` still permanently redirects to the gifts collection. The Kickline, Samson Roi Et, and Sangmanee vs Phetsuphan covers are copied unchanged from their store folders; their framed product photos are composited into the same lifestyle frame used for covers 14 and 16.
+The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/`, `media/new-covers/`, `media/new-covers-2026-12-03/`, `media/kickline-91/`, `media/samson-roi-et/`, and `media/sangmanee-phetsuphan/` in the project store) and live in `public/posters/`. To change the catalog, replace the files there and update `src/data/posters.ts`. Covers with `onHero: false` are catalog/PDP only — omitted from the home splash wall (`HERO_POSTERS`). Covers 08–13 are copied unchanged from `media/new-covers/`; covers 14 and 16 and their framed product photos are copied unchanged from `media/new-covers-2026-12-03/` into `public/posters/` and `public/posters/framed/` for the PDP and feeds. `/poster/ring-hit-94` still permanently redirects to the gifts collection. Kickline 91 is retired from the catalog; `/poster/kickline-91` and its variant URLs permanently redirect to Isan High Kick (`/poster/ring-shot-94`). The leftover Kickline image files stay in `public/posters/` so old image URLs keep working. The Samson Roi Et and Sangmanee vs Phetsuphan covers are copied unchanged from their store folders; their framed product photos are composited into the same lifestyle frame used for covers 14 and 16.
 
 | File | Product | Page | Pixels |
 | --- | --- | --- | --- |
@@ -18,7 +18,6 @@ The covers are supplied as finished artwork (Dean, `media/dean-covers-v3/`, `med
 | `12-muay-thai-28.jpg` | Training Portrait | `/poster/muay-thai-28` | 1086 × 1448 |
 | `13-phap-muay-32.jpg` | Champions & Trophy | `/poster/phap-muay-32` | 1086 × 1448 |
 | `14-kickwave-91.jpg` | Petchudon Victory | `/poster/kickwave-91` | 1086 × 1448 |
-| `15-kickline-91.jpg` | Kickline 91 | `/poster/kickline-91` | 1086 × 1448 |
 | `16-ring-shot-94.jpg` | Isan High Kick | `/poster/ring-shot-94` | 1084 × 1451 |
 | `17-samson-roi-et.jpg` | Samson Roi Et | `/poster/samson-roi-et` | 1062 × 1480 |
 | `18-sangmanee-phetsuphan.jpg` | Sangmanee vs Phetsuphan | `/poster/sangmanee-phetsuphan` | 1122 × 1402 |
