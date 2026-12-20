@@ -18,7 +18,6 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { ArrowLeftIcon } from "@heroicons/react/20/solid";
 import { catalogShipping, isFreeUsShipping } from "@/data/checkout";
-import { DELIVERY_MAX_DAYS, HANDLING_MAX_DAYS, TRANSIT_MAX_DAYS } from "@/data/policies";
 import {
   DEFAULT_FINISH,
   DEFAULT_FRAME,
@@ -270,7 +269,7 @@ export function ProductView({
                       {isFreeUsShip ? "Free US shipping. " : "Plus shipping. "}
                       {frameId === "framed"
                         ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
-                        : "Printed to order on heavyweight matte stock and shipped rolled."}
+                        : "Printed to order on heavyweight matte stock."}
                     </Text>
                   </VStack>
 
@@ -304,19 +303,14 @@ export function ProductView({
                       }>
                       <VStack gap={2}>
                         <Text textWrap="pretty">
-                          Printed edge to edge on heavyweight matte stock. Unframed prints ship rolled in a tube;
-                          framed prints come in a black wood frame and ship boxed. A4 unframed ships free in the
-                          United States. Framed prints, 13 × 19″, and larger sizes use the size-based rates shown at
-                          checkout (from {formatPrice(catalogShipping("s13x19", "unframed"))} up to{" "}
+                          Printed edge to edge on heavyweight matte stock. Framed prints come in a black wood frame
+                          and ship boxed. A4 unframed ships free in the United States. Framed prints, 13 × 19″, and
+                          larger sizes use the size-based rates shown at checkout (from{" "}
+                          {formatPrice(catalogShipping("s13x19", "unframed"))} up to{" "}
                           {formatPrice(catalogShipping("s30x40", "framed"))}).
                         </Text>
                         <Text color="secondary">
-                          Standard tracked shipping · United States and Canada only · delivered within{" "}
-                          {DELIVERY_MAX_DAYS} days of ordering.
-                        </Text>
-                        <Text color="secondary" textWrap="pretty">
-                          We’re a small operation making your piece by hand: allow up to {HANDLING_MAX_DAYS} days to
-                          make it and up to {TRANSIT_MAX_DAYS} days in transit.
+                          Standard tracked shipping · United States and Canada only.
                         </Text>
                       </VStack>
                     </Collapsible>

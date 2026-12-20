@@ -55,8 +55,8 @@ export default function GymOwnersPage() {
               />
             </List>
             <Text color="secondary" textWrap="pretty">
-              Every cover is also available in smaller sizes on its product page. Unframed prints ship rolled; framed
-              prints arrive in a black wood frame, ready to hang.
+              Every cover is also available in smaller sizes on its product page. Framed prints arrive in a black
+              wood frame, ready to hang.
             </Text>
           </VStack>
 

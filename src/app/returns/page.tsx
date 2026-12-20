@@ -6,6 +6,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { CONTACT_EMAIL } from "@/data/checkout";
+import { CONTACT_PATH } from "@/data/contact";
 import {
   RETURNS_CLOSING,
   RETURNS_INTRO,
@@ -73,6 +74,10 @@ export default function ReturnsPage() {
                 Contact:{" "}
                 <Link href={`mailto:${CONTACT_EMAIL}`} hasUnderline>
                   {CONTACT_EMAIL}
+                </Link>
+                {" · "}
+                <Link href={CONTACT_PATH} hasUnderline>
+                  Contact form
                 </Link>
               </Text>
             ) : null}

@@ -107,14 +107,6 @@ export function InTheBox({ variant = "band" }: InTheBoxProps) {
                   className={styles.boxTubeShot}
                 />
               </VStack>
-              <VStack gap={1} maxWidth={160} className={styles.boxTubeCaption}>
-                <Text type="label" weight="bold" className={styles.tracked}>
-                  Or rolled
-                </Text>
-                <Text type="supporting" color="secondary" textWrap="pretty">
-                  Unframed prints ship in a tube, tissue-wrapped.
-                </Text>
-              </VStack>
             </HStack>
           </VStack>
         </Grid>

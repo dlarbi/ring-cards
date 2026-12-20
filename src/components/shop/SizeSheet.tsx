@@ -164,7 +164,7 @@ export function SizeSheet() {
             {sizeFor(sizeId).label} · {finishFor(finishId).label} · {frameFor(frameId).label} · {shipNote}.{" "}
             {frameId === "framed"
               ? "Printed to order on heavyweight matte stock, framed in black wood and shipped boxed."
-              : "Printed to order on heavyweight matte stock and shipped rolled."}
+              : "Printed to order on heavyweight matte stock."}
           </Text>
         </VStack>
       </BottomSheet>

@@ -1,6 +1,5 @@
 import { MAX_QUANTITY, deliveredPrice, unitShipping } from "@/data/checkout";
 import { GALLERY_ITEMS } from "@/data/gallery";
-import { DELIVERY_MAX_DAYS } from "@/data/policies";
 import {
   CATALOG_FRAMES,
   DEFAULT_FINISH,
@@ -147,8 +146,8 @@ export const COLLECTIONS: readonly Collection[] = [
     slug: GIFTS_SLUG,
     title: "Muay Thai Gifts",
     h1: "Muay Thai gifts",
-    intro: `Smaller sizes for a desk or shelf, or to give as a gift: A4 and 13 × 19″ unframed prints of the same eighteen covers. Delivered within ${DELIVERY_MAX_DAYS} days of ordering; 30-day returns on every print.`,
-    description: `Muay Thai gifts: vintage-inspired fight poster prints in A4 and 13 × 19″, framed or unframed, with delivery within ${DELIVERY_MAX_DAYS} days and 30-day returns.`,
+    intro: `Smaller sizes for a desk or shelf, or to give as a gift: A4 and 13 × 19″ unframed prints of the same eighteen covers. 30-day returns on every print.`,
+    description: `Muay Thai gifts: vintage-inspired fight poster prints in A4 and 13 × 19″, framed or unframed, with 30-day returns.`,
     tileVariantKey: "s13x19-classic-unframed",
     tilePriceLabel: `A4 from ${formatPrice(priceFor("a4", DEFAULT_FINISH, "unframed"))} · 13 × 19″ from ${formatPrice(priceFor("s13x19", DEFAULT_FINISH, "unframed"))}`,
     sections: [
@@ -200,7 +199,7 @@ export const COLLECTIONS: readonly Collection[] = [
       {
         heading: "What to know before you order",
         paragraphs: [
-          `Names and messages are not printed on the artwork. Order at least ${DELIVERY_MAX_DAYS} days ahead so the print can arrive in time; every order arrives within ${DELIVERY_MAX_DAYS} days of ordering.`,
+          "Names and messages are not printed on the artwork.",
           `One order can hold up to ${MAX_QUANTITY} of the same print. We ship to the United States and Canada only.`,
           [
             "Packaging photos are in the ",
@@ -274,7 +273,7 @@ export const COLLECTIONS: readonly Collection[] = [
           [
             "Size advice is in the journal article on ",
             { href: "/journal/choosing-poster-size-for-your-wall", label: "choosing a poster size" },
-            ". Frame versus tube shipping is covered in ",
+            ". Framed and unframed options are covered in ",
             { href: "/journal/framed-or-unframed-muay-thai-posters", label: "framed or unframed" },
             ". Returns are on the ",
             { href: "/returns", label: "Returns & Refunds" },
@@ -324,7 +323,7 @@ export const COLLECTIONS: readonly Collection[] = [
               href: "/journal/choosing-poster-size-for-your-wall",
               label: "choosing a poster size for your wall or gym",
             },
-            ". Framed versus rolled shipping is covered in ",
+            ". Framed and unframed options are covered in ",
             {
               href: "/journal/framed-or-unframed-muay-thai-posters",
               label: "framed or unframed",
@@ -344,7 +343,7 @@ export const COLLECTIONS: readonly Collection[] = [
         heading: "Shipping and returns",
         paragraphs: [
           [
-            `We ship to the United States and Canada. Orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. The 30-day return policy is on the `,
+            "We ship to the United States and Canada. The 30-day return policy is on the ",
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],
@@ -432,7 +431,7 @@ export const COLLECTIONS: readonly Collection[] = [
         heading: "Shipping and returns",
         paragraphs: [
           [
-            `We ship to the United States and Canada. Orders arrive within ${DELIVERY_MAX_DAYS} days of ordering. The 30-day return policy is on the `,
+            "We ship to the United States and Canada. The 30-day return policy is on the ",
             { href: "/returns", label: "Returns & Refunds" },
             " page.",
           ],

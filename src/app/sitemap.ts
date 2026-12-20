@@ -4,6 +4,7 @@ import { COLLECTIONS, collectionPath } from "@/data/collections";
 import { JOURNAL_ARTICLES, JOURNAL_PATH, journalArticlePath } from "@/data/journal";
 import { GIVEAWAY_PATH, GIVEAWAY_PRIZE_IMAGE } from "@/data/giveaway";
 import { LANDERS, landerPath } from "@/data/landers";
+import { ABOUT_PATH, CONTACT_PATH } from "@/data/contact";
 import { RETURNS_PATH } from "@/data/policies";
 import { PRODUCTS_PATH } from "@/data/products";
 import { POSTERS, posterPath } from "@/data/posters";
@@ -32,5 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl(JOURNAL_PATH) },
     ...JOURNAL_ARTICLES.map(article => ({ url: absoluteUrl(journalArticlePath(article.slug)) })),
     { url: absoluteUrl(RETURNS_PATH) },
+    { url: absoluteUrl(ABOUT_PATH) },
+    { url: absoluteUrl(CONTACT_PATH) },
   ];
 }

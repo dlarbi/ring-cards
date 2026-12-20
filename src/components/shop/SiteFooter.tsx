@@ -7,7 +7,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Divider } from "@astryxdesign/core/Divider";
 import { CONTACT_EMAIL } from "@/data/checkout";
-import { DELIVERY_MAX_DAYS, RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
+import { ABOUT_PATH, CONTACT_PATH, INSTAGRAM_HANDLE, SHOP_LOCATION } from "@/data/contact";
+import { RETURNS_PATH, RETURNS_TITLE } from "@/data/policies";
 import { Thai } from "./Thai";
 import styles from "./shop.module.css";
 
@@ -43,6 +44,12 @@ export function SiteFooter() {
             <Link href={GALLERY_PATH} hasUnderline color="secondary" type="supporting">
               Gallery
             </Link>
+            <Link href={ABOUT_PATH} hasUnderline color="secondary" type="supporting">
+              About
+            </Link>
+            <Link href={CONTACT_PATH} hasUnderline color="secondary" type="supporting">
+              Contact
+            </Link>
           </HStack>
         </VStack>
         <VStack gap={2} maxWidth={420}>
@@ -50,12 +57,15 @@ export function SiteFooter() {
           <Text color="secondary">
             Original Muay Thai fight-card artwork · <Thai>โปสเตอร์มวยไทย</Thai>
           </Text>
+          <Text type="supporting" color="secondary">
+            {SHOP_LOCATION}
+          </Text>
 
           <Text type="supporting" color="secondary">
-            Printed to order and shipped rolled · prices in USD · Apple Pay
+            Printed to order · prices in USD · Apple Pay
           </Text>
           <Text type="supporting" color="secondary">
-            Shipping: United States and Canada only. Orders arrive within {DELIVERY_MAX_DAYS} days of ordering.
+            Shipping: United States and Canada only.
           </Text>
           <Text type="supporting" color="secondary">
             <Link href={RETURNS_PATH} hasUnderline color="secondary" type="supporting">
@@ -67,6 +77,13 @@ export function SiteFooter() {
             <Link href={`mailto:${CONTACT_EMAIL}`} hasUnderline color="secondary" type="supporting">
               {CONTACT_EMAIL}
             </Link>
+            {" · "}
+            <Link href={CONTACT_PATH} hasUnderline color="secondary" type="supporting">
+              Contact form
+            </Link>
+          </Text>
+          <Text type="supporting" color="secondary">
+            Instagram: @{INSTAGRAM_HANDLE}
           </Text>
         </VStack>
         <Text type="supporting" color="secondary">

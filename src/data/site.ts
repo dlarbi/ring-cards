@@ -32,7 +32,7 @@ export const SHARE_IMAGE: ShareImage = {
   url: "/marketing/ring-cards-in-the-box.jpg",
   width: 1672,
   height: 941,
-  alt: "Framed Ring Cards print in a black wood frame beside a rolled print in a mailing tube",
+  alt: "Framed Ring Cards print in a black wood frame beside an unframed print",
 };
 
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
