@@ -42,6 +42,7 @@ import {
   trackAddShippingInfo,
   trackBeginCheckout,
   trackCheckoutError,
+  trackCheckoutFormStart,
   trackPurchase,
 } from "@/lib/analytics";
 import { formatPrice } from "@/data/posters";
@@ -72,6 +73,7 @@ type CheckoutFormProps = {
   shippingMethod: ShippingMethodId;
   totals: OrderTotals;
   onSubmit: (event: FormEvent) => void;
+  onFormStart: () => void;
   payment: ReactNode;
   paymentError: string | null;
 };
@@ -83,14 +85,20 @@ function CheckoutForm({
   shippingMethod,
   totals,
   onSubmit,
+  onFormStart,
   payment,
   paymentError,
 }: CheckoutFormProps) {
   const isMobile = useMediaQuery("(max-width: 767px)");
 
+  const updateAddress = (patch: Partial<ShippingAddress>) => {
+    onFormStart();
+    setAddress(current => ({ ...current, ...patch }));
+  };
+
   const field = (name: ShippingField) => ({
     value: address[name],
-    onChange: (value: string) => setAddress(current => ({ ...current, [name]: value })),
+    onChange: (value: string) => updateAddress({ [name]: value }),
     status: errors[name] ? { type: "error" as const, message: errors[name] } : undefined,
   });
 
@@ -167,7 +175,7 @@ function CheckoutForm({
                               options={COUNTRIES.map(country => ({ value: country.value, label: country.label }))}
                               value={address.country}
                               onChange={value => {
-                                if (value) setAddress(current => ({ ...current, country: value as CountryCode }));
+                                if (value) updateAddress({ country: value as CountryCode });
                               }}
                               status={errors.country ? { type: "error", message: errors.country } : undefined}
                             />
@@ -235,6 +243,7 @@ export function CheckoutView() {
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const beganCheckout = useRef(false);
+  const formStarted = useRef(false);
   const shippedInfo = useRef(false);
   const paymentInfo = useRef(false);
 
@@ -252,6 +261,12 @@ export function CheckoutView() {
     markBeganCheckout();
     trackBeginCheckout(totals, { offerId });
   }, [isReady, lines, totals, offerId]);
+
+  const handleFormStart = () => {
+    if (formStarted.current || lines.length === 0) return;
+    formStarted.current = true;
+    trackCheckoutFormStart(totals, { offerId });
+  };
 
   useEffect(() => {
     if (shippedInfo.current || Object.keys(problems).length > 0 || lines.length === 0) return;
@@ -340,6 +355,7 @@ export function CheckoutView() {
         shippingMethod={shippingMethod}
         totals={totals}
         onSubmit={revealErrors}
+        onFormStart={handleFormStart}
         payment={payment}
         paymentError={paymentError}
       />

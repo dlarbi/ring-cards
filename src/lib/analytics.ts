@@ -194,6 +194,24 @@ export function trackBeginCheckout(totals: OrderTotals, context?: TrackContext) 
   );
 }
 
+/**
+ * First interaction with the checkout address / shipping fields on this visit.
+ * Callers fire once (ref); not the GA4 automatic `form_start` event.
+ */
+export function trackCheckoutFormStart(totals: OrderTotals, context?: TrackContext) {
+  track(
+    "checkout_form_start",
+    withContext(
+      {
+        currency: "USD",
+        value: totals.total,
+        items: totals.lines.map(line => itemFromLine(line)),
+      },
+      context,
+    ),
+  );
+}
+
 export function trackAddShippingInfo(totals: OrderTotals, context?: TrackContext) {
   track(
     "add_shipping_info",
