@@ -64,11 +64,10 @@ const shippingFields = (sizeId: Variant["sizeId"], frameId: Variant["frameId"], 
     tag("g:max_transit_time", String(TRANSIT_MAX_DAYS)),
   ].join("");
 
-/** Listed as new prints, so the title says vintage-inspired rather than vintage. */
 function feedTitle(poster: Poster, variant: Variant): string {
   const frame = frameFor(variant.frameId);
   const finish = finishFor(variant.finishId);
-  return `${poster.title} – Vintage-Inspired Muay Thai Poster, ${sizeFor(variant.sizeId).label}, ${finish.label}, ${frame.label}`;
+  return `Muay Thai poster – ${poster.title}, ${sizeFor(variant.sizeId).label}, ${finish.label}, ${frame.label}`;
 }
 
 function feedDescription(poster: Poster, variant: Variant): string {
@@ -118,7 +117,7 @@ function feedItem(poster: Poster, variant: Variant, channel: FeedChannel): strin
 }
 
 function offerFeedTitle(lander: LanderConfig): string {
-  return `${lander.headline} – Vintage-Inspired Muay Thai Poster Offer`;
+  return `Muay Thai poster – ${lander.headline} Offer`;
 }
 
 function offerFeedDescription(lander: LanderConfig): string {
