@@ -38,6 +38,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.local.example
+!control-panel/.env.example
+
+# local shop control panel
+/control-panel/node_modules/
 
 # giveaway email entries (written by POST /api/giveaway)
 /data/
