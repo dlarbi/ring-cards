@@ -572,6 +572,11 @@ const OFFER_FEED_PRICES = {
   "offer-three-classic": "56.00",
 };
 const field = (item, name) => decode(item.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1] ?? "");
+const feedTitleOk = title =>
+  title.startsWith("Muay Thai poster") &&
+  !title.includes("Vintage-Inspired Muay Thai Poster") &&
+  !title.includes("Muay Thai Poster") &&
+  title.split("Muay Thai poster").length === 2;
 const offersBySku = new Map(variantOffers.map(offer => [offer.sku, offer]));
 for (const [path, availability] of Object.entries(FEEDS)) {
   const response = await load(path);
@@ -614,7 +619,7 @@ for (const [path, availability] of Object.entries(FEEDS)) {
       else if (field(item, "g:canonical_link") !== `${SITE_URL}/products`) problems.push(`${id}: canonical_link`);
       else if (field(item, "g:item_group_id") !== "offer-landers") problems.push(`${id}: item_group_id`);
       else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
-      else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
+      else if (!feedTitleOk(field(item, "title"))) problems.push(`${id}: title`);
       else if (field(item, "description").length < 50) problems.push(`${id}: description`);
       else if (field(item, "g:brand") !== "Ring Cards" || field(item, "g:condition") !== "new") problems.push(`${id}: brand or condition`);
       else if (!(Number(shipping) >= 0) || shipping === undefined) problems.push(`${id}: shipping`);
@@ -644,7 +649,7 @@ for (const [path, availability] of Object.entries(FEEDS)) {
     )
       problems.push(`${id}: additional_image_link ${field(item, "g:additional_image_link")}`);
     else if (field(item, "g:availability") !== availability) problems.push(`${id}: availability ${field(item, "g:availability")}`);
-    else if (!field(item, "title").includes("Vintage-Inspired Muay Thai Poster")) problems.push(`${id}: title`);
+    else if (!feedTitleOk(field(item, "title"))) problems.push(`${id}: title`);
     else if (field(item, "description").length < 50) problems.push(`${id}: description`);
     else if (field(item, "g:brand") !== "Ring Cards" || field(item, "g:condition") !== "new") problems.push(`${id}: brand or condition`);
     else if (!(Number(shipping) >= 0) || shipping === undefined) problems.push(`${id}: shipping`);
