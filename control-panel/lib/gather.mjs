@@ -6,8 +6,9 @@
  * explicitly from the collector or a user-triggered refresh, never on import or
  * server startup. `fetchImpl`/`now`/`sleep` are injectable for tests.
  */
-import { buildConnectors, matchedBaselineCards } from "./analytics.mjs";
+import { buildConnectors, measuredSignalCards } from "./analytics.mjs";
 import { fetchRenderedPages, journeyRoutes } from "./render.mjs";
+import { fetchFeedCounts, feedParityCard, pageSeoCards } from "./sitechecks.mjs";
 
 /**
  * @param {object} args
@@ -29,13 +30,14 @@ export async function gatherLiveInputs({ cfg = {}, pack, fetchImpl = fetch, now 
   const minSample = cfg.minOutcomeSampleSize ?? 100;
 
   if (Object.keys(connectors).length) {
-    const { cards, errors } = await matchedBaselineCards({ connectors, days, minSample, now });
+    const { cards, errors } = await measuredSignalCards({ connectors, days, minSample, now });
     result.measuredExtra.push(...cards);
     result.errors.push(...errors);
-    // Compact, citable analytics summary for the ecommerce prompt.
+    // Compact, citable analytics summary for the ecommerce prompt (the specific
+    // action facts, not a vanity total).
     const analytics = cards
-      .filter((c) => ["ga4", "stripe"].includes(c.evidence?.source))
-      .map((c) => ({ metric: c.evidence.metric, window: c.evidence.window, facts: c.evidence.facts }));
+      .filter((c) => ["ga4", "stripe"].includes(c.evidence?.source) && c.evidence?.facts?.length)
+      .map((c) => ({ task: c.title, facts: c.evidence.facts }));
     if (analytics.length) result.analytics = analytics;
   }
 
@@ -57,6 +59,19 @@ export async function gatherLiveInputs({ cfg = {}, pack, fetchImpl = fetch, now 
       sleep,
     });
     if (result.rendered.errors?.length) result.errors.push(...result.rendered.errors.map((e) => `render ${e}`));
+
+    // Page SEO checks from the rendered sample (no extra requests).
+    result.measuredExtra.push(...pageSeoCards(result.rendered));
+
+    // Live feed parity: exactly two feed reads, compared to the catalog.
+    try {
+      const feedCounts = await fetchFeedCounts({ baseUrl: cfg.shopBaseUrl, fetchImpl });
+      if (feedCounts.errors?.length) result.errors.push(...feedCounts.errors);
+      const card = feedParityCard({ feedCounts, expectedFeedItems: pack?.catalog?.expectedFeedItems ?? null });
+      if (card) result.measuredExtra.push(card);
+    } catch (e) {
+      result.errors.push(`feeds: ${e.message}`);
+    }
   }
 
   return result;

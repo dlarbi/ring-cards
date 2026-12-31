@@ -60,27 +60,46 @@ async function readJson(res) {
 
 /* ---------------- GA4 Data API ---------------- */
 
+/** Standard GA4 metric names used across the funnel. All valid even when zero,
+ * so a non-ecommerce property returns 0s rather than an error. */
+const GA4_FUNNEL_METRICS = ["sessions", "addToCarts", "checkouts", "ecommercePurchases", "conversions", "totalRevenue"];
+
 export function createGa4Connector({ propertyId, tokenProvider, fetchImpl = fetch }) {
   const base = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`;
 
-  async function runReport(range) {
+  async function runReportRaw({ range, metrics, dimensions = [], limit = 1, orderByMetric = null }) {
     const token = await tokenProvider.getToken(GA4_SCOPE);
+    const body = {
+      dateRanges: [{ startDate: range.startDate, endDate: range.endDate }],
+      metrics: metrics.map((name) => ({ name })),
+      limit: String(limit),
+    };
+    if (dimensions.length) body.dimensions = dimensions.map((name) => ({ name }));
+    if (orderByMetric) body.orderBys = [{ metric: { metricName: orderByMetric }, desc: true }];
     const res = await fetchImpl(base, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        dateRanges: [{ startDate: range.startDate, endDate: range.endDate }],
-        metrics: [{ name: "sessions" }, { name: "conversions" }, { name: "totalRevenue" }],
-        // No dimensions: a single aggregate row. No user-level data, no PII.
-      }),
+      body: JSON.stringify(body),
     });
-    const json = await readJson(res);
+    return readJson(res);
+  }
+
+  /** Aggregate single-row read (no dimensions, no PII). */
+  async function runReport(range) {
+    const json = await runReportRaw({ range, metrics: ["sessions", "conversions", "totalRevenue"] });
     const row = json.rows?.[0]?.metricValues || [];
     return {
       sessions: Number(row[0]?.value || 0),
       conversions: Number(row[1]?.value || 0),
       revenue: Number(row[2]?.value || 0),
     };
+  }
+
+  function metricRow(json, names) {
+    const row = json.rows?.[0]?.metricValues || [];
+    const out = {};
+    names.forEach((n, i) => (out[n] = Number(row[i]?.value || 0)));
+    return out;
   }
 
   return {
@@ -103,6 +122,67 @@ export function createGa4Connector({ propertyId, tokenProvider, fetchImpl = fetc
         metrics[key] = { current: current[key], prior: prior[key], deltaPct: deltaPct(current[key], prior[key]) };
       }
       return { source: "ga4", window: w, metrics, sampleSize: current.sessions + prior.sessions };
+    },
+
+    /**
+     * Aggregate purchase funnel for the current window: sessions -> add to cart
+     * -> checkout -> purchase, with the step-to-step rates. No dimensions, no
+     * PII. Lets the engine point at the specific weakest step, not a vanity total.
+     */
+    async funnel(days = 28, now = new Date()) {
+      const w = matchedWindows(days, now);
+      const json = await runReportRaw({ range: w.current, metrics: GA4_FUNNEL_METRICS });
+      const m = metricRow(json, GA4_FUNNEL_METRICS);
+      const purchases = m.ecommercePurchases || m.conversions;
+      const steps = [
+        { from: "sessions", to: "addToCarts", a: m.sessions, b: m.addToCarts },
+        { from: "addToCarts", to: "checkouts", a: m.addToCarts, b: m.checkouts },
+        { from: "checkouts", to: "purchases", a: m.checkouts, b: purchases },
+      ].map((s) => ({ ...s, rate: s.a > 0 ? Number(((s.b / s.a) * 100).toFixed(1)) : null }));
+      return {
+        source: "ga4",
+        window: w,
+        metrics: { ...m, purchases },
+        steps,
+        sampleSize: m.sessions,
+      };
+    },
+
+    /** Sessions/purchases/revenue by acquisition channel for the current window. */
+    async byChannel(days = 28, now = new Date(), limit = 10) {
+      const w = matchedWindows(days, now);
+      const json = await runReportRaw({
+        range: w.current,
+        dimensions: ["sessionDefaultChannelGroup"],
+        metrics: ["sessions", "ecommercePurchases", "totalRevenue"],
+        limit,
+        orderByMetric: "sessions",
+      });
+      const rows = (json.rows || []).map((r) => {
+        const sessions = Number(r.metricValues?.[0]?.value || 0);
+        const purchases = Number(r.metricValues?.[1]?.value || 0);
+        const revenue = Number(r.metricValues?.[2]?.value || 0);
+        return { channel: r.dimensionValues?.[0]?.value || "(unknown)", sessions, purchases, revenue, cvr: sessions > 0 ? Number(((purchases / sessions) * 100).toFixed(2)) : 0 };
+      });
+      return { source: "ga4", window: w, rows, sampleSize: rows.reduce((n, r) => n + r.sessions, 0) };
+    },
+
+    /** Sessions/purchases by landing page for the current window. */
+    async byLandingPage(days = 28, now = new Date(), limit = 15) {
+      const w = matchedWindows(days, now);
+      const json = await runReportRaw({
+        range: w.current,
+        dimensions: ["landingPagePlusQueryString"],
+        metrics: ["sessions", "ecommercePurchases"],
+        limit,
+        orderByMetric: "sessions",
+      });
+      const rows = (json.rows || []).map((r) => {
+        const sessions = Number(r.metricValues?.[0]?.value || 0);
+        const purchases = Number(r.metricValues?.[1]?.value || 0);
+        return { page: r.dimensionValues?.[0]?.value || "(not set)", sessions, purchases, cvr: sessions > 0 ? Number(((purchases / sessions) * 100).toFixed(2)) : 0 };
+      });
+      return { source: "ga4", window: w, rows, sampleSize: rows.reduce((n, r) => n + r.sessions, 0) };
     },
   };
 }
@@ -161,6 +241,44 @@ export function createSearchConsoleConnector({ siteUrl, tokenProvider, fetchImpl
         position: Number(r.position || 0),
       }));
     },
+
+    /**
+     * Striking-distance query opportunities: ranking on page 1-2 (position 5-20)
+     * with real impressions but low CTR, where a copy/content/internal-link push
+     * can win clicks that already exist. Aggregate query strings only, no PII.
+     */
+    async queryOpportunities(days = 28, now = new Date(), { rowLimit = 100, minImpressions = 50, topN = 8 } = {}) {
+      const w = matchedWindows(days, now);
+      const json = await query(w.current, { dimensions: ["query"], rowLimit });
+      return (json.rows || [])
+        .map((r) => ({
+          query: r.keys?.[0] || "",
+          clicks: Number(r.clicks || 0),
+          impressions: Number(r.impressions || 0),
+          ctr: Number(r.ctr || 0),
+          position: Number(r.position || 0),
+        }))
+        .filter((r) => r.impressions >= minImpressions && r.position >= 5 && r.position <= 20)
+        .sort((a, b) => b.impressions - a.impressions)
+        .slice(0, topN);
+    },
+
+    /** Pages with impressions but weak position/CTR: where to strengthen a page. */
+    async pageOpportunities(days = 28, now = new Date(), { rowLimit = 100, minImpressions = 50, topN = 8 } = {}) {
+      const w = matchedWindows(days, now);
+      const json = await query(w.current, { dimensions: ["page"], rowLimit });
+      return (json.rows || [])
+        .map((r) => ({
+          page: r.keys?.[0] || "",
+          clicks: Number(r.clicks || 0),
+          impressions: Number(r.impressions || 0),
+          ctr: Number(r.ctr || 0),
+          position: Number(r.position || 0),
+        }))
+        .filter((r) => r.impressions >= minImpressions && r.position >= 5)
+        .sort((a, b) => b.impressions - a.impressions)
+        .slice(0, topN);
+    },
   };
 }
 
@@ -170,20 +288,26 @@ export function createStripeConnector({ apiKey, fetchImpl = fetch, maxPages = 5 
   const authHeader = "Basic " + Buffer.from(`${apiKey}:`).toString("base64");
 
   async function listCharges(range) {
-    // Aggregate succeeded charges in the window. Reads amount/created/status
-    // only; never customer identity fields. Bounded by maxPages.
+    // Aggregate succeeded charges in the window. Reads amount/created/status/
+    // refund fields only; never customer identity fields. Bounded by maxPages.
     let url = `https://api.stripe.com/v1/charges?limit=100&created[gte]=${range.gte}&created[lt]=${range.lt}`;
-    let orders = 0;
-    let revenue = 0;
+    let orders = 0; // succeeded charges, whether or not later refunded
+    let gross = 0; // gross captured, in cents
+    let refundAmount = 0; // amount refunded, in cents
+    let refundCount = 0; // succeeded charges with any refund
     let pages = 0;
     let truncated = false;
     for (;;) {
       const res = await fetchImpl(url, { headers: { authorization: authHeader } });
       const json = await readJson(res);
       for (const c of json.data || []) {
-        if (c.status === "succeeded" && !c.refunded) {
-          orders += 1;
-          revenue += Number(c.amount || 0) - Number(c.amount_refunded || 0);
+        if (c.status !== "succeeded") continue;
+        orders += 1;
+        gross += Number(c.amount || 0);
+        const refunded = Number(c.amount_refunded || 0);
+        if (refunded > 0 || c.refunded) {
+          refundCount += 1;
+          refundAmount += refunded;
         }
       }
       pages += 1;
@@ -195,7 +319,17 @@ export function createStripeConnector({ apiKey, fetchImpl = fetch, maxPages = 5 
         break;
       }
     }
-    return { orders, revenue: revenue / 100, truncated };
+    const net = gross - refundAmount;
+    return {
+      orders,
+      gross: gross / 100,
+      refundAmount: refundAmount / 100,
+      refundCount,
+      revenue: net / 100, // net of refunds, in dollars
+      aov: orders > 0 ? Number((net / 100 / orders).toFixed(2)) : 0,
+      refundRate: orders > 0 ? Number(((refundCount / orders) * 100).toFixed(1)) : 0,
+      truncated,
+    };
   }
 
   function epochWindows(days, now) {
@@ -218,14 +352,21 @@ export function createStripeConnector({ apiKey, fetchImpl = fetch, maxPages = 5 
     async matchedBaseline(days = 28, now = new Date()) {
       const e = epochWindows(days, now);
       const [cur, pri] = await Promise.all([listCharges(e.current), listCharges(e.prior)]);
+      const metric = (key) => ({ current: cur[key], prior: pri[key], deltaPct: deltaPct(cur[key], pri[key]) });
       return {
         source: "stripe",
         window: e.window,
         sampled: cur.truncated || pri.truncated,
         metrics: {
-          orders: { current: cur.orders, prior: pri.orders, deltaPct: deltaPct(cur.orders, pri.orders) },
-          revenue: { current: cur.revenue, prior: pri.revenue, deltaPct: deltaPct(cur.revenue, pri.revenue) },
+          orders: metric("orders"),
+          revenue: metric("revenue"),
+          gross: metric("gross"),
+          aov: metric("aov"),
+          refundAmount: metric("refundAmount"),
+          refundRate: metric("refundRate"),
         },
+        current: cur,
+        prior: pri,
         sampleSize: cur.orders + pri.orders,
       };
     },

@@ -1,11 +1,19 @@
-/** Stable fingerprint so a refresh updates a card instead of duplicating it. */
-export function fingerprint(category, target, engine) {
-  const norm = (s) =>
-    String(s || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-  return `${norm(category)}|${norm(target)}|${norm(engine)}`;
+const norm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/**
+ * Stable fingerprint so a refresh updates a card instead of duplicating it.
+ * Identity is category|target|engine|action: two different ACTIONS on the same
+ * target (e.g. "improve add-to-cart" vs "cut shipping surprise" on the PDP) are
+ * distinct cards and must not collapse into one. `action` is optional for
+ * backward compatibility; when omitted the key is category|target|engine.
+ */
+export function fingerprint(category, target, engine, action = "") {
+  const base = `${norm(category)}|${norm(target)}|${norm(engine)}`;
+  return action ? `${base}|${norm(action)}` : base;
 }
 
 const CONFIDENCE_WEIGHT = {

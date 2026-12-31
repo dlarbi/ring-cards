@@ -5,7 +5,7 @@ import { dbPath } from "./lib/config.mjs";
 
 const STARTER_LABELS = ["copy", "catalog", "shipping"];
 
-export const RECOMMENDATION_CATEGORIES = ["marketing", "seo", "cro", "maintenance", "catalog"];
+export const RECOMMENDATION_CATEGORIES = ["marketing", "seo", "cro", "maintenance", "catalog", "analytics", "revenue"];
 export const RECOMMENDATION_ORIGINS = ["measured", "ecommerce", "seo"];
 export const CARD_STATUSES = [
   "pending",

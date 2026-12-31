@@ -50,7 +50,8 @@ test("ecommerce engine maps model JSON into grounded cards", async () => {
   assert.equal(cards[0].origin[0], "ecommerce");
   assert.equal(cards[0].kind, "code");
   assert.equal(cards[0].evidence.assumptions[0], "Cross-sell could lift AOV");
-  assert.ok(cards[0].dedupeFingerprint.endsWith("ecommerce"));
+  // Identity now includes the action slug (from the title) after the engine.
+  assert.equal(cards[0].dedupeFingerprint, "cro|pdp-cross-sell|ecommerce|add-pdp-cross-sell");
   assert.equal(usage.totalTokens, 2);
 });
 

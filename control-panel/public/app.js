@@ -166,11 +166,44 @@ async function loadModels() {
 
 /* ---------------- Board ---------------- */
 
+// Categories the engines can emit, including the connector-backed ones
+// (analytics, revenue). The filter also merges in any category actually present
+// on the board, so a new category can never silently become unfilterable.
+const BASE_CATEGORIES = ["marketing", "seo", "cro", "catalog", "analytics", "revenue", "maintenance"];
+
+function renderCategoryFilter() {
+  const sel = el("filter-category");
+  if (!sel) return;
+  const seen = new Set((state.cards || []).map((c) => c.category).filter(Boolean));
+  const ordered = [...BASE_CATEGORIES, ...[...seen].filter((c) => !BASE_CATEGORIES.includes(c)).sort()];
+  const current = state.filters.category;
+  sel.replaceChildren();
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = "all";
+  sel.append(all);
+  for (const cat of ordered) {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    sel.append(opt);
+  }
+  // Preserve the user's selection even if it is a category not currently on the board.
+  if (current && !ordered.includes(current)) {
+    const opt = document.createElement("option");
+    opt.value = current;
+    opt.textContent = current;
+    sel.append(opt);
+  }
+  sel.value = current;
+}
+
 async function loadCards() {
   const { ok, data } = await api("/api/recommendations");
   if (!ok) return;
   state.cards = Array.isArray(data.cards) ? data.cards : [];
   if (Array.isArray(data.starterLabels) && data.starterLabels.length) state.starterLabels = data.starterLabels;
+  renderCategoryFilter();
   renderCards();
   renderNewFormLabels();
 }

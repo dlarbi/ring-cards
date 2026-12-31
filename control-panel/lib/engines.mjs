@@ -82,7 +82,9 @@ function toCard(raw, origin) {
     },
     confidence,
     priorityScore: priorityScore({ confidence, priority }),
-    dedupeFingerprint: fingerprint(category, target, origin),
+    // Identity includes the action (the model's explicit `action` or its title),
+    // so two different actions on the same target do not collapse into one card.
+    dedupeFingerprint: fingerprint(category, target, origin, raw.action || raw.title),
   };
 }
 

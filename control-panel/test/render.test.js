@@ -2,12 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import {
+  extractMetaDescription,
   fetchRenderedPages,
   journeyRoutes,
   renderedContextForPrompt,
   stripHtml,
   summarizePage,
 } from "../lib/render.mjs";
+
+test("extractMetaDescription reads name=description or og:description, decoded", () => {
+  assert.equal(
+    extractMetaDescription('<head><meta name="description" content="Hand-printed fight covers &amp; prints"></head>'),
+    "Hand-printed fight covers & prints",
+  );
+  assert.equal(
+    extractMetaDescription('<meta property="og:description" content="Fallback OG copy">'),
+    "Fallback OG copy",
+  );
+  assert.equal(extractMetaDescription("<head><title>No meta here</title></head>"), "");
+});
 
 test("journeyRoutes samples a representative path from the context pack", () => {
   const routes = journeyRoutes({

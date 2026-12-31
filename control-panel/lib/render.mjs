@@ -52,14 +52,29 @@ function extractTag(html, tag) {
   return out;
 }
 
+/** Content of <meta name="description"> (or og:description), decoded. */
+export function extractMetaDescription(html) {
+  const re = /<meta[^>]+>/gi;
+  let m;
+  while ((m = re.exec(String(html || ""))) !== null) {
+    const tagText = m[0];
+    if (/name\s*=\s*["']description["']/i.test(tagText) || /property\s*=\s*["']og:description["']/i.test(tagText)) {
+      const c = tagText.match(/content\s*=\s*["']([\s\S]*?)["']/i);
+      if (c) return stripHtml(c[1]);
+    }
+  }
+  return "";
+}
+
 export function summarizePage(route, status, html) {
   const title = extractTag(html, "title")[0] || "";
   const h1 = extractTag(html, "h1");
   const h2 = extractTag(html, "h2").slice(0, 8);
+  const metaDescription = extractMetaDescription(html);
   const text = stripHtml(html).slice(0, MAX_TEXT_CHARS);
   // Price-like tokens as a cheap signal of merchandising on the page.
   const prices = [...new Set((stripHtml(html).match(/\$\d[\d,.]*/g) || []).slice(0, 12))];
-  return { route, status, ok: status >= 200 && status < 400, title, h1, h2, prices, text };
+  return { route, status, ok: status >= 200 && status < 400, title, h1, h2, metaDescription, prices, text };
 }
 
 /**
