@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { VStack } from "@astryxdesign/core/Layout";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -12,6 +12,11 @@ import { trackGiveawaySubmit, trackGiveawayView } from "@/lib/analytics";
 
 type Phase = "idle" | "submitting" | "ready" | "failed";
 
+/**
+ * Giveaway entry UI deliberately avoids a `<form>` so GA4 Enhanced Measurement
+ * does not fire automatic `form_start` / `form_submit`. Custom events:
+ * `giveaway_view` / `giveaway_submit`.
+ */
 export function GiveawayEntry() {
   const [email, setEmail] = useState("");
   const [attempted, setAttempted] = useState(false);
@@ -24,8 +29,8 @@ export function GiveawayEntry() {
 
   const fieldError = attempted ? emailProblem(email) : undefined;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitEntry() {
+    if (phase === "submitting") return;
     setAttempted(true);
     const problem = emailProblem(email);
     if (problem) {
@@ -73,30 +78,30 @@ export function GiveawayEntry() {
       {phase === "failed" && serverMessage ? (
         <Banner status="error" title="Entry did not go through" description={serverMessage} />
       ) : null}
-      <form noValidate onSubmit={onSubmit}>
-        <VStack gap={4}>
-          <FormLayout defaultOptionality="required">
-            <TextInput
-              label="Email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={setEmail}
-              status={fieldError ? { type: "error", message: fieldError } : undefined}
-            />
-          </FormLayout>
-          <Button
-            label={phase === "submitting" ? "Entering…" : "Enter the giveaway"}
-            variant="primary"
-            size="lg"
-            type="submit"
-            isDisabled={phase === "submitting"}
-            width="fit"
+      <VStack gap={4}>
+        <FormLayout defaultOptionality="required">
+          <TextInput
+            label="Email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={setEmail}
+            onEnter={() => void submitEntry()}
+            status={fieldError ? { type: "error", message: fieldError } : undefined}
           />
-        </VStack>
-      </form>
+        </FormLayout>
+        <Button
+          label={phase === "submitting" ? "Entering…" : "Enter the giveaway"}
+          variant="primary"
+          size="lg"
+          type="button"
+          isDisabled={phase === "submitting"}
+          width="fit"
+          onClick={() => void submitEntry()}
+        />
+      </VStack>
     </VStack>
   );
 }
