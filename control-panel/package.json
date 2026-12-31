@@ -9,6 +9,6 @@
     "start": "node server.mjs",
     "collect": "node collect.mjs",
     "test": "node --test",
-    "build": "node --check server.mjs && node --check db.mjs && node --check collect.mjs && node --check lib/config.mjs && node --check lib/providers.mjs && node --check lib/grounding.mjs && node --check lib/signals.mjs && node --check lib/ranking.mjs && node --check lib/engines.mjs && node --check lib/recommend.mjs && node --check public/app.js"
+    "build": "node --check server.mjs && node --check db.mjs && node --check collect.mjs && node --check lib/config.mjs && node --check lib/providers.mjs && node --check lib/grounding.mjs && node --check lib/signals.mjs && node --check lib/ranking.mjs && node --check lib/engines.mjs && node --check lib/recommend.mjs && node --check lib/oauth.mjs && node --check lib/connectors.mjs && node --check lib/analytics.mjs && node --check lib/render.mjs && node --check lib/gather.mjs && node --check lib/lock.mjs && node --check lib/outcomes.mjs && node --check public/app.js"
   }
 }

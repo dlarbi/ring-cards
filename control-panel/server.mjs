@@ -14,13 +14,14 @@ import {
   recommenderEnabled,
   recommenderModel,
   recommenderReasoning,
+  shopBaseUrl,
   shopRepoUrl,
 } from "./lib/config.mjs";
 import { getStore } from "./db.mjs";
 import { buildContextPack, contextFingerprint } from "./lib/grounding.mjs";
 import { sourceStates } from "./lib/signals.mjs";
 import {
-  getCursorAgent,
+  getCursorAgentDetail,
   launchCursorAgent,
   listCursorModels,
   listOpenAIModels,
@@ -28,6 +29,27 @@ import {
   ProviderError,
 } from "./lib/providers.mjs";
 import { runRecommendations } from "./lib/recommend.mjs";
+import { connectorConfig } from "./collect.mjs";
+import { buildConnectors } from "./lib/analytics.mjs";
+import { gatherLiveInputs, testConnector } from "./lib/gather.mjs";
+import { computeOutcomes } from "./lib/outcomes.mjs";
+import { acquireCollectLock, releaseCollectLock } from "./lib/lock.mjs";
+
+const CONNECTOR_IDS = ["ga4", "search-console", "stripe"];
+function connectorTestsFromMeta(store) {
+  const tests = {};
+  for (const id of CONNECTOR_IDS) {
+    const meta = store.getMeta(`conntest.${id}`);
+    if (meta?.value) {
+      try {
+        tests[id] = JSON.parse(meta.value);
+      } catch {
+        /* ignore malformed */
+      }
+    }
+  }
+  return tests;
+}
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(ROOT, "public");
@@ -143,13 +165,22 @@ function statusPayload() {
       openai: openaiApiKey() ? "configured" : "missing",
     },
     shopRepoUrl: shopRepoUrl(),
-    sources: sourceStates(pack),
+    sources: sourceStates(pack, connectorTestsFromMeta(store)),
+    dataFlow: {
+      local:
+        "Your API keys, the SQLite board, and all raw connector data (GA4, Search Console, Stripe, rendered pages) stay on this computer and are never sent anywhere except the API each one belongs to.",
+      toOpenAI:
+        "When you run the model engines, only the grounded context pack (catalog counts, collection/route names, journal titles), any connected aggregate metrics, top search queries, and rendered page text/headings are sent to OpenAI. No API keys and no personal data.",
+      toCursor:
+        "When you press Start in Cursor, only the chosen card's title, category, rationale, grounded facts/assumptions and the repo URL are sent to Cursor Cloud Agents as the task prompt. No analytics data and no keys.",
+    },
     recommender: {
       enabled: recommenderEnabled(),
       model: recommenderModel(),
       reasoning: recommenderReasoning(),
     },
     handoff: { defaultModel: handoffDefaultModel() },
+    renderedShop: shopBaseUrl() ? "configured" : "disabled",
     cadence: cadenceStatus(store, pack),
     spendToday: {
       tokens: spend.tokens,
@@ -216,21 +247,56 @@ async function handleRecommendations(req, res, method, path, query) {
       allowModel && recommenderEnabled() && key
         ? liveProvider({ openaiApiKey: key, cursorApiKey: cursorApiKey() })
         : null;
+    // Share the collection lock so a manual refresh and a scheduled run never
+    // overlap on the same DB.
+    const lock = acquireCollectLock(store);
+    if (!lock.acquired) {
+      return (
+        json(res, 409, { error: `A collection is already running (since ${lock.heldSince}). Try again shortly.` }),
+        true
+      );
+    }
     try {
+      const pack = buildContextPack();
+      const cfg = connectorConfig();
+      const live = await gatherLiveInputs({ cfg, pack });
       const result = await runRecommendations({
         store,
         provider,
+        pack,
         config: {
           recommenderEnabled: recommenderEnabled(),
           recommenderModel: recommenderModel(),
           recommenderReasoning: recommenderReasoning(),
           maxRunsPerDay: maxRunsPerDay(),
           maxTokensPerRun: maxTokensPerRun(),
+          // A user-triggered refresh bypasses the weekly cadence on purpose.
+          cadence: { enforce: false, intervalDays: expertIntervalDays() },
         },
+        measuredExtra: live.measuredExtra,
+        rendered: live.rendered,
+        analytics: live.analytics,
+        searchConsole: live.searchConsole,
       });
+      result.connectorErrors = live.errors;
+      try {
+        const { connectors } = buildConnectors(cfg, {});
+        if (Object.keys(connectors).length) {
+          result.outcomes = await computeOutcomes({
+            store,
+            connectors,
+            days: cfg.baselineWindowDays,
+            minSample: cfg.minOutcomeSampleSize,
+          });
+        }
+      } catch (e) {
+        result.errors.push(`outcomes: ${e.message}`);
+      }
       json(res, 200, { ok: true, result });
     } catch (error) {
       json(res, 500, { error: error.message });
+    } finally {
+      releaseCollectLock(store, lock.token);
     }
     return true;
   }
@@ -295,10 +361,12 @@ async function handleRecommendations(req, res, method, path, query) {
         agentUrl: launched.agentUrl,
         status: launched.status,
         model,
+        runId: launched.latestRunId,
+        runStatus: launched.runStatus,
       });
       json(res, 200, { ok: true, card: updated });
     } catch (error) {
-      store.clearLaunch(id, "failed");
+      store.clearLaunch(id, "launch-failed");
       const status = error instanceof ProviderError && error.status === 401 ? 401 : 502;
       json(res, status, { error: error.message });
     }
@@ -312,8 +380,14 @@ async function handleRecommendations(req, res, method, path, query) {
     if (!card.agent.id) return json(res, 400, { error: "This card has no agent yet." }), true;
     if (!key) return json(res, 503, { error: "CURSOR_API_KEY is missing." }), true;
     try {
-      const info = await getCursorAgent({ apiKey: key, agentId: card.agent.id });
-      const updated = store.updateAgentStatus(id, { status: info.status, agentUrl: info.agentUrl });
+      const info = await getCursorAgentDetail({ apiKey: key, agentId: card.agent.id });
+      const updated = store.updateAgentStatus(id, {
+        status: info.status,
+        agentUrl: info.agentUrl,
+        runId: info.latestRunId,
+        runStatus: info.runStatus,
+        prUrl: info.prUrl,
+      });
       json(res, 200, { card: updated });
     } catch (error) {
       json(res, 502, { error: error.message });
@@ -363,6 +437,19 @@ async function handleModels(req, res, method, path, query) {
     return true;
   }
   return false;
+}
+
+async function handleConnectors(req, res, method, path) {
+  const store = getStore();
+  const match = path.match(/^\/api\/connectors\/([a-z0-9-]+)\/test$/);
+  if (!match) return false;
+  if (method !== "POST") return json(res, 405, { error: "Method not allowed." }), true;
+  const id = match[1];
+  if (!CONNECTOR_IDS.includes(id)) return json(res, 404, { error: "Unknown connector." }), true;
+  const result = await testConnector({ id, cfg: connectorConfig() });
+  store.setMeta(`conntest.${id}`, result);
+  json(res, 200, { id, test: result, sources: sourceStates(buildContextPack(), connectorTestsFromMeta(store)) });
+  return true;
 }
 
 async function handleProposals(req, res, method, path) {
@@ -421,6 +508,10 @@ const server = createServer(async (req, res) => {
     }
     if (path.startsWith("/api/models/")) {
       if (await handleModels(req, res, method, path, query)) return;
+      return void json(res, 404, { error: "Not found." });
+    }
+    if (path.startsWith("/api/connectors/")) {
+      if (await handleConnectors(req, res, method, path)) return;
       return void json(res, 404, { error: "Not found." });
     }
     if (path === "/api/proposals" || path.startsWith("/api/proposals/")) {

@@ -124,6 +124,8 @@ export function buildContextPack() {
   //   offer items   = LANDERS.length (Phase 2 offer landers, one feed item each)
   // Counts come from the real array definitions, not loose substring guesses.
   const coverCount = countEntries(postersSrc, "POSTERS", "id");
+  const postersBlock = sliceExportArray(postersSrc, "POSTERS");
+  const coverIds = [...new Set(matchAll(postersBlock, /\bid:\s*"([a-z0-9-]+)"/g).map((m) => m[1]))];
   const sizes = idsInArray(postersSrc, "SIZES");
   const finishes = idsInArray(postersSrc, "FINISHES");
   const frames = idsInArray(postersSrc, "CATALOG_FRAMES");
@@ -145,6 +147,7 @@ export function buildContextPack() {
     },
     catalog: {
       coverCount,
+      coverIds,
       sizes,
       finishes,
       frames,

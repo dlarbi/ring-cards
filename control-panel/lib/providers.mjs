@@ -7,6 +7,22 @@
 const OPENAI_BASE = "https://api.openai.com/v1";
 const CURSOR_BASE = "https://api.cursor.com/v1";
 
+/** OpenAI chat-completions reasoning_effort values we will send. */
+export const SUPPORTED_REASONING = new Set(["minimal", "low", "medium", "high"]);
+
+/**
+ * Cursor agent lifecycle status (GET /v1/agents/{id}.status). Execution state
+ * lives on runs (latestRunId). ACTIVE = a turn is running/starting; IDLE = last
+ * turn finished (follow-ups accepted; recoverable errors also report IDLE);
+ * ARCHIVED = terminal.
+ */
+export const CURSOR_AGENT_ACTIVE = "ACTIVE";
+export const CURSOR_AGENT_IDLE = "IDLE";
+export const CURSOR_AGENT_ARCHIVED = "ARCHIVED";
+/** Run statuses (GET /v1/agents/{id}/runs/{runId}.status). */
+export const CURSOR_RUN_ACTIVE = new Set(["CREATING", "RUNNING", "WAITING_FOR_BACKGROUND_WORK"]);
+export const CURSOR_RUN_TERMINAL = new Set(["FINISHED", "ERROR", "CANCELLED", "EXPIRED"]);
+
 export class ProviderError extends Error {
   constructor(provider, status, message) {
     super(message);
@@ -93,7 +109,16 @@ export async function runRecommenderModel({
     ],
     response_format: { type: "json_object" },
   };
-  if (reasoning) body.reasoning_effort = reasoning;
+  if (reasoning) {
+    if (!SUPPORTED_REASONING.has(reasoning)) {
+      throw new ProviderError(
+        "openai",
+        0,
+        `Unsupported reasoning_effort "${reasoning}". Use one of: ${[...SUPPORTED_REASONING].join(", ")}.`,
+      );
+    }
+    body.reasoning_effort = reasoning;
+  }
   const res = await fetchImpl(`${OPENAI_BASE}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -112,24 +137,54 @@ export async function runRecommenderModel({
   return { text, usage, model };
 }
 
-/** POST https://api.cursor.com/v1/agents — launches a cloud agent on the repo. */
+/**
+ * Normalize a model argument into the documented launch shape `{ id, params? }`.
+ * Accepts a bare id string or an object `{ id, params }`. `params` is an array
+ * of `{ id, value }` discovered via GET /v1/models; we send no invented ids.
+ * Returns null when no model was chosen (uses the account default).
+ */
+export function toModelSelection(model, params) {
+  if (!model) return null;
+  if (typeof model === "string") {
+    const sel = { id: model };
+    if (Array.isArray(params) && params.length) sel.params = params;
+    return sel;
+  }
+  if (typeof model === "object" && typeof model.id === "string" && model.id) {
+    const sel = { id: model.id };
+    const p = params ?? model.params;
+    if (Array.isArray(p) && p.length) sel.params = p;
+    return sel;
+  }
+  throw new ProviderError("cursor", 0, "Invalid model selection: expected an id string or { id }.");
+}
+
+/**
+ * POST https://api.cursor.com/v1/agents — launches a cloud agent on the repo.
+ * The `model` field is an object `{ id, params? }` per the current contract
+ * (a bare string is rejected by the API). Returns the agent id, url, lifecycle
+ * status (ACTIVE/IDLE/ARCHIVED) and latestRunId (run state and PR live there).
+ */
 export async function launchCursorAgent({
   apiKey,
   prompt,
   repoUrl,
   model,
+  modelParams,
   startingRef = "main",
   autoCreatePR = true,
   fetchImpl = fetch,
 } = {}) {
   if (!apiKey) throw new ProviderError("cursor", 0, "CURSOR_API_KEY is missing.");
+  if (!prompt || !String(prompt).trim()) throw new ProviderError("cursor", 0, "Launch prompt is empty.");
+  if (!repoUrl) throw new ProviderError("cursor", 0, "Launch repo URL is missing.");
   const payload = {
     prompt: { text: prompt },
     repos: [{ url: repoUrl, startingRef }],
     autoCreatePR,
   };
-  // Only the documented launch model id, when the caller picked one.
-  if (model) payload.model = model;
+  const selection = toModelSelection(model, modelParams);
+  if (selection) payload.model = selection;
   const res = await fetchImpl(`${CURSOR_BASE}/agents`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -137,15 +192,18 @@ export async function launchCursorAgent({
   });
   const data = await parseJson(res);
   if (!res.ok) throw new ProviderError("cursor", res.status, messageFrom(data, res.status, "Cursor"));
+  const agent = data?.agent ?? data ?? {};
   return {
-    agentId: data?.agent?.id ?? data?.id ?? null,
-    agentUrl: data?.agent?.url ?? data?.url ?? null,
-    status: data?.agent?.status ?? data?.status ?? "launched",
-    model: model || null,
+    agentId: agent.id ?? null,
+    agentUrl: agent.url ?? null,
+    status: agent.status ?? "ACTIVE",
+    latestRunId: agent.latestRunId ?? data?.run?.id ?? null,
+    runStatus: data?.run?.status ?? null,
+    model: selection?.id ?? null,
   };
 }
 
-/** GET one agent's current status for the card. */
+/** GET https://api.cursor.com/v1/agents/{id} — durable agent metadata. */
 export async function getCursorAgent({ apiKey, agentId, fetchImpl = fetch } = {}) {
   if (!apiKey) throw new ProviderError("cursor", 0, "CURSOR_API_KEY is missing.");
   if (!agentId) throw new ProviderError("cursor", 0, "No agent id.");
@@ -154,10 +212,61 @@ export async function getCursorAgent({ apiKey, agentId, fetchImpl = fetch } = {}
   });
   const data = await parseJson(res);
   if (!res.ok) throw new ProviderError("cursor", res.status, messageFrom(data, res.status, "Cursor"));
+  const agent = data?.agent ?? data ?? {};
   return {
     agentId,
-    status: data?.agent?.status ?? data?.status ?? "unknown",
-    agentUrl: data?.agent?.url ?? data?.url ?? null,
+    status: agent.status ?? "unknown",
+    agentUrl: agent.url ?? null,
+    latestRunId: agent.latestRunId ?? null,
+    name: agent.name ?? null,
+  };
+}
+
+/**
+ * GET https://api.cursor.com/v1/agents/{id}/runs/{runId} — run execution state.
+ * PR links live here at git.branches[].prUrl (per-agent snapshot).
+ */
+export async function getCursorRun({ apiKey, agentId, runId, fetchImpl = fetch } = {}) {
+  if (!apiKey) throw new ProviderError("cursor", 0, "CURSOR_API_KEY is missing.");
+  if (!agentId || !runId) throw new ProviderError("cursor", 0, "No agent id or run id.");
+  const res = await fetchImpl(
+    `${CURSOR_BASE}/agents/${encodeURIComponent(agentId)}/runs/${encodeURIComponent(runId)}`,
+    { headers: { Authorization: `Bearer ${apiKey}` } },
+  );
+  const data = await parseJson(res);
+  if (!res.ok) throw new ProviderError("cursor", res.status, messageFrom(data, res.status, "Cursor"));
+  const branch = Array.isArray(data?.git?.branches) ? data.git.branches.find((b) => b?.prUrl) || data.git.branches[0] : null;
+  return {
+    runId,
+    status: data?.status ?? "unknown",
+    prUrl: branch?.prUrl ?? null,
+    branch: branch?.branch ?? null,
+    durationMs: data?.durationMs ?? null,
+  };
+}
+
+/**
+ * Combined view for a card: agent lifecycle status plus the latest run's state
+ * and PR link. One or two GETs, no paid model call.
+ */
+export async function getCursorAgentDetail({ apiKey, agentId, fetchImpl = fetch } = {}) {
+  const agent = await getCursorAgent({ apiKey, agentId, fetchImpl });
+  let run = null;
+  if (agent.latestRunId) {
+    try {
+      run = await getCursorRun({ apiKey, agentId, runId: agent.latestRunId, fetchImpl });
+    } catch {
+      run = null; // run detail is best-effort; never fail the status refresh over it
+    }
+  }
+  return {
+    agentId,
+    status: agent.status,
+    agentUrl: agent.agentUrl,
+    latestRunId: agent.latestRunId,
+    runStatus: run?.status ?? null,
+    prUrl: run?.prUrl ?? null,
+    branch: run?.branch ?? null,
   };
 }
 

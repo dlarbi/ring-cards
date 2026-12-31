@@ -17,18 +17,45 @@
  */
 import {
   loadLocalEnv,
+  baselineWindowDays,
   cursorApiKey,
   expertIntervalDays,
+  ga4PropertyId,
+  googleServiceAccountJson,
+  googleServiceAccountPath,
   maxRunsPerDay,
   maxTokensPerRun,
+  minOutcomeSampleSize,
   openaiApiKey,
   recommenderEnabled,
   recommenderModel,
   recommenderReasoning,
+  searchConsoleSite,
+  shopBaseUrl,
+  stripeReadonlyKey,
 } from "./lib/config.mjs";
 import { getStore } from "./db.mjs";
+import { buildConnectors } from "./lib/analytics.mjs";
+import { gatherLiveInputs } from "./lib/gather.mjs";
+import { computeOutcomes } from "./lib/outcomes.mjs";
+import { buildContextPack } from "./lib/grounding.mjs";
 import { liveProvider } from "./lib/providers.mjs";
+import { acquireCollectLock, releaseCollectLock } from "./lib/lock.mjs";
 import { runRecommendations } from "./lib/recommend.mjs";
+
+/** Resolve the connector config block from env (no network, no secrets logged). */
+export function connectorConfig() {
+  return {
+    ga4PropertyId: ga4PropertyId(),
+    searchConsoleSite: searchConsoleSite(),
+    stripeReadonlyKey: stripeReadonlyKey(),
+    googleServiceAccountJson: googleServiceAccountJson(),
+    googleServiceAccountPath: googleServiceAccountPath(),
+    shopBaseUrl: shopBaseUrl(),
+    baselineWindowDays: baselineWindowDays(),
+    minOutcomeSampleSize: minOutcomeSampleSize(),
+  };
+}
 
 /**
  * @param {object} opts
@@ -38,24 +65,63 @@ import { runRecommendations } from "./lib/recommend.mjs";
 export async function collect({ allowModel = false, enforceCadence = true } = {}) {
   loadLocalEnv();
   const store = getStore();
-  const key = openaiApiKey();
-  const useModel = allowModel && recommenderEnabled() && !!key;
-  const provider = useModel
-    ? liveProvider({ openaiApiKey: key, cursorApiKey: cursorApiKey() })
-    : null;
-  const result = await runRecommendations({
-    store,
-    provider,
-    config: {
-      recommenderEnabled: recommenderEnabled(),
-      recommenderModel: recommenderModel(),
-      recommenderReasoning: recommenderReasoning(),
-      maxRunsPerDay: maxRunsPerDay(),
-      maxTokensPerRun: maxTokensPerRun(),
-      cadence: { enforce: enforceCadence, intervalDays: expertIntervalDays() },
-    },
-  });
-  return result;
+
+  // Concurrency guard: never let two unattended passes run at once. The lease
+  // self-expires so a crashed run cannot wedge the scheduler forever.
+  const lock = acquireCollectLock(store);
+  if (!lock.acquired) {
+    return { skippedLock: true, lockHeldSince: lock.heldSince, measured: 0, ecommerce: 0, seo: 0, inserted: 0, updated: 0, tokens: 0, skipped: [`another collection is running (since ${lock.heldSince})`], errors: [] };
+  }
+
+  try {
+    const key = openaiApiKey();
+    const useModel = allowModel && recommenderEnabled() && !!key;
+    const provider = useModel
+      ? liveProvider({ openaiApiKey: key, cursorApiKey: cursorApiKey() })
+      : null;
+
+    const pack = buildContextPack();
+    const cfg = connectorConfig();
+    const live = await gatherLiveInputs({ cfg, pack });
+
+    const result = await runRecommendations({
+      store,
+      provider,
+      pack,
+      config: {
+        recommenderEnabled: recommenderEnabled(),
+        recommenderModel: recommenderModel(),
+        recommenderReasoning: recommenderReasoning(),
+        maxRunsPerDay: maxRunsPerDay(),
+        maxTokensPerRun: maxTokensPerRun(),
+        cadence: { enforce: enforceCadence, intervalDays: expertIntervalDays() },
+      },
+      measuredExtra: live.measuredExtra,
+      rendered: live.rendered,
+      analytics: live.analytics,
+      searchConsole: live.searchConsole,
+    });
+    result.connectorErrors = live.errors;
+
+    // Auto before/after outcomes for measurable cards (uses the same connectors).
+    try {
+      const { connectors } = buildConnectors(cfg, {});
+      if (Object.keys(connectors).length) {
+        result.outcomes = await computeOutcomes({
+          store,
+          connectors,
+          days: cfg.baselineWindowDays,
+          minSample: cfg.minOutcomeSampleSize,
+        });
+      }
+    } catch (e) {
+      result.errors.push(`outcomes: ${e.message}`);
+    }
+
+    return result;
+  } finally {
+    releaseCollectLock(store, lock.token);
+  }
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;

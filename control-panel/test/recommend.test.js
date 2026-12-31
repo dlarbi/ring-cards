@@ -37,12 +37,18 @@ test("runRecommendations with a provider writes measured + model cards and logs 
   assert.equal(result.measured, 1);
   assert.ok(result.ecommerce >= 1 && result.seo >= 1);
   assert.ok(result.tokens >= 10);
-  // ecommerce + seo produced the same target here, so reconcile merged them:
-  // measured feed-parity card + one merged model card = 2 stored cards.
+  // ecommerce + seo produced the same target/category but are DIFFERENT actions
+  // from different engines, so reconcile keeps them separate (no merge) and
+  // only cross-links them: measured feed-parity + ecommerce + seo = 3 cards.
   const stored = store.listCards();
-  assert.equal(stored.length, 2);
-  const merged = stored.find((c) => c.origin.includes("ecommerce") && c.origin.includes("seo"));
-  assert.ok(merged, "same-target model cards should reconcile into one combined-origin card");
+  assert.equal(stored.length, 3);
+  const eco = stored.find((c) => c.origin.includes("ecommerce"));
+  const seo = stored.find((c) => c.origin.includes("seo"));
+  assert.ok(eco && seo, "ecommerce and seo cards are stored separately, not merged");
+  assert.ok(
+    Array.isArray(eco.evidence.related) && eco.evidence.related.includes(seo.dedupeFingerprint),
+    "same category+target cards are cross-linked via evidence.related",
+  );
   assert.ok(store.spendSince("2000-01-01T00:00:00.000Z").tokens >= 10);
   store.close();
 });

@@ -108,6 +108,36 @@ export function openaiApiKey() {
   return envValue("OPENAI_API_KEY");
 }
 
+/* ---- Read-only analytics connectors (all optional) ---- */
+export function ga4PropertyId() {
+  return envValue("GA4_PROPERTY_ID");
+}
+export function searchConsoleSite() {
+  return envValue("SEARCH_CONSOLE_SITE");
+}
+export function stripeReadonlyKey() {
+  return envValue("STRIPE_READONLY_KEY");
+}
+/** Inline service-account JSON or a path to it; shared by GA4 + Search Console. */
+export function googleServiceAccountJson() {
+  return envValue("GOOGLE_SERVICE_ACCOUNT_JSON");
+}
+export function googleServiceAccountPath() {
+  return envValue("GOOGLE_APPLICATION_CREDENTIALS");
+}
+/** Base URL for the rendered-pages collector. Unset = rendered layer disabled. */
+export function shopBaseUrl() {
+  return envValue("SHOP_BASE_URL");
+}
+/** Matched-baseline window length, in days (current vs prior equal window). */
+export function baselineWindowDays() {
+  return envNum("BASELINE_WINDOW_DAYS", 28);
+}
+/** Minimum sessions/clicks/orders before an auto before/after outcome is trusted. */
+export function minOutcomeSampleSize() {
+  return envNum("OUTCOME_MIN_SAMPLE", 100);
+}
+
 /** Resolved SQLite path. Override with CONTROL_PANEL_DB_PATH (used by tests). */
 export function dbPath() {
   return envValue("CONTROL_PANEL_DB_PATH") || join(PANEL_ROOT, "data", "proposals.sqlite");

@@ -9,8 +9,22 @@ import { fingerprint, priorityScore } from "./ranking.mjs";
  *   configured   - a credential is present locally but unverified here
  *   needs-access  - no credential / account yet; nothing is assumed
  */
-export function sourceStates(pack) {
-  const cred = (name) => (envValue(name) ? "configured" : "needs-access");
+export function sourceStates(pack, tests = {}) {
+  // A configured credential resolves to "configured" until a real connection
+  // test runs; the test result (stored in meta) promotes it to "connected" or
+  // demotes it to "error". No network call happens here.
+  const resolve = (name, test) => {
+    if (!envValue(name)) return "needs-access";
+    if (test?.ok === true) return "connected";
+    if (test?.ok === false) return "error";
+    return "configured";
+  };
+  const testDetail = (test) =>
+    test?.ok === true
+      ? ` Last test OK${test.at ? ` (${test.at})` : ""}.`
+      : test?.ok === false
+        ? ` Last test FAILED: ${test.detail || "unknown error"}.`
+        : "";
   return [
     {
       id: "catalog",
@@ -23,26 +37,30 @@ export function sourceStates(pack) {
     {
       id: "ga4",
       label: "GA4 (sessions, funnel)",
-      state: envValue("GA4_PROPERTY_ID") ? "configured" : "needs-access",
-      detail: envValue("GA4_PROPERTY_ID")
-        ? "Property id set; Data API read is unverified here."
-        : "Needs a GA4 Data API service account and property id. No data assumed.",
+      state: resolve("GA4_PROPERTY_ID", tests.ga4),
+      detail:
+        (envValue("GA4_PROPERTY_ID")
+          ? "Property id + service account set; aggregate Data API read."
+          : "Needs a GA4 Data API service account and property id. No data assumed.") + testDetail(tests.ga4),
     },
     {
       id: "search-console",
       label: "Search Console (queries, CTR, position)",
-      state: cred("SEARCH_CONSOLE_SITE"),
-      detail: envValue("SEARCH_CONSOLE_SITE")
-        ? "Site set; API read is unverified here."
-        : "Needs Search Console API access. SEO figures stay assumption-only until connected.",
+      state: resolve("SEARCH_CONSOLE_SITE", tests["search-console"]),
+      detail:
+        (envValue("SEARCH_CONSOLE_SITE")
+          ? "Site + service account set; aggregate Search Analytics read."
+          : "Needs Search Console API access. SEO figures stay assumption-only until connected.") +
+        testDetail(tests["search-console"]),
     },
     {
       id: "stripe",
       label: "Stripe (orders, revenue, refunds)",
-      state: cred("STRIPE_READONLY_KEY"),
-      detail: envValue("STRIPE_READONLY_KEY")
-        ? "Read-only key set; API read is unverified here."
-        : "Needs a restricted read-only Stripe key. No sales totals assumed.",
+      state: resolve("STRIPE_READONLY_KEY", tests.stripe),
+      detail:
+        (envValue("STRIPE_READONLY_KEY")
+          ? "Read-only key set; aggregate succeeded-charge totals."
+          : "Needs a restricted read-only Stripe key. No sales totals assumed.") + testDetail(tests.stripe),
     },
     {
       id: "feeds-live",

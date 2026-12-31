@@ -521,8 +521,64 @@ button.primary:disabled {
 .state-needs-config {
   color: var(--warn);
 }
-.state-missing {
+.state-missing,
+.state-error {
   color: var(--accent);
+}
+.source-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.dataflow {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+}
+.dataflow summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.dataflow dl {
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.dataflow dt {
+  font-weight: 600;
+}
+.dataflow dd {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+}
+
+.outcome-banner {
+  border: 2px solid var(--rule, #111);
+  box-shadow: 3px 3px 0 var(--rule, #111);
+  padding: 0.4rem 0.6rem;
+  margin: 0.5rem 0;
+  background: #fff;
+}
+.outcome-verdict {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.outcome-worked {
+  border-color: var(--ok);
+}
+.outcome-worse {
+  border-color: var(--accent);
+}
+.related {
+  margin: 0.35rem 0 0;
+}
+.badge-origin-manual {
+  background: #eee;
+}
+.card.origin-manual {
+  border-left: 4px solid #bbb;
 }
 
 .config-models {

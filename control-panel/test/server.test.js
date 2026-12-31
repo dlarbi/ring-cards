@@ -17,7 +17,7 @@ globalThis.fetch = async (url, options) => {
   if (u.startsWith("https://api.cursor.com/v1/agents")) {
     if (options?.method === "POST") {
       launches.push(JSON.parse(options.body));
-      return { ok: true, status: 200, json: async () => ({ agent: { id: "bc-test", url: "https://cursor.com/agents/bc-test", status: "RUNNING" } }) };
+      return { ok: true, status: 200, json: async () => ({ agent: { id: "bc-test", url: "https://cursor.com/agents/bc-test", status: "ACTIVE", latestRunId: "run-test" }, run: { id: "run-test", status: "CREATING" } }) };
     }
     return { ok: true, status: 200, json: async () => ({ agent: { id: "bc-test", status: "FINISHED", url: "https://cursor.com/agents/bc-test" } }) };
   }
@@ -48,6 +48,18 @@ test("GET /api/status returns the honest source and model shape", async () => {
   assert.equal(body.handoff.defaultModel, "gpt-6.3-astra");
   assert.ok(Array.isArray(body.sources));
   assert.ok(body.sources.find((s) => s.id === "ga4").state === "needs-access");
+  // Honest, specific data-flow description (not "everything stays on this computer").
+  assert.ok(body.dataFlow.toOpenAI.includes("OpenAI"));
+  assert.ok(body.dataFlow.toCursor.includes("Cursor"));
+  assert.ok(body.dataFlow.local.includes("stay on this computer"));
+});
+
+test("connector connection-test endpoint reports an honest unconfigured result", async () => {
+  const { status, body } = await jget("/api/connectors/ga4/test", { method: "POST" });
+  assert.equal(status, 200);
+  assert.equal(body.test.ok, false);
+  assert.match(body.test.detail, /Not configured/);
+  assert.ok(Array.isArray(body.sources));
 });
 
 test("handoff launches with the chosen per-card model and guards double launches", async () => {
@@ -64,7 +76,7 @@ test("handoff launches with the chosen per-card model and guards double launches
     body: JSON.stringify({ model: "gpt-6.3-astra" }),
   });
   assert.equal(h1.status, 200);
-  assert.equal(launches.at(-1).model, "gpt-6.3-astra", "per-card launch model must be sent");
+  assert.deepEqual(launches.at(-1).model, { id: "gpt-6.3-astra" }, "per-card launch model must be an { id } object");
   assert.match(launches.at(-1).prompt.text, /do NOT deploy/);
   assert.equal(h1.body.card.agent.id, "bc-test");
   assert.equal(h1.body.card.status, "in-progress");

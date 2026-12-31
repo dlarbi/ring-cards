@@ -91,20 +91,62 @@ function renderStatus() {
   el("config-note").textContent = `Shop repo: ${s.shopRepoUrl}`;
 }
 
+const TESTABLE_CONNECTORS = new Set(["ga4", "search-console", "stripe"]);
+
 function renderSources() {
   const list = el("sources-list");
   list.replaceChildren();
-  const addRow = (label, stateVal, detail) => {
+  const addRow = (label, stateVal, detail, src) => {
     const row = text("div", "source");
     const left = text("div");
     left.append(text("strong", null, label));
     if (detail) left.append(text("div", "muted small", detail));
-    row.append(left, text("div", `state state-${stateVal}`, stateVal));
+    row.append(left);
+    const right = text("div", "source-right");
+    right.append(text("div", `state state-${stateVal}`, stateVal));
+    // A real connection test button for configured connectors.
+    if (src && TESTABLE_CONNECTORS.has(src.id) && stateVal !== "needs-access") {
+      const btn = text("button", "link-btn", "Test connection");
+      btn.addEventListener("click", () => testConnector(src.id, btn));
+      right.append(btn);
+    }
+    row.append(right);
     list.append(row);
   };
   addRow("Cursor API key", state.status.keys.cursor === "configured" ? "configured" : "missing");
   addRow("OpenAI API key", state.status.keys.openai === "configured" ? "configured" : "missing");
-  for (const src of state.status.sources || []) addRow(src.label, src.state, src.detail);
+  for (const src of state.status.sources || []) addRow(src.label, src.state, src.detail, src);
+  renderDataFlow();
+}
+
+function renderDataFlow() {
+  const dl = el("dataflow-list");
+  if (!dl) return;
+  dl.replaceChildren();
+  const flow = state.status?.dataFlow;
+  if (!flow) return;
+  const add = (term, desc) => {
+    dl.append(text("dt", null, term));
+    dl.append(text("dd", null, desc));
+  };
+  add("Stays local", flow.local);
+  add("Sent to OpenAI (model engines)", flow.toOpenAI);
+  add("Sent to Cursor (Start in Cursor)", flow.toCursor);
+}
+
+async function testConnector(id, btn) {
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Testing...";
+  const { ok, data } = await api(`/api/connectors/${id}/test`, { method: "POST" });
+  btn.disabled = false;
+  btn.textContent = original;
+  if (ok && data.sources) {
+    state.status.sources = data.sources;
+    renderSources();
+  } else if (data?.test) {
+    alert(`${id}: ${data.test.detail}`);
+  }
 }
 
 async function loadModels() {
@@ -179,6 +221,10 @@ function renderCard(card) {
     article.append(text("p", "card-rationale", card.rationale || card.description));
   }
 
+  // Auto before/after outcome, shown when the collector has computed one.
+  const banner = renderOutcomeBanner(card);
+  if (banner) article.append(banner);
+
   // Start in Cursor is the prominent primary action, always visible.
   article.append(renderHandoff(card));
 
@@ -216,6 +262,10 @@ function renderCard(card) {
     article.append(details);
   }
 
+  // Cross-linked sibling actions on the same target (not merged).
+  const related = renderRelated(card);
+  if (related) article.append(related);
+
   // Secondary controls (snooze, dismiss, outcome, delete) fold away too.
   article.append(renderSecondaryActions(card));
   return article;
@@ -240,31 +290,66 @@ function renderHandoff(card) {
   wrap.append(select);
 
   const launch = text("button", "primary launch-btn", "Start in Cursor");
-  const agentStatus = (card.agent?.status || "").toUpperCase();
-  const agentActive = card.agent?.id && agentStatus !== "FAILED" && agentStatus !== "FINISHED" && agentStatus !== "ERROR";
-  if (agentActive) {
+  // Agent lifecycle: ACTIVE = a turn is running; IDLE = finished/awaiting
+  // follow-up; ARCHIVED = terminal. Block relaunch unless terminal/failed.
+  const agentStatus = String(card.agent?.status || "");
+  const blocked = card.agent?.id && !["ARCHIVED", "launch-failed", "failed"].includes(agentStatus);
+  if (agentStatus === "ACTIVE" || agentStatus === "launching") {
     launch.disabled = true;
     launch.textContent = "Running in Cursor";
+  } else if (blocked) {
+    launch.disabled = true;
+    launch.textContent = "Handed off";
   }
   launch.addEventListener("click", () => handoff(card.id, select.value, launch));
   wrap.append(launch);
 
   if (card.agent?.id) {
     const status = text("span", "agent-status");
-    status.append(`agent: ${card.agent.status || "launched"}${card.agent.model ? " \u00b7 " + card.agent.model : ""} `);
+    const runPart = card.agent.runStatus ? ` (run ${card.agent.runStatus})` : "";
+    status.append(`agent: ${card.agent.status || "launched"}${runPart}${card.agent.model ? " \u00b7 " + card.agent.model : ""} `);
     if (card.agent.url) {
       const a = document.createElement("a");
       a.href = card.agent.url;
       a.target = "_blank";
       a.rel = "noreferrer";
-      a.textContent = "open";
+      a.textContent = "open agent";
       status.append(a);
+    }
+    if (card.agent.prUrl) {
+      const pr = document.createElement("a");
+      pr.href = card.agent.prUrl;
+      pr.target = "_blank";
+      pr.rel = "noreferrer";
+      pr.textContent = "view PR";
+      status.append(" \u00b7 ", pr);
     }
     const refresh = text("button", "link-btn", "Refresh status");
     refresh.addEventListener("click", () => refreshAgent(card.id));
     status.append(" ");
     wrap.append(status, refresh);
   }
+  return wrap;
+}
+
+function renderOutcomeBanner(card) {
+  const o = card.outcome;
+  if (!o || o === "pending") return null;
+  const wrap = text("div", `outcome-banner outcome-${o}`);
+  wrap.append(text("span", "outcome-verdict", `Outcome: ${o}`));
+  if (card.outcomeNote) wrap.append(text("div", "muted small", card.outcomeNote));
+  return wrap;
+}
+
+function renderRelated(card) {
+  const related = card.evidence?.related;
+  if (!Array.isArray(related) || !related.length) return null;
+  const byFp = new Map((state.cards || []).map((c) => [c.dedupeFingerprint, c]));
+  const titles = related.map((fp) => byFp.get(fp)?.title).filter(Boolean);
+  if (!titles.length) return null;
+  const wrap = text("div", "related muted small");
+  wrap.append(text("span", null, `Related action${titles.length > 1 ? "s" : ""} on the same target: `));
+  wrap.append(text("span", null, titles.join("; ")));
   return wrap;
 }
 
@@ -299,7 +384,7 @@ function renderSecondaryActions(card) {
   );
 
   const outcomeLabel = text("label", "inline-outcome");
-  outcomeLabel.append(text("span", "muted small", "Outcome"));
+  outcomeLabel.append(text("span", "muted small", "Outcome (auto when measurable; override here)"));
   const outcome = document.createElement("select");
   outcome.setAttribute("aria-label", "Outcome");
   for (const o of ["pending", "worked", "no-change", "worse", "inconclusive"]) {

@@ -12,7 +12,9 @@
         <h1>Ring Cards growth board</h1>
         <p class="lead">
           Evidence-based sales-growth actions from three engines: measured analytics,
-          an ecommerce expert, and an SEO/reach expert. Everything stays on this computer.
+          an ecommerce expert, and an SEO/reach expert. Raw data and keys stay on this
+          computer; a grounded context pack is sent to OpenAI only when you run the model
+          engines, and a single card is sent to Cursor only when you press Start in Cursor.
         </p>
       </header>
 
@@ -106,6 +108,10 @@
       <section class="config" aria-labelledby="config-heading">
         <h2 id="config-heading">Config and data sources</h2>
         <div id="sources-list" class="sources"></div>
+        <details class="dataflow">
+          <summary>What leaves this computer, and where it goes</summary>
+          <dl id="dataflow-list"></dl>
+        </details>
         <div class="config-models">
           <button type="button" id="refresh-cursor-models">Refresh Cursor model catalog</button>
           <button type="button" id="refresh-openai-models">Verify OpenAI models</button>

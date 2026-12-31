@@ -60,7 +60,7 @@ test("seo engine tolerates malformed output and clamps confidence", async () => 
   assert.deepEqual(cards, []);
 });
 
-test("reconcile merges measured + ecommerce hits on one target", () => {
+test("reconcile cross-links (does NOT merge) different actions on one target", () => {
   const measured = {
     title: "Feed parity",
     category: "catalog",
@@ -79,9 +79,32 @@ test("reconcile merges measured + ecommerce hits on one target", () => {
     priorityScore: priorityScore({ confidence: "medium", priority: "now" }),
     dedupeFingerprint: fingerprint("catalog", "feed-parity", "ecommerce"),
   };
-  const merged = reconcile([measured, expert]);
-  assert.equal(merged.length, 1);
-  assert.deepEqual([...merged[0].origin].sort(), ["ecommerce", "measured"]);
-  assert.ok(merged[0].evidence.facts.includes("expected 344"));
-  assert.ok(merged[0].evidence.facts.includes("titles verbose"));
+  const result = reconcile([measured, expert]);
+  // Two distinct actions survive as two cards; they are only cross-linked.
+  assert.equal(result.length, 2);
+  const eco = result.find((c) => c.origin.includes("ecommerce"));
+  const meas = result.find((c) => c.origin.includes("measured"));
+  assert.deepEqual(eco.origin, ["ecommerce"], "origins are not blended");
+  assert.ok(eco.evidence.related.includes(meas.dedupeFingerprint));
+  assert.ok(meas.evidence.related.includes(eco.dedupeFingerprint));
+  // Each keeps only its own facts.
+  assert.ok(eco.evidence.facts.includes("titles verbose"));
+  assert.ok(!eco.evidence.facts.includes("expected 344"));
+});
+
+test("reconcile still collapses a true duplicate emission (identical fingerprint)", () => {
+  const a = {
+    title: "Dup A",
+    category: "cro",
+    origin: ["ecommerce"],
+    evidence: { facts: ["x"] },
+    confidence: "low",
+    priorityScore: 20,
+    dedupeFingerprint: fingerprint("cro", "same", "ecommerce"),
+  };
+  const b = { ...a, title: "Dup B", evidence: { facts: ["y"] }, priorityScore: 40, confidence: "high" };
+  const result = reconcile([a, b]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, "Dup B", "the stronger duplicate wins");
+  assert.ok(result[0].evidence.facts.includes("x") && result[0].evidence.facts.includes("y"));
 });

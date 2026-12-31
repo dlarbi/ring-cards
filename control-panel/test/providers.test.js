@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  getCursorAgentDetail,
   launchCursorAgent,
   listCursorModels,
   listOpenAIModels,
   ProviderError,
   runRecommenderModel,
+  toModelSelection,
 } from "../lib/providers.mjs";
 
 function mockFetch(handler) {
@@ -78,12 +80,26 @@ test("runRecommenderModel sends model + reasoning and returns usage", async () =
   assert.equal(out.usage.totalTokens, 15);
 });
 
-test("launchCursorAgent includes the per-card model id in the payload", async () => {
+test("toModelSelection builds the documented { id } object, never a bare string", () => {
+  assert.deepEqual(toModelSelection("gpt-6.3-astra"), { id: "gpt-6.3-astra" });
+  assert.deepEqual(toModelSelection({ id: "m", params: [{ id: "fast", value: "true" }] }), {
+    id: "m",
+    params: [{ id: "fast", value: "true" }],
+  });
+  assert.equal(toModelSelection(null), null);
+});
+
+test("launchCursorAgent sends model as { id } object per the current contract", async () => {
   let captured;
   const fetchImpl = mockFetch((url, options) => {
     assert.match(url, /api\.cursor\.com\/v1\/agents$/);
     captured = JSON.parse(options.body);
-    return { body: { agent: { id: "bc-1", url: "https://cursor.com/agents/bc-1", status: "RUNNING" } } };
+    return {
+      body: {
+        agent: { id: "bc-1", url: "https://cursor.com/agents/bc-1", status: "ACTIVE", latestRunId: "run-1" },
+        run: { id: "run-1", status: "CREATING" },
+      },
+    };
   });
   const res = await launchCursorAgent({
     apiKey: "k",
@@ -92,21 +108,53 @@ test("launchCursorAgent includes the per-card model id in the payload", async ()
     model: "gpt-6.3-astra",
     fetchImpl,
   });
-  assert.equal(captured.model, "gpt-6.3-astra");
+  // The contract requires an object; a bare string here is the bug we fixed.
+  assert.deepEqual(captured.model, { id: "gpt-6.3-astra" });
+  assert.notEqual(typeof captured.model, "string");
   assert.equal(captured.autoCreatePR, true);
+  assert.equal(captured.prompt.text, "do a thing");
   assert.equal(captured.repos[0].startingRef, "main");
   assert.equal(res.agentId, "bc-1");
   assert.equal(res.agentUrl, "https://cursor.com/agents/bc-1");
+  assert.equal(res.status, "ACTIVE");
+  assert.equal(res.latestRunId, "run-1");
 });
 
 test("launchCursorAgent omits model when none is chosen (no invented id)", async () => {
   let captured;
   const fetchImpl = mockFetch((url, options) => {
     captured = JSON.parse(options.body);
-    return { body: { agent: { id: "bc-2" } } };
+    return { body: { agent: { id: "bc-2", status: "ACTIVE" } } };
   });
   await launchCursorAgent({ apiKey: "k", prompt: "x", repoUrl: "r", fetchImpl });
   assert.equal("model" in captured, false);
+});
+
+test("getCursorAgentDetail reads lifecycle status + run PR link", async () => {
+  const fetchImpl = mockFetch((url) => {
+    if (/\/runs\//.test(url)) {
+      return {
+        body: {
+          id: "run-1",
+          status: "FINISHED",
+          git: { branches: [{ repoUrl: "github.com/dlarbi/ring-cards", branch: "cursor/x", prUrl: "https://github.com/dlarbi/ring-cards/pull/9" }] },
+        },
+      };
+    }
+    return { body: { id: "bc-1", status: "IDLE", url: "https://cursor.com/agents/bc-1", latestRunId: "run-1" } };
+  });
+  const info = await getCursorAgentDetail({ apiKey: "k", agentId: "bc-1", fetchImpl });
+  assert.equal(info.status, "IDLE");
+  assert.equal(info.runStatus, "FINISHED");
+  assert.equal(info.prUrl, "https://github.com/dlarbi/ring-cards/pull/9");
+});
+
+test("runRecommenderModel rejects an unsupported reasoning_effort (no silent downgrade)", async () => {
+  const fetchImpl = mockFetch(() => ({ body: {} }));
+  await assert.rejects(
+    () => runRecommenderModel({ apiKey: "k", model: "m", system: "s", user: "u", reasoning: "ultra", fetchImpl }),
+    (e) => e instanceof ProviderError && /Unsupported reasoning_effort/.test(e.message),
+  );
 });
 
 test("provider errors surface status, never silently downgrade", async () => {

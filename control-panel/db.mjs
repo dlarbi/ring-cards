@@ -40,6 +40,9 @@ const ADDED_COLUMNS = [
   ["agent_url", "TEXT NOT NULL DEFAULT ''"],
   ["agent_status", "TEXT NOT NULL DEFAULT ''"],
   ["agent_model", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_run_id", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_run_status", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_pr_url", "TEXT NOT NULL DEFAULT ''"],
   ["launched_at", "TEXT NOT NULL DEFAULT ''"],
 ];
 
@@ -180,6 +183,9 @@ export function createStore(path = dbPath()) {
         url: row.agent_url || null,
         status: row.agent_status || null,
         model: row.agent_model || null,
+        runId: row.agent_run_id || null,
+        runStatus: row.agent_run_status || null,
+        prUrl: row.agent_pr_url || null,
         launchedAt: row.launched_at || null,
       },
       createdAt: row.created_at,
@@ -188,7 +194,7 @@ export function createStore(path = dbPath()) {
   }
 
   const allColumns =
-    "id, title, description, created_at, updated_at, kind, category, origin, rationale, evidence_json, confidence, priority_score, status, dedupe_fingerprint, outcome, outcome_note, dismiss_reason, snooze_until, agent_id, agent_url, agent_status, agent_model, launched_at";
+    "id, title, description, created_at, updated_at, kind, category, origin, rationale, evidence_json, confidence, priority_score, status, dedupe_fingerprint, outcome, outcome_note, dismiss_reason, snooze_until, agent_id, agent_url, agent_status, agent_model, agent_run_id, agent_run_status, agent_pr_url, launched_at";
 
   function getCard(id) {
     const row = db.prepare(`SELECT ${allColumns} FROM proposals WHERE id = ?`).get(id);
@@ -362,8 +368,11 @@ export function createStore(path = dbPath()) {
     claimForLaunch(id) {
       const card = getCard(id);
       if (!card) return { missing: true };
-      const liveAgent = card.agent.id && !["failed", "cancelled", "error"].includes(String(card.agent.status));
-      if (card.status === "in-progress" && liveAgent) {
+      // An agent still counts as live unless it is terminal (ARCHIVED) or a
+      // prior launch failed. ACTIVE/IDLE/launching all block a second launch.
+      const terminal = ["ARCHIVED", "failed", "launch-failed", ""].includes(String(card.agent.status || ""));
+      const liveAgent = card.agent.id && !terminal;
+      if (card.status === "in-progress" && (liveAgent || card.agent.status === "launching")) {
         return { conflict: true, card };
       }
       db.prepare("UPDATE proposals SET status = 'in-progress', agent_status = 'launching', updated_at = ? WHERE id = ?").run(
@@ -373,24 +382,35 @@ export function createStore(path = dbPath()) {
       return { card: getCard(id) };
     },
 
-    recordLaunch(id, { agentId, agentUrl, status, model }) {
+    recordLaunch(id, { agentId, agentUrl, status, model, runId, runStatus, prUrl }) {
       db.prepare(
-        "UPDATE proposals SET agent_id = ?, agent_url = ?, agent_status = ?, agent_model = ?, launched_at = ?, status = 'in-progress', updated_at = ? WHERE id = ?",
-      ).run(agentId || "", agentUrl || "", status || "launched", model || "", nowIso(), nowIso(), id);
+        "UPDATE proposals SET agent_id = ?, agent_url = ?, agent_status = ?, agent_model = ?, agent_run_id = ?, agent_run_status = ?, agent_pr_url = ?, launched_at = ?, status = 'in-progress', updated_at = ? WHERE id = ?",
+      ).run(
+        agentId || "",
+        agentUrl || "",
+        status || "ACTIVE",
+        model || "",
+        runId || "",
+        runStatus || "",
+        prUrl || "",
+        nowIso(),
+        nowIso(),
+        id,
+      );
       return getCard(id);
     },
 
-    clearLaunch(id, agentStatus = "") {
+    clearLaunch(id, agentStatus = "launch-failed") {
       db.prepare(
         "UPDATE proposals SET agent_status = ?, status = CASE WHEN status = 'in-progress' THEN 'pending' ELSE status END, updated_at = ? WHERE id = ?",
       ).run(agentStatus, nowIso(), id);
       return getCard(id);
     },
 
-    updateAgentStatus(id, { status, agentUrl } = {}) {
+    updateAgentStatus(id, { status, agentUrl, runId, runStatus, prUrl } = {}) {
       db.prepare(
-        "UPDATE proposals SET agent_status = COALESCE(?, agent_status), agent_url = COALESCE(?, agent_url), updated_at = ? WHERE id = ?",
-      ).run(status ?? null, agentUrl ?? null, nowIso(), id);
+        "UPDATE proposals SET agent_status = COALESCE(?, agent_status), agent_url = COALESCE(?, agent_url), agent_run_id = COALESCE(?, agent_run_id), agent_run_status = COALESCE(?, agent_run_status), agent_pr_url = COALESCE(?, agent_pr_url), updated_at = ? WHERE id = ?",
+      ).run(status ?? null, agentUrl ?? null, runId ?? null, runStatus ?? null, prUrl ?? null, nowIso(), id);
       return getCard(id);
     },
 

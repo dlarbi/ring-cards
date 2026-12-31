@@ -1,4 +1,5 @@
 import { contextPackForPrompt } from "./grounding.mjs";
+import { renderedContextForPrompt } from "./render.mjs";
 import { measuredCards } from "./signals.mjs";
 import { fingerprint, priorityScore } from "./ranking.mjs";
 
@@ -30,8 +31,15 @@ const SEO_SYSTEM = `You are a proactive SEO/organic-reach strategist for a real 
 Using CONTEXT (catalog, existing collections, journal, routes) plus Search Console demand ONLY when it is provided, propose ways to win more QUALIFIED reach: under-served or new search intent, topical gaps the catalog can support, internal links into existing collections, and relevant organic surfaces. Inventory existing coverage first and never duplicate a page that already targets an intent.
 ${SHARED_RULES}`;
 
-function buildUserPrompt(pack, extra) {
-  return `CONTEXT=${contextPackForPrompt(pack)}\n${extra || ""}\nProduce 2-4 of the highest-value cards. Keep each card specific to this shop.`;
+function buildUserPrompt(pack, extra, rendered) {
+  const renderedText = renderedContextForPrompt(rendered);
+  const renderedBlock = renderedText
+    ? `\nRENDERED_PAGES (actual visible text and headings a visitor sees; treat as facts):\n${renderedText}\n`
+    : "\nRENDERED_PAGES: not available (shop not running); reason from CONTEXT source only.\n";
+  return (
+    `CONTEXT=${contextPackForPrompt(pack)}\n${renderedBlock}${extra || ""}\n` +
+    `Produce 2-4 of the highest-value cards. Keep each card specific to this shop.`
+  );
 }
 
 function parseCards(text) {
@@ -84,18 +92,22 @@ async function runModelEngine({ provider, model, reasoning, system, user, origin
   return { cards, usage: usage || { promptTokens: 0, completionTokens: 0, totalTokens: 0 } };
 }
 
-export function runExpertEcommerceEngine({ pack, provider, model, reasoning }) {
+export function runExpertEcommerceEngine({ pack, provider, model, reasoning, rendered, analytics }) {
+  const extra = analytics
+    ? `ANALYTICS=${JSON.stringify(analytics)} (real aggregate GA4/Stripe figures; you may cite these). ` +
+      "Focus on conversion and revenue on the existing pages and offers."
+    : "No analytics connected: do not state traffic or revenue figures; focus on conversion and revenue on the existing pages and offers.";
   return runModelEngine({
     provider,
     model,
     reasoning,
     system: ECOMMERCE_SYSTEM,
-    user: buildUserPrompt(pack, "Focus on conversion and revenue on the existing pages and offers."),
+    user: buildUserPrompt(pack, extra, rendered),
     origin: "ecommerce",
   });
 }
 
-export function runSeoReachEngine({ pack, provider, model, reasoning, searchConsole }) {
+export function runSeoReachEngine({ pack, provider, model, reasoning, searchConsole, rendered }) {
   const extra = searchConsole
     ? `SEARCH_CONSOLE=${JSON.stringify(searchConsole)} (real demand; you may cite these figures).`
     : "SEARCH_CONSOLE is NOT connected: do not state any volume or ranking; mark demand as an assumption and cap confidence at medium.";
@@ -104,7 +116,7 @@ export function runSeoReachEngine({ pack, provider, model, reasoning, searchCons
     model,
     reasoning,
     system: SEO_SYSTEM,
-    user: buildUserPrompt(pack, extra),
+    user: buildUserPrompt(pack, extra, rendered),
     origin: "seo",
   });
 }

@@ -24,21 +24,25 @@ export function priorityScore({ confidence, priority }) {
 }
 
 /**
- * Reconcile cards from all engines. When two engines produce the same
- * category+target, collapse into one card with a combined origin, merged
- * evidence, and the higher score. The "target" is read from the fingerprint's
- * middle segment so measured/ecommerce/seo hits on one target merge.
+ * Reconcile cards from all engines. Only collapse TRUE duplicates: cards with
+ * the identical fingerprint (same category, target AND engine) that a single
+ * run emitted more than once. Different actions are never merged just because
+ * they share a category or a target: two engines proposing different things
+ * about the same page stay as separate cards.
+ *
+ * Cards that share a category+target but differ by engine are cross-linked via
+ * `related` (fingerprints) so the UI can show "related to" without hiding one.
  */
 export function reconcile(cards) {
-  const byTarget = new Map();
+  const byFingerprint = new Map();
   for (const card of cards) {
-    const parts = (card.dedupeFingerprint || "").split("|");
-    const key = `${parts[0]}|${parts[1]}`; // category|target, ignoring engine
-    const existing = byTarget.get(key);
+    const key = card.dedupeFingerprint || "";
+    const existing = byFingerprint.get(key);
     if (!existing) {
-      byTarget.set(key, { ...card, origin: [...card.origin] });
+      byFingerprint.set(key, { ...card, origin: [...card.origin] });
       continue;
     }
+    // Exact-duplicate emission within one run: keep the stronger, merge origin/evidence.
     for (const o of card.origin) if (!existing.origin.includes(o)) existing.origin.push(o);
     existing.evidence = mergeEvidence(existing.evidence, card.evidence);
     if ((card.priorityScore ?? 0) > (existing.priorityScore ?? 0)) {
@@ -48,10 +52,32 @@ export function reconcile(cards) {
       existing.rationale = card.rationale;
       existing.kind = card.kind;
     }
-    // Keep a stable single fingerprint for the merged card.
-    existing.dedupeFingerprint = `${parts[0]}|${parts[1]}|combined`;
   }
-  return [...byTarget.values()].sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0));
+
+  const result = [...byFingerprint.values()];
+
+  // Cross-link (do not merge) cards that address the same category+target.
+  const byTarget = new Map();
+  for (const card of result) {
+    const parts = (card.dedupeFingerprint || "").split("|");
+    const targetKey = `${parts[0]}|${parts[1]}`;
+    if (!byTarget.has(targetKey)) byTarget.set(targetKey, []);
+    byTarget.get(targetKey).push(card);
+  }
+  for (const group of byTarget.values()) {
+    if (group.length < 2) continue;
+    for (const card of group) {
+      const related = group
+        .filter((c) => c.dedupeFingerprint !== card.dedupeFingerprint)
+        .map((c) => c.dedupeFingerprint);
+      card.related = related;
+      // Mirror into evidence so it survives the DB round-trip (only evidence_json
+      // is persisted), letting the UI show "related to" cross-links.
+      card.evidence = { ...(card.evidence && typeof card.evidence === "object" ? card.evidence : {}), related };
+    }
+  }
+
+  return result.sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0));
 }
 
 function mergeEvidence(a, b) {

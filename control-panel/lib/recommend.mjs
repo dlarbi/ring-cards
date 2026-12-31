@@ -49,6 +49,9 @@ export async function runRecommendations({
   config = {},
   pack = buildContextPack(),
   searchConsole = null,
+  measuredExtra = [],
+  rendered = null,
+  analytics = null,
 }) {
   const runId = store.startRun("recommendations");
   const result = {
@@ -61,7 +64,7 @@ export async function runRecommendations({
     errors: [],
   };
   try {
-    const all = [...runMeasuredEngine({ pack })];
+    const all = [...runMeasuredEngine({ pack }), ...(Array.isArray(measuredExtra) ? measuredExtra : [])];
     result.measured = all.length;
 
     const enabled = config.recommenderEnabled !== false;
@@ -94,8 +97,8 @@ export async function runRecommendations({
         const model = config.recommenderModel;
         const reasoning = config.recommenderReasoning;
         for (const [name, run] of [
-          ["ecommerce", () => runExpertEcommerceEngine({ pack, provider, model, reasoning })],
-          ["seo", () => runSeoReachEngine({ pack, provider, model, reasoning, searchConsole })],
+          ["ecommerce", () => runExpertEcommerceEngine({ pack, provider, model, reasoning, rendered, analytics })],
+          ["seo", () => runSeoReachEngine({ pack, provider, model, reasoning, searchConsole, rendered })],
         ]) {
           try {
             const { cards, usage } = await run();
