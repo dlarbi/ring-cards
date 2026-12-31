@@ -9,8 +9,43 @@
   <body>
     <main>
       <h1>Ring Cards shop management</h1>
-      <p class="lead">Site-change buttons come later.</p>
-      <section aria-labelledby="keys-heading">
+      <p class="lead">Proposal cards for work on the site. They stay on this computer.</p>
+
+      <section aria-labelledby="new-heading">
+        <h2 id="new-heading">New proposal</h2>
+        <form id="new-form">
+          <label>
+            Title
+            <input id="new-title" name="title" maxlength="120" required autocomplete="off" />
+          </label>
+          <label>
+            Description
+            <textarea id="new-description" name="description" rows="3" maxlength="4000"></textarea>
+          </label>
+          <fieldset>
+            <legend>Labels</legend>
+            <div id="new-starters" class="starters"></div>
+            <label class="plain">
+              Add a label
+              <div class="label-row">
+                <input id="new-label-input" maxlength="40" autocomplete="off" placeholder="copy, catalog, shipping, or your own" />
+                <button type="button" id="new-label-add">Add label</button>
+              </div>
+            </label>
+            <ul id="new-labels" class="chips" aria-label="Selected labels"></ul>
+          </fieldset>
+          <p id="new-error" class="error" hidden></p>
+          <button type="submit">Save proposal</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="list-heading">
+        <h2 id="list-heading">Proposals</h2>
+        <p id="empty-state" class="empty">No proposals yet.</p>
+        <div id="card-list" class="cards"></div>
+      </section>
+
+      <section class="keys" aria-labelledby="keys-heading">
         <h2 id="keys-heading">Keys</h2>
         <dl>
           <div>
@@ -23,7 +58,8 @@
           </div>
         </dl>
       </section>
-      <p class="note">This panel runs on this computer only. Keys stay in a local env file on the server.</p>
+
+      <p class="note">This panel runs on this computer only. Proposals are stored in a local SQLite file. Keys stay in a local env file on the server.</p>
     </main>
     <script src="/app.js"></script>
   </body>
