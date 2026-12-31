@@ -1,17 +1,24 @@
 #!/usr/bin/env node
 /**
- * Headless collector for Windows Task Scheduler. Runs the full recommendation
- * pass and writes to the local SQLite board with no browser and no web server
- * open. Safe to schedule daily. It only runs when executed directly, never as
- * a side effect of importing a module, so the server never spends on startup.
+ * Headless collector for Windows Task Scheduler. Runs the recommendation pass
+ * and writes to the local SQLite board with no browser and no web server open.
+ * It only runs when executed directly, never as a side effect of importing a
+ * module, so the server never spends on startup.
+ *
+ * Approved cadence on the unattended path: measured engines run every time
+ * (free); the model (expert) engines run weekly or on a substantive shop
+ * change, never every scheduled day. A billed model job is never enabled
+ * silently: it runs only when --with-experts is passed AND an OpenAI key is set.
  *
  * Usage:
- *   node collect.mjs            # measured + model engines (if OPENAI key set)
- *   node collect.mjs --no-model # measured engines only, zero model spend
+ *   node collect.mjs                 # measured-only (default, zero model spend)
+ *   node collect.mjs --with-experts  # allow experts, gated to weekly/on-change
+ *   node collect.mjs --no-model      # explicit measured-only (same as default)
  */
 import {
   loadLocalEnv,
   cursorApiKey,
+  expertIntervalDays,
   maxRunsPerDay,
   maxTokensPerRun,
   openaiApiKey,
@@ -23,7 +30,12 @@ import { getStore } from "./db.mjs";
 import { liveProvider } from "./lib/providers.mjs";
 import { runRecommendations } from "./lib/recommend.mjs";
 
-export async function collect({ allowModel = true } = {}) {
+/**
+ * @param {object} opts
+ * @param {boolean} [opts.allowModel] - may the model engines run at all (opt-in).
+ * @param {boolean} [opts.enforceCadence] - gate experts to weekly/on-change (unattended).
+ */
+export async function collect({ allowModel = false, enforceCadence = true } = {}) {
   loadLocalEnv();
   const store = getStore();
   const key = openaiApiKey();
@@ -40,6 +52,7 @@ export async function collect({ allowModel = true } = {}) {
       recommenderReasoning: recommenderReasoning(),
       maxRunsPerDay: maxRunsPerDay(),
       maxTokensPerRun: maxTokensPerRun(),
+      cadence: { enforce: enforceCadence, intervalDays: expertIntervalDays() },
     },
   });
   return result;
@@ -47,8 +60,9 @@ export async function collect({ allowModel = true } = {}) {
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
-  const allowModel = !process.argv.includes("--no-model");
-  collect({ allowModel })
+  // Default is measured-only. Experts are opt-in and still cadence-gated.
+  const allowModel = process.argv.includes("--with-experts") && !process.argv.includes("--no-model");
+  collect({ allowModel, enforceCadence: true })
     .then((r) => {
       console.log(
         `[collect] done: measured=${r.measured} ecommerce=${r.ecommerce} seo=${r.seo} ` +

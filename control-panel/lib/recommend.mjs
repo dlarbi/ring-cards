@@ -1,11 +1,40 @@
-import { buildContextPack } from "./grounding.mjs";
+import { buildContextPack, contextFingerprint } from "./grounding.mjs";
 import { runExpertEcommerceEngine, runMeasuredEngine, runSeoReachEngine } from "./engines.mjs";
 import { reconcile } from "./ranking.mjs";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const META_LAST_MODEL_RUN = "model.lastRunAt";
+const META_LAST_FINGERPRINT = "model.lastContextFingerprint";
 
 function startOfTodayIso() {
   const d = new Date();
   d.setUTCHours(0, 0, 0, 0);
   return d.toISOString();
+}
+
+/**
+ * Decide whether the model (expert) engines are due under the approved cadence:
+ * weekly, or whenever the shop context changed since the last model run. Only
+ * enforced on the unattended path; a person pressing Refresh bypasses it.
+ */
+function expertsDue({ store, pack, intervalDays }) {
+  const fingerprint = contextFingerprint(pack);
+  const lastRun = store.getMeta(META_LAST_MODEL_RUN)?.value;
+  const lastFingerprint = store.getMeta(META_LAST_FINGERPRINT)?.value;
+  if (!lastRun) return { due: true, reason: "first model run", fingerprint };
+  if (lastFingerprint && lastFingerprint !== fingerprint) {
+    return { due: true, reason: "shop context changed since last model run", fingerprint };
+  }
+  const ageDays = (Date.now() - new Date(lastRun).getTime()) / DAY_MS;
+  if (ageDays >= intervalDays) {
+    return { due: true, reason: `>= ${intervalDays} days since last model run`, fingerprint };
+  }
+  const waitDays = Math.max(0, intervalDays - ageDays);
+  return {
+    due: false,
+    reason: `experts not due (last run ${ageDays.toFixed(1)}d ago, no shop change; next in ~${waitDays.toFixed(1)}d)`,
+    fingerprint,
+  };
 }
 
 /**
@@ -39,7 +68,23 @@ export async function runRecommendations({
     if (!provider) result.skipped.push("model engines: no provider (OPENAI_API_KEY missing or disabled)");
     else if (!enabled) result.skipped.push("model engines: disabled by config");
 
-    if (provider && enabled) {
+    // Cadence gate: on the unattended path, experts run weekly or on a
+    // substantive shop change, not every scheduled day. A person pressing
+    // Refresh passes cadence.enforce = false and runs now.
+    let cadenceOk = true;
+    let cadenceFingerprint = null;
+    if (provider && enabled && config.cadence?.enforce) {
+      const decision = expertsDue({
+        store,
+        pack,
+        intervalDays: config.cadence.intervalDays ?? 7,
+      });
+      cadenceOk = decision.due;
+      cadenceFingerprint = decision.fingerprint;
+      if (!decision.due) result.skipped.push(`model engines: ${decision.reason}`);
+    }
+
+    if (provider && enabled && cadenceOk) {
       const dayStart = startOfTodayIso();
       const runsToday = store.runsSince("recommendations", dayStart);
       const maxRuns = config.maxRunsPerDay ?? Infinity;
@@ -62,6 +107,10 @@ export async function runRecommendations({
           } catch (error) {
             result.errors.push(`${name}: ${error.message}`);
           }
+        }
+        if (result.modelRan) {
+          store.setMeta(META_LAST_MODEL_RUN, new Date().toISOString());
+          store.setMeta(META_LAST_FINGERPRINT, cadenceFingerprint ?? contextFingerprint(pack));
         }
       }
     }

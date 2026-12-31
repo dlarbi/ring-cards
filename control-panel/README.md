@@ -8,7 +8,7 @@ The board turns measured signals and model-led review into a prioritized backlog
 
 Each refresh runs up to three engines and merges their findings onto one board:
 
-- **Measured (Engine A)** reads the repo alone (catalog, pages, feeds, offers). It states only what is genuinely true and marks missing analytics as `no-data` rather than guessing.
+- **Measured (Engine A)** reads the repo alone (catalog, pages, feeds, offers). It states only what is genuinely true and marks missing analytics as `no-data` rather than guessing. Its feed-parity check mirrors `src/lib/feed.ts` exactly: `POSTERS x VARIANTS + LANDERS` (currently 17 x 20 + 4 = 344 items), counted from the real source arrays, not guessed.
 - **Ecommerce expert (Engine B)** is a model-led review of the shop's pages and systems, grounded in the repo context pack. It proposes CRO and merchandising moves with facts, assumptions, a self-critique, and a testable outcome.
 - **SEO / reach expert (Engine C)** is a model-led review that looks for qualified audiences, topical gaps, and internal-linking opportunities. It never invents search volume or rankings and checks for cannibalization before proposing a page.
 
@@ -62,6 +62,7 @@ Keep secrets in `control-panel/.env`. That file stays on this machine. Do not co
 | `RECOMMENDER_REASONING` | Reasoning effort where supported. Default `high` |
 | `CURSOR_HANDOFF_MODEL` | Default model preselected for Cursor handoffs. Default `gpt-6.3-astra` |
 | `RECOMMENDER_ENABLED` | Turn the model engines on or off. Default `true` |
+| `RECOMMENDER_EXPERT_INTERVAL_DAYS` | Days between unattended expert runs. Default `7` |
 | `GA4_PROPERTY_ID` | Read-only GA4 property. Missing until set; no sessions assumed |
 | `SEARCH_CONSOLE_SITE` | Read-only Search Console site. Missing until set; no SEO figures assumed |
 | `STRIPE_READONLY_KEY` | Restricted read-only Stripe key. Missing until set; no sales totals assumed |
@@ -69,26 +70,38 @@ Keep secrets in `control-panel/.env`. That file stays on this machine. Do not co
 | `RECOMMENDER_MAX_TOKENS_PER_RUN`, `RECOMMENDER_MAX_RUNS_PER_DAY` | Bounded-spend caps for model runs |
 | `RECOMMENDER_PRICE_PER_MTOK_USD` | Optional price per 1M tokens for an on-screen estimate; `0` shows none |
 
+## Cadence and cost
+
+Nothing bills unless you ask for it:
+
+- **Measured engines** run every scheduled day and on every Refresh. They read the repo only and cost nothing.
+- **Model (expert) engines** are billed. On the unattended path they run at most weekly (`RECOMMENDER_EXPERT_INTERVAL_DAYS`, default 7), or sooner only when the shop context changes (a fingerprint over catalog, collections, offers, journal, and routes). They never run every scheduled day.
+- A scheduled model job is never enabled silently. The daily task is measured-only unless you register it with `-WithExperts`, and even then the cadence gate applies.
+- **Refresh in the UI** is user-triggered: when "run model engines now" is ticked and an OpenAI key is set, the button makes a billed call and the UI says so in a highlighted note (model, reasoning, and the per-day / per-run caps). Untick it to run the free measured engine only. With no OpenAI key, the checkbox is disabled and Refresh is always free.
+
 ## Scheduling with the UI closed (Windows)
 
-The board can refresh itself on a schedule without the browser open. `collect.mjs` is a headless entrypoint that runs the engines once and writes to the same local SQLite file.
-
-Register a daily Windows Task Scheduler job:
+`collect.mjs` is a headless entrypoint that runs the engines once and writes to the same local SQLite file. Register a daily Windows Task Scheduler job:
 
 ```powershell
+# Measured-only (default, free, never bills):
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-scheduler.ps1
+
+# Allow the billed experts (still gated to weekly / on shop change):
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-scheduler.ps1 -WithExperts
+
+# Change the expert interval (days) and remove the job:
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-scheduler.ps1 -WithExperts -IntervalDays 14
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-scheduler.ps1 -Remove
 ```
 
-- `-NoModel` registers a measured-only run (no model spend).
-- `-Remove` unregisters the job.
-
-The job uses `-StartWhenAvailable` so a missed run (machine asleep) catches up on next wake.
+The job uses `-StartWhenAvailable` so a missed run (machine asleep) catches up on next wake. Run `node collect.mjs` by hand with `--with-experts` to allow experts once, or `--no-model` for measured-only.
 
 ## Server routes
 
 These routes exist only on the local control panel:
 
-- `GET /api/status` reports key presence, source states, recommender config, the default handoff model, today's spend, and the last run.
+- `GET /api/status` reports key presence, source states, recommender config, the default handoff model, the unattended cadence (interval, last model run, whether experts are due), today's spend, and the last run.
 - `GET /api/recommendations` lists board cards. `POST /api/recommendations/refresh` runs the engines (send `{ "allowModel": false }` for a measured-only run).
 - `PATCH /api/recommendations/:id` records feedback (accept, dismiss with a reason, snooze). `POST /api/recommendations/:id/outcome` records the result.
 - `POST /api/recommendations/:id/handoff` starts a Cursor agent with the chosen per-card model. It guards against double launches: a card that already has a running agent returns `409`.

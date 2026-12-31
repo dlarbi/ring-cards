@@ -77,6 +77,15 @@ export function recommenderEnabled() {
   return envBool("RECOMMENDER_ENABLED", true);
 }
 
+/**
+ * Approved cadence: measured data collects daily; the model (expert) engines
+ * run weekly, or sooner when the shop context changes. Days between unattended
+ * model runs. User-triggered Refresh ignores this.
+ */
+export function expertIntervalDays() {
+  return envNum("RECOMMENDER_EXPERT_INTERVAL_DAYS", 7);
+}
+
 /** Bounded spend controls. All caps are local and configurable. */
 export function maxTokensPerRun() {
   return envNum("RECOMMENDER_MAX_TOKENS_PER_RUN", 120_000);

@@ -58,6 +58,43 @@ test("runRecommendations without a provider runs measured only and says why", as
   store.close();
 });
 
+test("cadence gate: experts run first time, skip within interval, rerun on shop change", async () => {
+  const store = tmpStore();
+  const cfg = {
+    recommenderEnabled: true,
+    recommenderModel: "gpt-6.3-astra",
+    maxRunsPerDay: 99,
+    cadence: { enforce: true, intervalDays: 7 },
+  };
+  const card = [{ title: "C", target: "t", category: "cro", confidence: "medium", priority: "now" }];
+
+  // First unattended run: no prior model run, so experts are due.
+  const first = await runRecommendations({ store, provider: provider(card), config: cfg, pack });
+  assert.equal(first.modelRan, true);
+  assert.ok(store.getMeta("model.lastRunAt"));
+
+  // Second run, same shop context, within the interval: experts are skipped.
+  const second = await runRecommendations({ store, provider: provider(card), config: cfg, pack });
+  assert.equal(second.modelRan, false);
+  assert.ok(second.skipped.join(" ").includes("experts not due"));
+
+  // Shop context changes (new route): experts run again off-cadence.
+  const changedPack = { ...pack, routes: ["/", "/collections/new-gift-page"] };
+  const third = await runRecommendations({ store, provider: provider(card), config: cfg, pack: changedPack });
+  assert.equal(third.modelRan, true);
+  store.close();
+});
+
+test("user-triggered refresh (no cadence enforce) always runs experts", async () => {
+  const store = tmpStore();
+  const cfg = { recommenderEnabled: true, recommenderModel: "m", maxRunsPerDay: 99 };
+  const card = [{ title: "C", target: "t", category: "cro", confidence: "low", priority: "now" }];
+  await runRecommendations({ store, provider: provider(card), config: cfg, pack });
+  const again = await runRecommendations({ store, provider: provider(card), config: cfg, pack });
+  assert.equal(again.modelRan, true, "without cadence.enforce the experts run every time");
+  store.close();
+});
+
 test("daily run cap is enforced", async () => {
   const store = tmpStore();
   // Pre-log more runs than the cap.

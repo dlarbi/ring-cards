@@ -4,6 +4,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   cursorApiKey,
+  expertIntervalDays,
   handoffDefaultModel,
   loadLocalEnv,
   maxRunsPerDay,
@@ -16,7 +17,7 @@ import {
   shopRepoUrl,
 } from "./lib/config.mjs";
 import { getStore } from "./db.mjs";
-import { buildContextPack } from "./lib/grounding.mjs";
+import { buildContextPack, contextFingerprint } from "./lib/grounding.mjs";
 import { sourceStates } from "./lib/signals.mjs";
 import {
   getCursorAgent,
@@ -104,6 +105,30 @@ function startOfTodayIso() {
   return d.toISOString();
 }
 
+/**
+ * Report the unattended model-run cadence so the UI can explain when experts
+ * run on their own, and whether a scheduled run would bill right now.
+ */
+function cadenceStatus(store, pack) {
+  const intervalDays = expertIntervalDays();
+  const lastRunAt = store.getMeta("model.lastRunAt")?.value ?? null;
+  const lastFingerprint = store.getMeta("model.lastContextFingerprint")?.value ?? null;
+  const fingerprint = contextFingerprint(pack);
+  const shopChanged = !!lastFingerprint && lastFingerprint !== fingerprint;
+  let dueNow = true;
+  if (lastRunAt && !shopChanged) {
+    const ageDays = (Date.now() - new Date(lastRunAt).getTime()) / (24 * 60 * 60 * 1000);
+    dueNow = ageDays >= intervalDays;
+  }
+  return {
+    measured: "daily (free, repo-only)",
+    expertIntervalDays: intervalDays,
+    lastModelRunAt: lastRunAt,
+    shopChangedSinceLastRun: shopChanged,
+    expertsDueNow: dueNow,
+  };
+}
+
 function statusPayload() {
   const store = getStore();
   const pack = buildContextPack();
@@ -125,6 +150,7 @@ function statusPayload() {
       reasoning: recommenderReasoning(),
     },
     handoff: { defaultModel: handoffDefaultModel() },
+    cadence: cadenceStatus(store, pack),
     spendToday: {
       tokens: spend.tokens,
       runs: spend.runs,

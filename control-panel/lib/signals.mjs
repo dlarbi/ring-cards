@@ -65,17 +65,18 @@ export function measuredCards(pack) {
   const cards = [];
   if (pack.catalog.expectedFeedItems != null) {
     const target = "live-feed-parity";
+    const c = pack.catalog;
     const evidence = {
       facts: [
-        `Catalog has ${pack.catalog.coverCount} covers x ${pack.catalog.variantsPerCover} variants` +
-          (pack.offerCampaigns.length ? ` plus ${pack.offerCampaigns.length} offer campaigns` : ""),
-        `Expected feed items: ${pack.catalog.expectedFeedItems}`,
+        `${c.coverCount} covers x ${c.variantsPerCover} variants = ${c.catalogFeedItems} catalog items` +
+          (c.offerFeedItems ? ` plus ${c.offerFeedItems} offer-lander items` : ""),
+        `Expected feed items: ${c.expectedFeedItems} (matches src/lib/feed.ts: POSTERS x VARIANTS + LANDERS)`,
       ],
       assumptions: [],
       critique:
-        "The expected count is computed from catalog shape; the live feeds could differ if a build is stale.",
+        "The expected count is computed from the catalog source; the live feeds could differ only if a build is stale.",
       metric: "feed_item_count",
-      source: "repo:src/data",
+      source: "repo:src/data + src/lib/feed.ts",
       dataState: "no-data",
       window: "n/a (needs a build or live fetch)",
     };

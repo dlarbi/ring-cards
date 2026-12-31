@@ -56,11 +56,37 @@ function renderStatus() {
     s.lastRun ? `${s.lastRun.status} ${s.lastRun.finishedAt ? new Date(s.lastRun.finishedAt).toLocaleString() : ""}` : "never",
   );
 
+  const allow = el("allow-model");
   const note = el("refresh-note");
   if (s.keys.openai !== "configured") {
-    note.textContent = "OpenAI key missing: refresh runs measured engine only.";
+    note.textContent = "OpenAI key missing: Refresh runs the free measured engine only (no cost).";
+    note.classList.remove("cost-warn");
+    if (allow) {
+      allow.checked = false;
+      allow.disabled = true;
+    }
   } else {
-    note.textContent = `Model engines use ${s.recommender.model} at ${s.recommender.reasoning} reasoning (higher capability costs more). Cap: ${spend.maxRunsPerDay} runs/day.`;
+    if (allow) allow.disabled = false;
+    if (allow && allow.checked) {
+      note.textContent =
+        `Heads up: pressing Refresh with "run model engines now" on makes a billed call to ${s.recommender.model} ` +
+        `(${s.recommender.reasoning} reasoning) using your OpenAI key. Cap: ${spend.maxRunsPerDay} runs/day, ${spend.maxTokensPerRun.toLocaleString()} tokens/run. ` +
+        `Uncheck it to run the free measured engine only.`;
+      note.classList.add("cost-warn");
+    } else {
+      note.textContent = "Measured engine only (free). Tick \u201crun model engines now\u201d to include the billed experts.";
+      note.classList.remove("cost-warn");
+    }
+  }
+
+  const cad = s.cadence;
+  const cadEl = el("cadence-note");
+  if (cad) {
+    const last = cad.lastModelRunAt ? new Date(cad.lastModelRunAt).toLocaleString() : "never";
+    cadEl.textContent =
+      `Unattended schedule: measured data ${cad.measured}; experts run every ${cad.expertIntervalDays} days ` +
+      `or when the shop changes, not every day. Experts are off unless you enable them (scripts\\setup-scheduler.ps1 -WithExperts). ` +
+      `Last expert run: ${last}.`;
   }
   el("config-note").textContent = `Shop repo: ${s.shopRepoUrl}`;
 }
@@ -130,28 +156,40 @@ function renderCards() {
 }
 
 function renderCard(card) {
-  const origin0 = (card.origin || [])[0] || "ecommerce";
+  const origin0 = (card.origin || [])[0] || "manual";
   const article = text("article", `card origin-${origin0}`);
   article.dataset.id = String(card.id);
 
-  const top = text("div", "card-top");
-  const head = text("div");
-  head.append(text("h3", null, card.title));
+  const header = text("div", "card-header");
+  const score = text("div", "score", String(card.priorityScore ?? 0));
+  score.title = "Priority score";
+  const titleWrap = text("div", "card-titlewrap");
+  titleWrap.append(text("h3", "card-title", card.title));
   const badges = text("div", "badges");
   if (card.category) badges.append(text("span", "badge", card.category));
-  for (const o of card.origin || []) badges.append(text("span", "badge", o));
+  for (const o of card.origin || []) badges.append(text("span", `badge badge-origin-${o}`, o));
   if (card.kind) badges.append(text("span", `badge kind-${card.kind}`, card.kind));
   if (card.confidence) badges.append(text("span", `badge conf-${card.confidence}`, card.confidence));
-  if (card.status && card.status !== "pending") badges.append(text("span", "badge", card.status));
-  head.append(badges);
-  top.append(head);
-  if (card.dedupeFingerprint) top.append(text("div", "score", String(card.priorityScore ?? 0)));
-  article.append(top);
+  if (card.status && card.status !== "pending") badges.append(text("span", "badge badge-status", card.status));
+  titleWrap.append(badges);
+  header.append(score, titleWrap);
+  article.append(header);
 
-  if (card.rationale || card.description) article.append(text("p", null, card.rationale || card.description));
+  if (card.rationale || card.description) {
+    article.append(text("p", "card-rationale", card.rationale || card.description));
+  }
+
+  // Start in Cursor is the prominent primary action, always visible.
+  article.append(renderHandoff(card));
+
+  // Primary quick actions stay visible; the rest fold away.
+  article.append(renderPrimaryActions(card));
 
   const ev = card.evidence;
   if (ev && (ev.facts?.length || ev.assumptions?.length || ev.critique || ev.testableOutcome)) {
+    const details = document.createElement("details");
+    details.className = "fold evidence-fold";
+    details.append(text("summary", null, "Evidence and critique"));
     const box = text("div", "evidence");
     if (ev.facts?.length) {
       box.append(text("h4", null, "Grounded facts"));
@@ -173,21 +211,20 @@ function renderCard(card) {
       box.append(text("h4", null, "Testable outcome"));
       box.append(text("div", null, ev.testableOutcome));
     }
-    if (ev.dataState) {
-      box.append(text("div", "muted small", `data: ${ev.dataState}`));
-    }
-    article.append(box);
+    if (ev.dataState) box.append(text("div", "muted small", `data: ${ev.dataState}`));
+    details.append(box);
+    article.append(details);
   }
 
-  // Handoff (every actionable card, code or manual)
-  article.append(renderHandoff(card));
-  article.append(renderActions(card));
+  // Secondary controls (snooze, dismiss, outcome, delete) fold away too.
+  article.append(renderSecondaryActions(card));
   return article;
 }
 
 function renderHandoff(card) {
   const wrap = text("div", "handoff");
   const select = document.createElement("select");
+  select.className = "handoff-model";
   select.setAttribute("aria-label", "Cursor model for handoff");
   const chosen = card.agent?.model || state.handoffDefault;
   const seen = new Set();
@@ -202,15 +239,19 @@ function renderHandoff(card) {
   }
   wrap.append(select);
 
-  const launch = text("button", null, "Start in Cursor");
-  const running = card.status === "in-progress" && card.agent?.id;
-  if (running) launch.disabled = true;
+  const launch = text("button", "primary launch-btn", "Start in Cursor");
+  const agentStatus = (card.agent?.status || "").toUpperCase();
+  const agentActive = card.agent?.id && agentStatus !== "FAILED" && agentStatus !== "FINISHED" && agentStatus !== "ERROR";
+  if (agentActive) {
+    launch.disabled = true;
+    launch.textContent = "Running in Cursor";
+  }
   launch.addEventListener("click", () => handoff(card.id, select.value, launch));
   wrap.append(launch);
 
   if (card.agent?.id) {
     const status = text("span", "agent-status");
-    status.append(`agent: ${card.agent.status || "launched"}${card.agent.model ? " · " + card.agent.model : ""} `);
+    status.append(`agent: ${card.agent.status || "launched"}${card.agent.model ? " \u00b7 " + card.agent.model : ""} `);
     if (card.agent.url) {
       const a = document.createElement("a");
       a.href = card.agent.url;
@@ -219,7 +260,7 @@ function renderHandoff(card) {
       a.textContent = "open";
       status.append(a);
     }
-    const refresh = text("button", null, "Refresh status");
+    const refresh = text("button", "link-btn", "Refresh status");
     refresh.addEventListener("click", () => refreshAgent(card.id));
     status.append(" ");
     wrap.append(status, refresh);
@@ -227,25 +268,38 @@ function renderHandoff(card) {
   return wrap;
 }
 
-function renderActions(card) {
-  const actions = text("div", "card-actions");
-  const mkBtn = (label, cls, fn) => {
-    const b = text("button", cls, label);
-    b.addEventListener("click", fn);
-    return b;
-  };
-  actions.append(mkBtn("Accept", null, () => setStatus(card.id, "accepted")));
+function mkBtn(label, cls, fn) {
+  const b = text("button", cls, label);
+  b.addEventListener("click", fn);
+  return b;
+}
+
+function renderPrimaryActions(card) {
+  const actions = text("div", "card-actions primary-actions");
+  actions.append(mkBtn("Accept", "ok", () => setStatus(card.id, "accepted")));
+  actions.append(mkBtn("Done", null, () => setStatus(card.id, "done")));
+  return actions;
+}
+
+function renderSecondaryActions(card) {
+  const details = document.createElement("details");
+  details.className = "fold more-fold";
+  details.append(text("summary", null, "More"));
+  const actions = text("div", "card-actions secondary-actions");
+
+  actions.append(mkBtn("Snooze 14d", null, () => {
+    const until = new Date(Date.now() + 14 * 864e5).toISOString();
+    setStatus(card.id, "snoozed", { snoozeUntil: until });
+  }));
   actions.append(
     mkBtn("Dismiss", "danger", () => {
       const reason = window.prompt("Dismiss reason (optional):", "") ?? "";
       setStatus(card.id, "dismissed", { dismissReason: reason });
     }),
   );
-  actions.append(mkBtn("Snooze 14d", null, () => {
-    const until = new Date(Date.now() + 14 * 864e5).toISOString();
-    setStatus(card.id, "snoozed", { snoozeUntil: until });
-  }));
 
+  const outcomeLabel = text("label", "inline-outcome");
+  outcomeLabel.append(text("span", "muted small", "Outcome"));
   const outcome = document.createElement("select");
   outcome.setAttribute("aria-label", "Outcome");
   for (const o of ["pending", "worked", "no-change", "worse", "inconclusive"]) {
@@ -256,7 +310,8 @@ function renderActions(card) {
     outcome.append(opt);
   }
   outcome.addEventListener("change", () => setOutcome(card.id, outcome.value));
-  actions.append(mkBtn("Done", null, () => setStatus(card.id, "done")), outcome);
+  outcomeLabel.append(outcome);
+  actions.append(outcomeLabel);
 
   // Manual proposals (no fingerprint) can be deleted; engine cards cannot.
   if (!card.dedupeFingerprint) {
@@ -268,7 +323,8 @@ function renderActions(card) {
       }),
     );
   }
-  return actions;
+  details.append(actions);
+  return details;
 }
 
 /* ---------------- Actions ---------------- */
@@ -451,6 +507,9 @@ function wireNewForm() {
 
 function wireControls() {
   el("refresh-btn").addEventListener("click", refreshRecommendations);
+  el("allow-model").addEventListener("change", () => {
+    if (state.status) renderStatus();
+  });
   el("refresh-cursor-models").addEventListener("click", refreshCursorModels);
   el("refresh-openai-models").addEventListener("click", verifyOpenAIModels);
   for (const [key, id] of [

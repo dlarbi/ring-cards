@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import { PANEL_ROOT } from "./config.mjs";
 
 /** The shop repo root is the parent of the control-panel folder. */
@@ -29,10 +30,43 @@ function extractSlugs(text) {
   return [...seen];
 }
 
-function extractIds(text) {
-  if (!text) return [];
+/**
+ * Return the source of `export const NAME ... = [ ... ]`, bracket-matched so a
+ * nested array does not end the slice early. Lets us count real array entries
+ * instead of guessing from loose substring matches.
+ */
+function sliceExportArray(text, name) {
+  if (!text) return "";
+  const start = text.indexOf(`export const ${name}`);
+  if (start === -1) return "";
+  // Skip past the `=` so a type annotation like `readonly Poster[]` is not
+  // mistaken for the array literal.
+  const eq = text.indexOf("=", start);
+  if (eq === -1) return "";
+  const open = text.indexOf("[", eq);
+  if (open === -1) return "";
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (c === "[") depth++;
+    else if (c === "]" && --depth === 0) return text.slice(open, i + 1);
+  }
+  return text.slice(open);
+}
+
+/** Count how many top-level entries carry `key:` inside an export-array slice. */
+function countEntries(text, name, key) {
+  const block = sliceExportArray(text, name);
+  if (!block) return 0;
+  return matchAll(block, new RegExp(`\\b${key}:\\s*["'\`]`, "g")).length;
+}
+
+/** The ids (first capture of `id: "..."`) declared in an export-array slice. */
+function idsInArray(text, name) {
+  const block = sliceExportArray(text, name);
+  if (!block) return [];
   const seen = new Set();
-  for (const m of matchAll(text, /\bid:\s*"([a-z0-9-]+)"/g)) seen.add(m[1]);
+  for (const m of matchAll(block, /\bid:\s*"([a-z0-9_]+)"/g)) seen.add(m[1]);
   return [...seen];
 }
 
@@ -71,28 +105,33 @@ export function buildContextPack() {
   const postersSrc = readIfExists("src/data/posters.ts");
   const collectionsSrc = readIfExists("src/data/collections.ts");
   const offersSrc = readIfExists("src/data/offers.ts");
+  const landersSrc = readIfExists("src/data/landers.ts");
   const journalSrc = readIfExists("src/data/journal.ts");
   const siteSrc = readIfExists("src/data/site.ts");
 
-  const posterIds = extractIds(postersSrc).filter(
-    (id) => !["a4", "a2", "a1", "s13x19", "s30x40", "classic", "premium", "unframed", "framed"].includes(id),
-  );
   const collectionSlugs = extractSlugs(collectionsSrc);
   const journalSlugs = extractSlugs(journalSrc);
 
+  // Offer campaign mechanics (pdp_stall, returning_bag, lander_collection). This
+  // is the promo logic the experts reason about, NOT the number of feed items.
   const offerCampaigns = offersSrc
-    ? matchAll(offersSrc, /"(pdp_stall|returning_bag|lander_collection)"/g).map((m) => m[1])
+    ? [...new Set(matchAll(offersSrc, /"(pdp_stall|returning_bag|lander_collection)"/g).map((m) => m[1]))]
     : [];
-  const uniqueCampaigns = [...new Set(offerCampaigns)];
 
-  // Variant math is read from the catalog shape, not hardcoded: 5 sizes x 2
-  // finishes x 2 frames = 20 variants per cover. Feed count is covers x 20
-  // plus offer items; the true live number must come from a build or a live
-  // fetch, which this read-only pack does not perform.
-  const sizes = ["a4", "s13x19", "a2", "a1", "s30x40"].filter((s) => (postersSrc || "").includes(`"${s}"`));
-  const finishes = ["classic", "premium"].filter((s) => (postersSrc || "").includes(`"${s}"`));
-  const frames = ["unframed", "framed"].filter((s) => (postersSrc || "").includes(`"${s}"`));
-  const variantsPerCover = (sizes.length || 5) * (finishes.length || 2) * (frames.length || 2);
+  // Feed parity mirrors src/lib/feed.ts exactly:
+  //   catalog items = POSTERS.length * VARIANTS.length
+  //   VARIANTS      = SIZES * FINISHES * CATALOG_FRAMES
+  //   offer items   = LANDERS.length (Phase 2 offer landers, one feed item each)
+  // Counts come from the real array definitions, not loose substring guesses.
+  const coverCount = countEntries(postersSrc, "POSTERS", "id");
+  const sizes = idsInArray(postersSrc, "SIZES");
+  const finishes = idsInArray(postersSrc, "FINISHES");
+  const frames = idsInArray(postersSrc, "CATALOG_FRAMES");
+  const variantsPerCover = sizes.length * finishes.length * frames.length;
+  const offerLanders = countEntries(landersSrc, "LANDERS", "slug");
+
+  const catalogReadable = coverCount > 0 && variantsPerCover > 0;
+  const expectedFeedItems = catalogReadable ? coverCount * variantsPerCover + offerLanders : null;
 
   return {
     builtAt: new Date().toISOString(),
@@ -100,23 +139,45 @@ export function buildContextPack() {
       posters: !!postersSrc,
       collections: !!collectionsSrc,
       offers: !!offersSrc,
+      landers: !!landersSrc,
       journal: !!journalSrc,
       site: !!siteSrc,
     },
     catalog: {
-      coverCount: posterIds.length,
-      coverIds: posterIds,
+      coverCount,
       sizes,
       finishes,
       frames,
       variantsPerCover,
-      expectedFeedItems: posterIds.length ? posterIds.length * variantsPerCover + uniqueCampaigns.length : null,
+      catalogFeedItems: catalogReadable ? coverCount * variantsPerCover : null,
+      offerFeedItems: offerLanders,
+      expectedFeedItems,
     },
     collections: collectionSlugs,
     journal: journalSlugs,
-    offerCampaigns: uniqueCampaigns,
+    offerCampaigns,
     routes: listRoutes(),
   };
+}
+
+/**
+ * Stable fingerprint of the shop context that matters to the experts. A change
+ * here means a substantive shop change (catalog, collections, offers, journal,
+ * routes) and is what lets a model run fire off-cadence when the shop changes.
+ * PII-free and deterministic; order-independent for the slug/id lists.
+ */
+export function contextFingerprint(pack) {
+  const sorted = (xs) => [...(xs || [])].sort();
+  const basis = JSON.stringify({
+    coverCount: pack.catalog.coverCount,
+    variantsPerCover: pack.catalog.variantsPerCover,
+    offerFeedItems: pack.catalog.offerFeedItems,
+    collections: sorted(pack.collections),
+    journal: sorted(pack.journal),
+    offerCampaigns: sorted(pack.offerCampaigns),
+    routes: sorted(pack.routes),
+  });
+  return createHash("sha256").update(basis).digest("hex").slice(0, 16);
 }
 
 /** Compact JSON string for a model prompt. */
