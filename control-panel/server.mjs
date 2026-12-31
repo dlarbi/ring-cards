@@ -3,6 +3,13 @@ import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  createProposal,
+  deleteProposal,
+  listProposals,
+  starterLabels,
+  updateProposal,
+} from "./db.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(ROOT, "public");
@@ -209,6 +216,73 @@ async function pingOpenAI(_req, res) {
   }
 }
 
+function proposalIdFromPath(path) {
+  const match = path.match(/^\/api\/proposals\/(\d+)$/);
+  if (!match) return null;
+  return Number(match[1]);
+}
+
+async function readJsonBody(req) {
+  const raw = await readBody(req);
+  if (!raw.trim()) return {};
+  return JSON.parse(raw);
+}
+
+async function handleProposals(req, res, method, path) {
+  if (method === "GET" && path === "/api/proposals") {
+    json(res, 200, { proposals: listProposals(), starterLabels: starterLabels() });
+    return true;
+  }
+  if (method === "POST" && path === "/api/proposals") {
+    try {
+      const body = await readJsonBody(req);
+      const result = createProposal(body);
+      if (result.error) {
+        json(res, 400, { error: result.error });
+        return true;
+      }
+      json(res, 201, { proposal: result.proposal });
+    } catch {
+      json(res, 400, { error: "Request body must be JSON with a title, description, and labels." });
+    }
+    return true;
+  }
+
+  const id = proposalIdFromPath(path);
+  if (id === null) return false;
+
+  if (method === "PATCH" && path === `/api/proposals/${id}`) {
+    try {
+      const body = await readJsonBody(req);
+      const result = updateProposal(id, body);
+      if (result.missing) {
+        json(res, 404, { error: "Proposal not found." });
+        return true;
+      }
+      if (result.error) {
+        json(res, 400, { error: result.error });
+        return true;
+      }
+      json(res, 200, { proposal: result.proposal });
+    } catch {
+      json(res, 400, { error: "Request body must be JSON with a title, description, and labels." });
+    }
+    return true;
+  }
+
+  if (method === "DELETE" && path === `/api/proposals/${id}`) {
+    if (!deleteProposal(id)) {
+      json(res, 404, { error: "Proposal not found." });
+      return true;
+    }
+    json(res, 200, { ok: true });
+    return true;
+  }
+
+  json(res, 405, { error: "Method not allowed." });
+  return true;
+}
+
 const server = createServer(async (req, res) => {
   const method = req.method || "GET";
   const path = (req.url || "/").split("?")[0];
@@ -223,6 +297,12 @@ const server = createServer(async (req, res) => {
   }
   if ((method === "GET" || method === "POST") && path === "/api/openai/ping") {
     await pingOpenAI(req, res);
+    return;
+  }
+  if (path === "/api/proposals" || path.startsWith("/api/proposals/")) {
+    const handled = await handleProposals(req, res, method, path);
+    if (handled) return;
+    json(res, 404, { error: "Proposal not found." });
     return;
   }
   if (method === "GET" || method === "HEAD") {

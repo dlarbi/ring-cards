@@ -42,6 +42,10 @@ yarn-error.log*
 
 # local shop control panel
 /control-panel/node_modules/
+/control-panel/data/*.sqlite
+/control-panel/data/*.sqlite-wal
+/control-panel/data/*.sqlite-shm
+/control-panel/data/*.sqlite-journal
 
 # giveaway email entries (written by POST /api/giveaway)
 /data/
