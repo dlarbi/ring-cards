@@ -109,6 +109,7 @@ export function ProductGallery({ poster, frameId }: { poster: Poster; frameId: F
       <ClickableCard
         label={shot.zoomLabel}
         padding={0}
+        variant="transparent"
         onClick={() => setLightboxOpen(true)}
         className={styles.productFrame}>
         <AspectRatio ratio={poster.framedImage.width / poster.framedImage.height} fit="contain">
@@ -122,6 +123,7 @@ export function ProductGallery({ poster, frameId }: { poster: Poster; frameId: F
             loading="eager"
             fetchPriority={shot.key === leadKey ? "high" : "auto"}
             sizes="(min-width: 1080px) 560px, (min-width: 700px) 50vw, 100vw"
+            className={styles.productShot}
           />
         </AspectRatio>
       </ClickableCard>

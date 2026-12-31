@@ -111,6 +111,7 @@ export function GalleryWall() {
             <ClickableCard
               label={`Zoom ${tile.alt}`}
               padding={0}
+              variant="transparent"
               onClick={() => {
                 setLightboxIndex(index);
                 setLightboxOpen(true);
