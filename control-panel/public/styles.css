@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+  --page: #f4f1ea;
+  --ink: #1a1a1a;
+  --muted: #4a463f;
+  --line: #1a1a1a;
+  --panel: #fffdf8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--page);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.85rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.lead,
+.note,
+dd,
+dt {
+  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.lead {
+  margin: 0 0 1.75rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+section {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid #d8d2c6;
+  font-size: 0.95rem;
+}
+
+dl > div:first-child {
+  border-top: 0;
+}
+
+dt {
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.note {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
