@@ -1,54 +1,53 @@
 import { mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
-
-const ROOT = fileURLToPath(new URL(".", import.meta.url));
-export const DATA_DIR = join(ROOT, "data");
-export const DB_PATH = join(DATA_DIR, "proposals.sqlite");
+import { dbPath } from "./lib/config.mjs";
 
 const STARTER_LABELS = ["copy", "catalog", "shipping"];
 
-function openDatabase() {
-  mkdirSync(DATA_DIR, { recursive: true });
-  const db = new DatabaseSync(DB_PATH);
-  db.exec("PRAGMA foreign_keys = ON");
-  db.exec("PRAGMA journal_mode = WAL");
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS proposals (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      description TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
+export const RECOMMENDATION_CATEGORIES = ["marketing", "seo", "cro", "maintenance", "catalog"];
+export const RECOMMENDATION_ORIGINS = ["measured", "ecommerce", "seo"];
+export const CARD_STATUSES = [
+  "pending",
+  "accepted",
+  "in-progress",
+  "dismissed",
+  "snoozed",
+  "done",
+];
+export const OUTCOMES = ["pending", "worked", "no-change", "worse", "inconclusive"];
 
-    CREATE TABLE IF NOT EXISTS proposal_labels (
-      proposal_id INTEGER NOT NULL,
-      label TEXT NOT NULL,
-      PRIMARY KEY (proposal_id, label),
-      FOREIGN KEY (proposal_id) REFERENCES proposals(id) ON DELETE CASCADE
-    );
-  `);
-  return db;
-}
-
-const db = openDatabase();
+/**
+ * One board, kept backward compatible with the original proposals table.
+ * Engine cards and hand-made proposals live in the same `proposals` table;
+ * engine cards carry a non-null dedupe_fingerprint, manual ones do not.
+ */
+const ADDED_COLUMNS = [
+  ["kind", "TEXT NOT NULL DEFAULT 'manual'"],
+  ["category", "TEXT NOT NULL DEFAULT ''"],
+  ["origin", "TEXT NOT NULL DEFAULT 'manual'"],
+  ["rationale", "TEXT NOT NULL DEFAULT ''"],
+  ["evidence_json", "TEXT NOT NULL DEFAULT ''"],
+  ["confidence", "TEXT NOT NULL DEFAULT ''"],
+  ["priority_score", "REAL NOT NULL DEFAULT 0"],
+  ["status", "TEXT NOT NULL DEFAULT 'pending'"],
+  ["dedupe_fingerprint", "TEXT"],
+  ["outcome", "TEXT NOT NULL DEFAULT 'pending'"],
+  ["outcome_note", "TEXT NOT NULL DEFAULT ''"],
+  ["dismiss_reason", "TEXT NOT NULL DEFAULT ''"],
+  ["snooze_until", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_id", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_url", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_status", "TEXT NOT NULL DEFAULT ''"],
+  ["agent_model", "TEXT NOT NULL DEFAULT ''"],
+  ["launched_at", "TEXT NOT NULL DEFAULT ''"],
+];
 
 function nowIso() {
   return new Date().toISOString();
 }
-
 function asId(value) {
   return typeof value === "bigint" ? Number(value) : value;
-}
-
-function normalizeTitle(value) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function normalizeDescription(value) {
-  return typeof value === "string" ? value.trim() : "";
 }
 
 export function normalizeLabels(value) {
@@ -72,127 +71,407 @@ export function normalizeLabels(value) {
   return labels;
 }
 
+function normalizeTitle(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+function clampText(value, max) {
+  return (typeof value === "string" ? value.trim() : "").slice(0, max);
+}
+
 function parseProposalInput(body) {
   const title = normalizeTitle(body?.title);
-  if (!title) {
-    return { error: "Title is required." };
-  }
-  if (title.length > 120) {
-    return { error: "Title is too long." };
-  }
-  const description = normalizeDescription(body?.description);
-  if (description.length > 4000) {
-    return { error: "Description is too long." };
-  }
-  return {
-    title,
-    description,
-    labels: normalizeLabels(body?.labels),
-  };
+  if (!title) return { error: "Title is required." };
+  if (title.length > 120) return { error: "Title is too long." };
+  const description = typeof body?.description === "string" ? body.description.trim() : "";
+  if (description.length > 4000) return { error: "Description is too long." };
+  return { title, description, labels: normalizeLabels(body?.labels) };
 }
 
-function labelsFor(proposalId) {
-  return db
-    .prepare(
-      "SELECT label FROM proposal_labels WHERE proposal_id = ? ORDER BY label COLLATE NOCASE",
-    )
-    .all(proposalId)
-    .map((row) => row.label);
-}
+export function createStore(path = dbPath()) {
+  mkdirSync(dirname(path), { recursive: true });
+  const db = new DatabaseSync(path);
+  db.exec("PRAGMA foreign_keys = ON");
+  db.exec("PRAGMA journal_mode = WAL");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS proposals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS proposal_labels (
+      proposal_id INTEGER NOT NULL,
+      label TEXT NOT NULL,
+      PRIMARY KEY (proposal_id, label),
+      FOREIGN KEY (proposal_id) REFERENCES proposals(id) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS run_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      kind TEXT NOT NULL,
+      started_at TEXT NOT NULL,
+      finished_at TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'running',
+      note TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS spend_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      engine TEXT NOT NULL,
+      model TEXT NOT NULL,
+      prompt_tokens INTEGER NOT NULL DEFAULT 0,
+      completion_tokens INTEGER NOT NULL DEFAULT 0,
+      total_tokens INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
 
-function rowToProposal(row) {
-  return {
-    id: asId(row.id),
-    title: row.title,
-    description: row.description,
-    labels: labelsFor(row.id),
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
-
-function withTransaction(fn) {
-  db.exec("BEGIN");
-  try {
-    const result = fn();
-    db.exec("COMMIT");
-    return result;
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
-}
-
-function replaceLabels(proposalId, labels) {
-  db.prepare("DELETE FROM proposal_labels WHERE proposal_id = ?").run(proposalId);
-  const insert = db.prepare(
-    "INSERT INTO proposal_labels (proposal_id, label) VALUES (?, ?)",
+  // Additive migration: only ADD COLUMN for anything missing. Never drops or
+  // rewrites existing rows, so real user data is preserved untouched.
+  const existing = new Set(
+    db.prepare("PRAGMA table_info(proposals)").all().map((row) => row.name),
   );
-  for (const label of labels) {
-    insert.run(proposalId, label);
+  for (const [name, decl] of ADDED_COLUMNS) {
+    if (!existing.has(name)) db.exec(`ALTER TABLE proposals ADD COLUMN ${name} ${decl}`);
   }
+  db.exec(
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_proposals_fingerprint ON proposals(dedupe_fingerprint) WHERE dedupe_fingerprint IS NOT NULL",
+  );
+
+  function labelsFor(id) {
+    return db
+      .prepare("SELECT label FROM proposal_labels WHERE proposal_id = ? ORDER BY label COLLATE NOCASE")
+      .all(id)
+      .map((r) => r.label);
+  }
+  function rowToCard(row) {
+    let evidence = null;
+    if (row.evidence_json) {
+      try {
+        evidence = JSON.parse(row.evidence_json);
+      } catch {
+        evidence = null;
+      }
+    }
+    return {
+      id: asId(row.id),
+      title: row.title,
+      description: row.description,
+      labels: labelsFor(row.id),
+      kind: row.kind,
+      category: row.category,
+      origin: row.origin ? row.origin.split(",").filter(Boolean) : [],
+      rationale: row.rationale,
+      evidence,
+      confidence: row.confidence,
+      priorityScore: row.priority_score,
+      status: row.status,
+      dedupeFingerprint: row.dedupe_fingerprint ?? null,
+      outcome: row.outcome,
+      outcomeNote: row.outcome_note,
+      dismissReason: row.dismiss_reason,
+      snoozeUntil: row.snooze_until,
+      agent: {
+        id: row.agent_id || null,
+        url: row.agent_url || null,
+        status: row.agent_status || null,
+        model: row.agent_model || null,
+        launchedAt: row.launched_at || null,
+      },
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  }
+
+  const allColumns =
+    "id, title, description, created_at, updated_at, kind, category, origin, rationale, evidence_json, confidence, priority_score, status, dedupe_fingerprint, outcome, outcome_note, dismiss_reason, snooze_until, agent_id, agent_url, agent_status, agent_model, launched_at";
+
+  function getCard(id) {
+    const row = db.prepare(`SELECT ${allColumns} FROM proposals WHERE id = ?`).get(id);
+    return row ? rowToCard(row) : null;
+  }
+
+  function withTransaction(fn) {
+    db.exec("BEGIN");
+    try {
+      const result = fn();
+      db.exec("COMMIT");
+      return result;
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+  function replaceLabels(id, labels) {
+    db.prepare("DELETE FROM proposal_labels WHERE proposal_id = ?").run(id);
+    const insert = db.prepare("INSERT INTO proposal_labels (proposal_id, label) VALUES (?, ?)");
+    for (const label of labels) insert.run(id, label);
+  }
+
+  const store = {
+    db,
+    path,
+    close() {
+      db.close();
+    },
+
+    // ---- Manual proposals (unchanged behaviour) ----
+    listProposals() {
+      return db
+        .prepare(`SELECT ${allColumns} FROM proposals ORDER BY id DESC`)
+        .all()
+        .map(rowToCard);
+    },
+    getProposal(id) {
+      return getCard(id);
+    },
+    createProposal(body) {
+      const parsed = parseProposalInput(body);
+      if (parsed.error) return parsed;
+      const stamp = nowIso();
+      const id = withTransaction(() => {
+        const result = db
+          .prepare(
+            "INSERT INTO proposals (title, description, created_at, updated_at, kind, origin) VALUES (?, ?, ?, ?, 'manual', 'manual')",
+          )
+          .run(parsed.title, parsed.description, stamp, stamp);
+        const pid = asId(result.lastInsertRowid);
+        replaceLabels(pid, parsed.labels);
+        return pid;
+      });
+      return { proposal: getCard(id) };
+    },
+    updateProposal(id, body) {
+      if (!getCard(id)) return { missing: true };
+      const parsed = parseProposalInput(body);
+      if (parsed.error) return parsed;
+      withTransaction(() => {
+        db.prepare("UPDATE proposals SET title = ?, description = ?, updated_at = ? WHERE id = ?").run(
+          parsed.title,
+          parsed.description,
+          nowIso(),
+          id,
+        );
+        replaceLabels(id, parsed.labels);
+      });
+      return { proposal: getCard(id) };
+    },
+    deleteProposal(id) {
+      return db.prepare("DELETE FROM proposals WHERE id = ?").run(id).changes > 0;
+    },
+    starterLabels() {
+      return [...STARTER_LABELS];
+    },
+
+    // ---- Recommendation cards (engine-produced) ----
+    getCard,
+    listCards() {
+      return store.listProposals();
+    },
+
+    /**
+     * Insert or update an engine card keyed by dedupe_fingerprint. Engine-owned
+     * fields refresh; user feedback (status/outcome/agent/dismiss/snooze) is
+     * preserved so a refresh never clobbers a human decision.
+     */
+    upsertRecommendation(card) {
+      const fp = card.dedupeFingerprint;
+      if (!fp) throw new Error("Recommendation requires a dedupe_fingerprint.");
+      const stamp = nowIso();
+      const evidenceJson = JSON.stringify(card.evidence ?? {});
+      const origin = Array.isArray(card.origin) ? card.origin.join(",") : String(card.origin || "");
+      const existingRow = db
+        .prepare("SELECT id, status FROM proposals WHERE dedupe_fingerprint = ?")
+        .get(fp);
+      if (existingRow) {
+        db.prepare(
+          `UPDATE proposals SET title = ?, description = ?, kind = ?, category = ?, origin = ?,
+             rationale = ?, evidence_json = ?, confidence = ?, priority_score = ?, updated_at = ?
+           WHERE id = ?`,
+        ).run(
+          clampText(card.title, 120),
+          clampText(card.description ?? card.rationale ?? "", 4000),
+          card.kind === "code" ? "code" : "manual",
+          clampText(card.category, 40),
+          origin,
+          clampText(card.rationale, 4000),
+          evidenceJson,
+          clampText(card.confidence, 40),
+          Number.isFinite(card.priorityScore) ? card.priorityScore : 0,
+          stamp,
+          existingRow.id,
+        );
+        return { id: asId(existingRow.id), inserted: false };
+      }
+      const result = db
+        .prepare(
+          `INSERT INTO proposals
+             (title, description, created_at, updated_at, kind, category, origin, rationale,
+              evidence_json, confidence, priority_score, status, dedupe_fingerprint)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+        )
+        .run(
+          clampText(card.title, 120),
+          clampText(card.description ?? card.rationale ?? "", 4000),
+          stamp,
+          stamp,
+          card.kind === "code" ? "code" : "manual",
+          clampText(card.category, 40),
+          origin,
+          clampText(card.rationale, 4000),
+          evidenceJson,
+          clampText(card.confidence, 40),
+          Number.isFinite(card.priorityScore) ? card.priorityScore : 0,
+          fp,
+        );
+      return { id: asId(result.lastInsertRowid), inserted: true };
+    },
+
+    setFeedback(id, { status, dismissReason, snoozeUntil } = {}) {
+      if (!getCard(id)) return { missing: true };
+      if (status && !CARD_STATUSES.includes(status)) return { error: "Unknown status." };
+      db.prepare(
+        "UPDATE proposals SET status = COALESCE(?, status), dismiss_reason = COALESCE(?, dismiss_reason), snooze_until = COALESCE(?, snooze_until), updated_at = ? WHERE id = ?",
+      ).run(
+        status ?? null,
+        typeof dismissReason === "string" ? dismissReason.slice(0, 280) : null,
+        typeof snoozeUntil === "string" ? snoozeUntil : null,
+        nowIso(),
+        id,
+      );
+      return { proposal: getCard(id) };
+    },
+
+    setOutcome(id, { outcome, outcomeNote } = {}) {
+      if (!getCard(id)) return { missing: true };
+      if (outcome && !OUTCOMES.includes(outcome)) return { error: "Unknown outcome." };
+      db.prepare(
+        "UPDATE proposals SET outcome = COALESCE(?, outcome), outcome_note = COALESCE(?, outcome_note), updated_at = ? WHERE id = ?",
+      ).run(outcome ?? null, typeof outcomeNote === "string" ? outcomeNote.slice(0, 280) : null, nowIso(), id);
+      return { proposal: getCard(id) };
+    },
+
+    /**
+     * Claim a card for launch atomically to guard against double launches.
+     * Returns false when it is already launching/in-progress with a live agent.
+     */
+    claimForLaunch(id) {
+      const card = getCard(id);
+      if (!card) return { missing: true };
+      const liveAgent = card.agent.id && !["failed", "cancelled", "error"].includes(String(card.agent.status));
+      if (card.status === "in-progress" && liveAgent) {
+        return { conflict: true, card };
+      }
+      db.prepare("UPDATE proposals SET status = 'in-progress', agent_status = 'launching', updated_at = ? WHERE id = ?").run(
+        nowIso(),
+        id,
+      );
+      return { card: getCard(id) };
+    },
+
+    recordLaunch(id, { agentId, agentUrl, status, model }) {
+      db.prepare(
+        "UPDATE proposals SET agent_id = ?, agent_url = ?, agent_status = ?, agent_model = ?, launched_at = ?, status = 'in-progress', updated_at = ? WHERE id = ?",
+      ).run(agentId || "", agentUrl || "", status || "launched", model || "", nowIso(), nowIso(), id);
+      return getCard(id);
+    },
+
+    clearLaunch(id, agentStatus = "") {
+      db.prepare(
+        "UPDATE proposals SET agent_status = ?, status = CASE WHEN status = 'in-progress' THEN 'pending' ELSE status END, updated_at = ? WHERE id = ?",
+      ).run(agentStatus, nowIso(), id);
+      return getCard(id);
+    },
+
+    updateAgentStatus(id, { status, agentUrl } = {}) {
+      db.prepare(
+        "UPDATE proposals SET agent_status = COALESCE(?, agent_status), agent_url = COALESCE(?, agent_url), updated_at = ? WHERE id = ?",
+      ).run(status ?? null, agentUrl ?? null, nowIso(), id);
+      return getCard(id);
+    },
+
+    // ---- Runs and spend ----
+    startRun(kind) {
+      const result = db
+        .prepare("INSERT INTO run_log (kind, started_at, status) VALUES (?, ?, 'running')")
+        .run(kind, nowIso());
+      return asId(result.lastInsertRowid);
+    },
+    finishRun(runId, { status = "ok", note = "" } = {}) {
+      db.prepare("UPDATE run_log SET finished_at = ?, status = ?, note = ? WHERE id = ?").run(
+        nowIso(),
+        status,
+        note.slice(0, 2000),
+        runId,
+      );
+    },
+    lastRun(kind) {
+      return (
+        db
+          .prepare("SELECT * FROM run_log WHERE kind = ? ORDER BY id DESC LIMIT 1")
+          .get(kind) || null
+      );
+    },
+    logSpend({ engine, model, usage }) {
+      db.prepare(
+        "INSERT INTO spend_log (at, engine, model, prompt_tokens, completion_tokens, total_tokens) VALUES (?, ?, ?, ?, ?, ?)",
+      ).run(
+        nowIso(),
+        engine,
+        model || "",
+        usage?.promptTokens ?? 0,
+        usage?.completionTokens ?? 0,
+        usage?.totalTokens ?? 0,
+      );
+    },
+    spendSince(iso) {
+      const row = db
+        .prepare("SELECT COALESCE(SUM(total_tokens),0) AS tokens, COUNT(*) AS runs FROM spend_log WHERE at >= ?")
+        .get(iso);
+      return { tokens: row.tokens ?? 0, runs: row.runs ?? 0 };
+    },
+    runsSince(kind, iso) {
+      const row = db
+        .prepare("SELECT COUNT(*) AS n FROM run_log WHERE kind = ? AND started_at >= ?")
+        .get(kind, iso);
+      return row.n ?? 0;
+    },
+
+    // ---- Meta ----
+    setMeta(key, value) {
+      db.prepare(
+        "INSERT INTO meta (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+      ).run(key, typeof value === "string" ? value : JSON.stringify(value), nowIso());
+    },
+    getMeta(key) {
+      const row = db.prepare("SELECT value, updated_at FROM meta WHERE key = ?").get(key);
+      return row ? { value: row.value, updatedAt: row.updated_at } : null;
+    },
+  };
+
+  return store;
 }
 
-export function listProposals() {
-  const rows = db
-    .prepare("SELECT id, title, description, created_at, updated_at FROM proposals ORDER BY id DESC")
-    .all();
-  return rows.map(rowToProposal);
+// ---- Lazy default store + backward-compatible named exports ----
+let defaultStore = null;
+export function getStore() {
+  if (!defaultStore) defaultStore = createStore(dbPath());
+  return defaultStore;
 }
 
-export function getProposal(id) {
-  const row = db
-    .prepare(
-      "SELECT id, title, description, created_at, updated_at FROM proposals WHERE id = ?",
-    )
-    .get(id);
-  return row ? rowToProposal(row) : null;
-}
-
-export function createProposal(body) {
-  const parsed = parseProposalInput(body);
-  if (parsed.error) return parsed;
-  const stamp = nowIso();
-  const id = withTransaction(() => {
-    const result = db
-      .prepare(
-        "INSERT INTO proposals (title, description, created_at, updated_at) VALUES (?, ?, ?, ?)",
-      )
-      .run(parsed.title, parsed.description, stamp, stamp);
-    const proposalId = asId(result.lastInsertRowid);
-    replaceLabels(proposalId, parsed.labels);
-    return proposalId;
-  });
-  return { proposal: getProposal(id) };
-}
-
-export function updateProposal(id, body) {
-  const existing = getProposal(id);
-  if (!existing) return { missing: true };
-  const parsed = parseProposalInput(body);
-  if (parsed.error) return parsed;
-  withTransaction(() => {
-    db.prepare(
-      "UPDATE proposals SET title = ?, description = ?, updated_at = ? WHERE id = ?",
-    ).run(parsed.title, parsed.description, nowIso(), id);
-    replaceLabels(id, parsed.labels);
-  });
-  return { proposal: getProposal(id) };
-}
-
-export function deleteProposal(id) {
-  const result = db.prepare("DELETE FROM proposals WHERE id = ?").run(id);
-  return result.changes > 0;
-}
-
-export function starterLabels() {
-  return [...STARTER_LABELS];
-}
-
+export const listProposals = (...a) => getStore().listProposals(...a);
+export const getProposal = (...a) => getStore().getProposal(...a);
+export const createProposal = (...a) => getStore().createProposal(...a);
+export const updateProposal = (...a) => getStore().updateProposal(...a);
+export const deleteProposal = (...a) => getStore().deleteProposal(...a);
+export const starterLabels = (...a) => getStore().starterLabels(...a);
 export function closeDatabase() {
-  db.close();
-}
-
-export function databaseDir() {
-  return dirname(DB_PATH);
+  if (defaultStore) {
+    defaultStore.close();
+    defaultStore = null;
+  }
 }

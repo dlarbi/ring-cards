@@ -1,12 +1,14 @@
 {
   "name": "ring-cards-control-panel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Local-only Ring Cards shop management dashboard",
+  "description": "Local-only Ring Cards shop growth board and management dashboard",
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "build": "node --check server.mjs && node --check db.mjs && node --check public/app.js"
+    "collect": "node collect.mjs",
+    "test": "node --test",
+    "build": "node --check server.mjs && node --check db.mjs && node --check collect.mjs && node --check lib/config.mjs && node --check lib/providers.mjs && node --check lib/grounding.mjs && node --check lib/signals.mjs && node --check lib/ranking.mjs && node --check lib/engines.mjs && node --check lib/recommend.mjs && node --check public/app.js"
   }
 }

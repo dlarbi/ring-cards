@@ -1,25 +1,39 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  createProposal,
-  deleteProposal,
-  listProposals,
-  starterLabels,
-  updateProposal,
-} from "./db.mjs";
+  cursorApiKey,
+  handoffDefaultModel,
+  loadLocalEnv,
+  maxRunsPerDay,
+  maxTokensPerRun,
+  openaiApiKey,
+  pricePerMillionTokens,
+  recommenderEnabled,
+  recommenderModel,
+  recommenderReasoning,
+  shopRepoUrl,
+} from "./lib/config.mjs";
+import { getStore } from "./db.mjs";
+import { buildContextPack } from "./lib/grounding.mjs";
+import { sourceStates } from "./lib/signals.mjs";
+import {
+  getCursorAgent,
+  launchCursorAgent,
+  listCursorModels,
+  listOpenAIModels,
+  liveProvider,
+  ProviderError,
+} from "./lib/providers.mjs";
+import { runRecommendations } from "./lib/recommend.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(ROOT, "public");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.CONTROL_PANEL_PORT || 3847);
-const DEFAULT_REPO = "https://github.com/dlarbi/ring-cards";
-const CURSOR_AGENTS_URL = "https://api.cursor.com/v1/agents";
-const OPENAI_MODELS_URL = "https://api.openai.com/v1/models";
 
-loadLocalEnv(join(ROOT, ".env"));
+loadLocalEnv();
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -29,43 +43,9 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
-function loadLocalEnv(path) {
-  if (!existsSync(path)) return;
-  const text = readFileSync(path, "utf8");
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const eq = line.indexOf("=");
-    if (eq === -1) continue;
-    const key = line.slice(0, eq).trim();
-    let value = line.slice(eq + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-    if (key && process.env[key] === undefined) {
-      process.env[key] = value;
-    }
-  }
-}
-
-function envValue(name) {
-  const value = process.env[name];
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function shopRepoUrl() {
-  return envValue("SHOP_REPO_URL") || DEFAULT_REPO;
-}
-
 function json(res, status, body) {
   const payload = JSON.stringify(body);
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
-  });
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(payload);
 }
 
@@ -75,7 +55,7 @@ function readBody(req) {
     let size = 0;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 32_768) {
+      if (size > 65_536) {
         reject(new Error("Request body is too large."));
         req.destroy();
         return;
@@ -86,6 +66,11 @@ function readBody(req) {
     req.on("error", reject);
   });
 }
+async function readJsonBody(req) {
+  const raw = await readBody(req);
+  if (!raw.trim()) return {};
+  return JSON.parse(raw);
+}
 
 function safePublicPath(urlPath) {
   const decoded = decodeURIComponent(urlPath.split("?")[0]);
@@ -94,7 +79,6 @@ function safePublicPath(urlPath) {
   if (!resolved.startsWith(PUBLIC_DIR)) return null;
   return resolved;
 }
-
 async function serveStatic(req, res) {
   const filePath = safePublicPath(req.url || "/");
   if (!filePath) {
@@ -114,168 +98,200 @@ async function serveStatic(req, res) {
   }
 }
 
+function startOfTodayIso() {
+  const d = new Date();
+  d.setUTCHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
 function statusPayload() {
+  const store = getStore();
+  const pack = buildContextPack();
+  const spend = store.spendSince(startOfTodayIso());
+  const price = pricePerMillionTokens();
+  const lastRun = store.lastRun("recommendations");
+  const cursorCache = store.getMeta("models.cursor");
+  const openaiCache = store.getMeta("models.openai");
   return {
-    cursor: envValue("CURSOR_API_KEY") ? "configured" : "missing",
-    openai: envValue("OPENAI_API_KEY") ? "configured" : "missing",
+    keys: {
+      cursor: cursorApiKey() ? "configured" : "missing",
+      openai: openaiApiKey() ? "configured" : "missing",
+    },
     shopRepoUrl: shopRepoUrl(),
+    sources: sourceStates(pack),
+    recommender: {
+      enabled: recommenderEnabled(),
+      model: recommenderModel(),
+      reasoning: recommenderReasoning(),
+    },
+    handoff: { defaultModel: handoffDefaultModel() },
+    spendToday: {
+      tokens: spend.tokens,
+      runs: spend.runs,
+      maxTokensPerRun: maxTokensPerRun(),
+      maxRunsPerDay: maxRunsPerDay(),
+      estimatedUsd: price > 0 ? Number(((spend.tokens / 1_000_000) * price).toFixed(2)) : null,
+    },
+    lastRun: lastRun
+      ? { startedAt: lastRun.started_at, finishedAt: lastRun.finished_at, status: lastRun.status, note: lastRun.note }
+      : null,
+    modelsCachedAt: {
+      cursor: cursorCache?.updatedAt ?? null,
+      openai: openaiCache?.updatedAt ?? null,
+    },
   };
 }
 
-async function launchCursorAgent(req, res) {
-  const apiKey = envValue("CURSOR_API_KEY");
-  if (!apiKey) {
-    json(res, 503, {
-      error: "CURSOR_API_KEY is missing. Add it to the local env file and restart the control panel.",
-    });
-    return;
+function handoffPrompt(card, repoUrl) {
+  const isCode = card.kind === "code";
+  const base =
+    `Work item from the Ring Cards control panel.\n` +
+    `Title: ${card.title}\n` +
+    `Category: ${card.category} | Origin: ${(card.origin || []).join(", ")}\n` +
+    `Rationale: ${card.rationale}\n`;
+  const evidence = card.evidence
+    ? `Grounded facts: ${(card.evidence.facts || []).join(" | ")}\n` +
+      `Assumptions (verify, do not treat as fact): ${(card.evidence.assumptions || []).join(" | ")}\n` +
+      `Testable outcome: ${card.evidence.testableOutcome || ""}\n`
+    : "";
+  const guard =
+    `\nStrict rules: do NOT deploy, do NOT publish, do NOT post anything externally, do NOT spend money, ` +
+    `and do NOT merge. Repo: ${repoUrl}.`;
+  if (isCode) {
+    return (
+      base +
+      evidence +
+      `\nTask: implement this as a code change and open a pull request only (autoCreatePR). Keep scope to exactly this item.` +
+      guard
+    );
+  }
+  return (
+    base +
+    evidence +
+    `\nTask: this is a manual/marketing item. Produce a draft and a step-by-step checklist a human can execute. ` +
+    `Do not take the action yourself.` +
+    guard
+  );
+}
+
+async function handleRecommendations(req, res, method, path, query) {
+  const store = getStore();
+
+  if (method === "GET" && path === "/api/recommendations") {
+    json(res, 200, { cards: store.listCards(), starterLabels: store.starterLabels() });
+    return true;
   }
 
-  let promptText =
-    "Inspect the Ring Cards shop repository and report what you find. Do not change files, open a pull request, or deploy.";
-  try {
-    const raw = await readBody(req);
-    if (raw.trim()) {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed?.prompt === "string" && parsed.prompt.trim()) {
-        promptText = parsed.prompt.trim();
-      }
-    }
-  } catch {
-    json(res, 400, { error: "Request body must be JSON with an optional prompt string." });
-    return;
-  }
-
-  const repoUrl = shopRepoUrl();
-  try {
-    const response = await fetch(CURSOR_AGENTS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        prompt: { text: promptText },
-        repos: [{ url: repoUrl, startingRef: "main" }],
-        autoCreatePR: true,
-      }),
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const message =
-        payload?.error?.message ||
-        payload?.message ||
-        `Cursor API returned HTTP ${response.status}.`;
-      json(res, response.status === 401 ? 401 : 502, {
-        error: message,
+  if (method === "POST" && path === "/api/recommendations/refresh") {
+    const key = openaiApiKey();
+    const body = await readJsonBody(req).catch(() => ({}));
+    const allowModel = body?.allowModel !== false;
+    const provider =
+      allowModel && recommenderEnabled() && key
+        ? liveProvider({ openaiApiKey: key, cursorApiKey: cursorApiKey() })
+        : null;
+    try {
+      const result = await runRecommendations({
+        store,
+        provider,
+        config: {
+          recommenderEnabled: recommenderEnabled(),
+          recommenderModel: recommenderModel(),
+          recommenderReasoning: recommenderReasoning(),
+          maxRunsPerDay: maxRunsPerDay(),
+          maxTokensPerRun: maxTokensPerRun(),
+        },
       });
-      return;
+      json(res, 200, { ok: true, result });
+    } catch (error) {
+      json(res, 500, { error: error.message });
     }
-    json(res, 200, {
-      ok: true,
-      agentId: payload?.agent?.id ?? null,
-      agentUrl: payload?.agent?.url ?? null,
-      runId: payload?.run?.id ?? null,
-      repoUrl,
-    });
-  } catch (error) {
-    json(res, 502, {
-      error: error instanceof Error ? error.message : "Cursor API request failed.",
-    });
-  }
-}
-
-async function pingOpenAI(_req, res) {
-  const apiKey = envValue("OPENAI_API_KEY");
-  if (!apiKey) {
-    json(res, 503, {
-      error: "OPENAI_API_KEY is missing. Add it to the local env file and restart the control panel.",
-    });
-    return;
-  }
-
-  try {
-    const response = await fetch(OPENAI_MODELS_URL, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const message =
-        payload?.error?.message ||
-        payload?.message ||
-        `OpenAI API returned HTTP ${response.status}.`;
-      json(res, response.status === 401 ? 401 : 502, { error: message });
-      return;
-    }
-    const modelCount = Array.isArray(payload?.data) ? payload.data.length : 0;
-    json(res, 200, { ok: true, modelCount });
-  } catch (error) {
-    json(res, 502, {
-      error: error instanceof Error ? error.message : "OpenAI API request failed.",
-    });
-  }
-}
-
-function proposalIdFromPath(path) {
-  const match = path.match(/^\/api\/proposals\/(\d+)$/);
-  if (!match) return null;
-  return Number(match[1]);
-}
-
-async function readJsonBody(req) {
-  const raw = await readBody(req);
-  if (!raw.trim()) return {};
-  return JSON.parse(raw);
-}
-
-async function handleProposals(req, res, method, path) {
-  if (method === "GET" && path === "/api/proposals") {
-    json(res, 200, { proposals: listProposals(), starterLabels: starterLabels() });
     return true;
   }
-  if (method === "POST" && path === "/api/proposals") {
+
+  const idMatch = path.match(/^\/api\/recommendations\/(\d+)(\/(outcome|handoff|agent))?$/);
+  if (!idMatch) return false;
+  const id = Number(idMatch[1]);
+  const sub = idMatch[3];
+
+  if (method === "PATCH" && !sub) {
+    const body = await readJsonBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: "Body must be JSON." }), true;
+    const result = store.setFeedback(id, {
+      status: body.status,
+      dismissReason: body.dismissReason,
+      snoozeUntil: body.snoozeUntil,
+    });
+    if (result.missing) return json(res, 404, { error: "Card not found." }), true;
+    if (result.error) return json(res, 400, { error: result.error }), true;
+    json(res, 200, { card: result.proposal });
+    return true;
+  }
+
+  if (method === "POST" && sub === "outcome") {
+    const body = await readJsonBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: "Body must be JSON." }), true;
+    const result = store.setOutcome(id, { outcome: body.outcome, outcomeNote: body.outcomeNote });
+    if (result.missing) return json(res, 404, { error: "Card not found." }), true;
+    if (result.error) return json(res, 400, { error: result.error }), true;
+    json(res, 200, { card: result.proposal });
+    return true;
+  }
+
+  if (method === "POST" && sub === "handoff") {
+    const key = cursorApiKey();
+    if (!key) return json(res, 503, { error: "CURSOR_API_KEY is missing. Add it to the local env file." }), true;
+    const body = await readJsonBody(req).catch(() => ({}));
+    const model = typeof body.model === "string" && body.model.trim() ? body.model.trim() : handoffDefaultModel();
+
+    const claim = store.claimForLaunch(id);
+    if (claim.missing) return json(res, 404, { error: "Card not found." }), true;
+    if (claim.conflict) {
+      return (
+        json(res, 409, {
+          error: "This card already has a running agent. Refresh its status or wait before launching again.",
+          card: claim.card,
+        }),
+        true
+      );
+    }
+    const card = claim.card;
+    const prompt = typeof body.prompt === "string" && body.prompt.trim() ? body.prompt.trim() : handoffPrompt(card, shopRepoUrl());
     try {
-      const body = await readJsonBody(req);
-      const result = createProposal(body);
-      if (result.error) {
-        json(res, 400, { error: result.error });
-        return true;
-      }
-      json(res, 201, { proposal: result.proposal });
-    } catch {
-      json(res, 400, { error: "Request body must be JSON with a title, description, and labels." });
+      const launched = await launchCursorAgent({
+        apiKey: key,
+        prompt,
+        repoUrl: shopRepoUrl(),
+        model,
+      });
+      const updated = store.recordLaunch(id, {
+        agentId: launched.agentId,
+        agentUrl: launched.agentUrl,
+        status: launched.status,
+        model,
+      });
+      json(res, 200, { ok: true, card: updated });
+    } catch (error) {
+      store.clearLaunch(id, "failed");
+      const status = error instanceof ProviderError && error.status === 401 ? 401 : 502;
+      json(res, status, { error: error.message });
     }
     return true;
   }
 
-  const id = proposalIdFromPath(path);
-  if (id === null) return false;
-
-  if (method === "PATCH" && path === `/api/proposals/${id}`) {
+  if (method === "GET" && sub === "agent") {
+    const key = cursorApiKey();
+    const card = store.getCard(id);
+    if (!card) return json(res, 404, { error: "Card not found." }), true;
+    if (!card.agent.id) return json(res, 400, { error: "This card has no agent yet." }), true;
+    if (!key) return json(res, 503, { error: "CURSOR_API_KEY is missing." }), true;
     try {
-      const body = await readJsonBody(req);
-      const result = updateProposal(id, body);
-      if (result.missing) {
-        json(res, 404, { error: "Proposal not found." });
-        return true;
-      }
-      if (result.error) {
-        json(res, 400, { error: result.error });
-        return true;
-      }
-      json(res, 200, { proposal: result.proposal });
-    } catch {
-      json(res, 400, { error: "Request body must be JSON with a title, description, and labels." });
+      const info = await getCursorAgent({ apiKey: key, agentId: card.agent.id });
+      const updated = store.updateAgentStatus(id, { status: info.status, agentUrl: info.agentUrl });
+      json(res, 200, { card: updated });
+    } catch (error) {
+      json(res, 502, { error: error.message });
     }
-    return true;
-  }
-
-  if (method === "DELETE" && path === `/api/proposals/${id}`) {
-    if (!deleteProposal(id)) {
-      json(res, 404, { error: "Proposal not found." });
-      return true;
-    }
-    json(res, 200, { ok: true });
     return true;
   }
 
@@ -283,38 +299,124 @@ async function handleProposals(req, res, method, path) {
   return true;
 }
 
+async function handleModels(req, res, method, path, query) {
+  const store = getStore();
+  const wantRefresh = query.get("refresh") === "1";
+
+  if (method === "GET" && path === "/api/models/cursor") {
+    const cache = store.getMeta("models.cursor");
+    if (cache && !wantRefresh) {
+      return json(res, 200, { models: JSON.parse(cache.value), cachedAt: cache.updatedAt, source: "cache" }), true;
+    }
+    const key = cursorApiKey();
+    if (!key) return json(res, 503, { error: "CURSOR_API_KEY is missing." }), true;
+    try {
+      const models = await listCursorModels({ apiKey: key });
+      store.setMeta("models.cursor", JSON.stringify(models));
+      json(res, 200, { models, cachedAt: new Date().toISOString(), source: "live" });
+    } catch (error) {
+      json(res, 502, { error: error.message });
+    }
+    return true;
+  }
+
+  if (method === "GET" && path === "/api/models/openai") {
+    const cache = store.getMeta("models.openai");
+    if (cache && !wantRefresh) {
+      return json(res, 200, { models: JSON.parse(cache.value), cachedAt: cache.updatedAt, source: "cache" }), true;
+    }
+    const key = openaiApiKey();
+    if (!key) return json(res, 503, { error: "OPENAI_API_KEY is missing." }), true;
+    try {
+      const models = await listOpenAIModels({ apiKey: key });
+      store.setMeta("models.openai", JSON.stringify(models));
+      json(res, 200, { models, cachedAt: new Date().toISOString(), source: "live" });
+    } catch (error) {
+      json(res, 502, { error: error.message });
+    }
+    return true;
+  }
+  return false;
+}
+
+async function handleProposals(req, res, method, path) {
+  const store = getStore();
+  if (method === "GET" && path === "/api/proposals") {
+    json(res, 200, { proposals: store.listProposals(), starterLabels: store.starterLabels() });
+    return true;
+  }
+  if (method === "POST" && path === "/api/proposals") {
+    try {
+      const body = await readJsonBody(req);
+      const result = store.createProposal(body);
+      if (result.error) return json(res, 400, { error: result.error }), true;
+      json(res, 201, { proposal: result.proposal });
+    } catch {
+      json(res, 400, { error: "Request body must be JSON with a title, description, and labels." });
+    }
+    return true;
+  }
+  const match = path.match(/^\/api\/proposals\/(\d+)$/);
+  if (!match) return false;
+  const id = Number(match[1]);
+  if (method === "PATCH") {
+    try {
+      const body = await readJsonBody(req);
+      const result = store.updateProposal(id, body);
+      if (result.missing) return json(res, 404, { error: "Proposal not found." }), true;
+      if (result.error) return json(res, 400, { error: result.error }), true;
+      json(res, 200, { proposal: result.proposal });
+    } catch {
+      json(res, 400, { error: "Request body must be JSON with a title, description, and labels." });
+    }
+    return true;
+  }
+  if (method === "DELETE") {
+    if (!store.deleteProposal(id)) return json(res, 404, { error: "Proposal not found." }), true;
+    json(res, 200, { ok: true });
+    return true;
+  }
+  json(res, 405, { error: "Method not allowed." });
+  return true;
+}
+
 const server = createServer(async (req, res) => {
   const method = req.method || "GET";
-  const path = (req.url || "/").split("?")[0];
+  const url = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+  const path = url.pathname;
+  const query = url.searchParams;
 
-  if (method === "GET" && path === "/api/status") {
-    json(res, 200, statusPayload());
-    return;
-  }
-  if (method === "POST" && path === "/api/cursor/launch") {
-    await launchCursorAgent(req, res);
-    return;
-  }
-  if ((method === "GET" || method === "POST") && path === "/api/openai/ping") {
-    await pingOpenAI(req, res);
-    return;
-  }
-  if (path === "/api/proposals" || path.startsWith("/api/proposals/")) {
-    const handled = await handleProposals(req, res, method, path);
-    if (handled) return;
-    json(res, 404, { error: "Proposal not found." });
-    return;
-  }
-  if (method === "GET" || method === "HEAD") {
-    await serveStatic(req, res);
-    return;
-  }
+  try {
+    if (method === "GET" && path === "/api/status") return void json(res, 200, statusPayload());
 
-  res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("Method not allowed");
+    if (path === "/api/recommendations" || path.startsWith("/api/recommendations/")) {
+      if (await handleRecommendations(req, res, method, path, query)) return;
+      return void json(res, 404, { error: "Not found." });
+    }
+    if (path.startsWith("/api/models/")) {
+      if (await handleModels(req, res, method, path, query)) return;
+      return void json(res, 404, { error: "Not found." });
+    }
+    if (path === "/api/proposals" || path.startsWith("/api/proposals/")) {
+      if (await handleProposals(req, res, method, path)) return;
+      return void json(res, 404, { error: "Not found." });
+    }
+
+    if (method === "GET" || method === "HEAD") return void (await serveStatic(req, res));
+
+    res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Method not allowed");
+  } catch (error) {
+    json(res, 500, { error: error instanceof Error ? error.message : "Server error." });
+  }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Ring Cards control panel: http://${HOST}:${PORT}`);
-  console.log("Local only. API keys stay on this machine.");
-});
+const isMain = import.meta.url === `file://${process.argv[1]}`;
+if (isMain) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Ring Cards control panel: http://${HOST}:${PORT}`);
+    console.log("Local only. API keys stay on this machine. No model or agent runs on startup.");
+  });
+}
+
+export { server };

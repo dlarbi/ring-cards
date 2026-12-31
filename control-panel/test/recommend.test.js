@@ -1,0 +1,74 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createStore } from "../db.mjs";
+import { runRecommendations } from "../lib/recommend.mjs";
+
+function tmpStore() {
+  return createStore(join(mkdtempSync(join(tmpdir(), "ringcards-")), "cp.sqlite"));
+}
+const pack = {
+  available: { posters: true },
+  catalog: { coverCount: 17, variantsPerCover: 20, expectedFeedItems: 344 },
+  collections: ["muay-thai-gifts"],
+  journal: [],
+  offerCampaigns: [],
+  routes: ["/"],
+};
+function provider(cards) {
+  return {
+    async runRecommenderModel() {
+      return { text: JSON.stringify({ cards }), usage: { promptTokens: 2, completionTokens: 3, totalTokens: 5 } };
+    },
+  };
+}
+
+test("runRecommendations with a provider writes measured + model cards and logs spend", async () => {
+  const store = tmpStore();
+  const result = await runRecommendations({
+    store,
+    provider: provider([{ title: "C", target: "t", category: "cro", confidence: "medium", priority: "now" }]),
+    config: { recommenderEnabled: true, recommenderModel: "gpt-6.3-astra", recommenderReasoning: "high", maxRunsPerDay: 8 },
+    pack,
+  });
+  assert.equal(result.modelRan, true);
+  assert.equal(result.measured, 1);
+  assert.ok(result.ecommerce >= 1 && result.seo >= 1);
+  assert.ok(result.tokens >= 10);
+  // ecommerce + seo produced the same target here, so reconcile merged them:
+  // measured feed-parity card + one merged model card = 2 stored cards.
+  const stored = store.listCards();
+  assert.equal(stored.length, 2);
+  const merged = stored.find((c) => c.origin.includes("ecommerce") && c.origin.includes("seo"));
+  assert.ok(merged, "same-target model cards should reconcile into one combined-origin card");
+  assert.ok(store.spendSince("2000-01-01T00:00:00.000Z").tokens >= 10);
+  store.close();
+});
+
+test("runRecommendations without a provider runs measured only and says why", async () => {
+  const store = tmpStore();
+  const result = await runRecommendations({ store, provider: null, config: {}, pack });
+  assert.equal(result.modelRan, false);
+  assert.equal(result.ecommerce, 0);
+  assert.equal(result.seo, 0);
+  assert.ok(result.skipped.join(" ").includes("no provider"));
+  assert.equal(store.listCards().length, 1);
+  store.close();
+});
+
+test("daily run cap is enforced", async () => {
+  const store = tmpStore();
+  // Pre-log more runs than the cap.
+  for (let i = 0; i < 3; i += 1) store.finishRun(store.startRun("recommendations"), { status: "ok" });
+  const result = await runRecommendations({
+    store,
+    provider: provider([{ title: "C", target: "t", category: "cro", confidence: "low", priority: "later" }]),
+    config: { recommenderEnabled: true, recommenderModel: "m", maxRunsPerDay: 1 },
+    pack,
+  });
+  assert.equal(result.modelRan, false);
+  assert.ok(result.skipped.join(" ").includes("daily run cap"));
+  store.close();
+});

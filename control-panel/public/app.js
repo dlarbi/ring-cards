@@ -1,360 +1,479 @@
-const cursorEl = document.getElementById("cursor-status");
-const openaiEl = document.getElementById("openai-status");
-const cardListEl = document.getElementById("card-list");
-const emptyStateEl = document.getElementById("empty-state");
-const newForm = document.getElementById("new-form");
-const newTitleEl = document.getElementById("new-title");
-const newDescriptionEl = document.getElementById("new-description");
-const newStartersEl = document.getElementById("new-starters");
-const newLabelInputEl = document.getElementById("new-label-input");
-const newLabelAddEl = document.getElementById("new-label-add");
-const newLabelsEl = document.getElementById("new-labels");
-const newErrorEl = document.getElementById("new-error");
-
 const state = {
-  proposals: [],
+  status: null,
+  cards: [],
   starterLabels: ["copy", "catalog", "shipping"],
+  cursorModels: [],
+  handoffDefault: "gpt-6.3-astra",
   newLabels: [],
-  editingId: null,
+  filters: { category: "", origin: "", status: "active" },
 };
 
-function keyLabel(value) {
-  return value === "configured" ? "Configured" : "Missing";
+const el = (id) => document.getElementById(id);
+
+function api(path, options) {
+  return fetch(path, { cache: "no-store", ...options }).then(async (res) => {
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  });
 }
+
+function text(tag, cls, content) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (content != null) node.textContent = content;
+  return node;
+}
+
+/* ---------------- Status + config ---------------- */
+
+async function loadStatus() {
+  const { ok, data } = await api("/api/status");
+  if (!ok) return;
+  state.status = data;
+  state.handoffDefault = data.handoff?.defaultModel || state.handoffDefault;
+  renderStatus();
+  renderSources();
+}
+
+function renderStatus() {
+  const s = state.status;
+  const grid = el("status-grid");
+  grid.replaceChildren();
+  const cell = (k, v) => {
+    const c = text("div", "status-cell");
+    c.append(text("span", "k", k), text("span", "v", v));
+    grid.append(c);
+  };
+  cell("Cursor key", s.keys.cursor);
+  cell("OpenAI key", s.keys.openai);
+  cell("Recommender model", `${s.recommender.model} (${s.recommender.reasoning})`);
+  cell("Model engines", s.recommender.enabled ? "on" : "off");
+  const spend = s.spendToday;
+  const usd = spend.estimatedUsd != null ? ` ~$${spend.estimatedUsd}` : "";
+  cell("Spend today", `${spend.tokens.toLocaleString()} tok / ${spend.runs} runs${usd}`);
+  cell(
+    "Last run",
+    s.lastRun ? `${s.lastRun.status} ${s.lastRun.finishedAt ? new Date(s.lastRun.finishedAt).toLocaleString() : ""}` : "never",
+  );
+
+  const note = el("refresh-note");
+  if (s.keys.openai !== "configured") {
+    note.textContent = "OpenAI key missing: refresh runs measured engine only.";
+  } else {
+    note.textContent = `Model engines use ${s.recommender.model} at ${s.recommender.reasoning} reasoning (higher capability costs more). Cap: ${spend.maxRunsPerDay} runs/day.`;
+  }
+  el("config-note").textContent = `Shop repo: ${s.shopRepoUrl}`;
+}
+
+function renderSources() {
+  const list = el("sources-list");
+  list.replaceChildren();
+  const addRow = (label, stateVal, detail) => {
+    const row = text("div", "source");
+    const left = text("div");
+    left.append(text("strong", null, label));
+    if (detail) left.append(text("div", "muted small", detail));
+    row.append(left, text("div", `state state-${stateVal}`, stateVal));
+    list.append(row);
+  };
+  addRow("Cursor API key", state.status.keys.cursor === "configured" ? "configured" : "missing");
+  addRow("OpenAI API key", state.status.keys.openai === "configured" ? "configured" : "missing");
+  for (const src of state.status.sources || []) addRow(src.label, src.state, src.detail);
+}
+
+async function loadModels() {
+  const { ok, data } = await api("/api/models/cursor");
+  let models = [];
+  if (ok && Array.isArray(data.models)) models = data.models;
+  // Always offer the verified default even when the catalog is not cached yet.
+  if (!models.some((m) => m.id === state.handoffDefault)) {
+    models = [{ id: state.handoffDefault, displayName: state.handoffDefault }, ...models];
+  }
+  state.cursorModels = models;
+  el("models-note").textContent =
+    ok && data.cachedAt
+      ? `Cursor catalog ${data.source === "live" ? "refreshed" : "cached"} ${new Date(data.cachedAt).toLocaleString()} (${data.models.length} models)`
+      : "Cursor catalog not fetched yet; using the verified default. Click refresh with keys set.";
+}
+
+/* ---------------- Board ---------------- */
+
+async function loadCards() {
+  const { ok, data } = await api("/api/recommendations");
+  if (!ok) return;
+  state.cards = Array.isArray(data.cards) ? data.cards : [];
+  if (Array.isArray(data.starterLabels) && data.starterLabels.length) state.starterLabels = data.starterLabels;
+  renderCards();
+  renderNewFormLabels();
+}
+
+function cardPassesFilter(card) {
+  const f = state.filters;
+  if (f.category && card.category !== f.category) return false;
+  if (f.origin && !(card.origin || []).includes(f.origin)) return false;
+  if (f.status === "active") {
+    if (["dismissed", "snoozed", "done"].includes(card.status)) return false;
+  } else if (f.status && card.status !== f.status) {
+    return false;
+  }
+  return true;
+}
+
+function renderCards() {
+  const listEl = el("card-list");
+  listEl.replaceChildren();
+  const visible = state.cards
+    .filter(cardPassesFilter)
+    .sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0));
+  el("empty-state").hidden = visible.length > 0;
+  for (const card of visible) listEl.append(renderCard(card));
+}
+
+function renderCard(card) {
+  const origin0 = (card.origin || [])[0] || "ecommerce";
+  const article = text("article", `card origin-${origin0}`);
+  article.dataset.id = String(card.id);
+
+  const top = text("div", "card-top");
+  const head = text("div");
+  head.append(text("h3", null, card.title));
+  const badges = text("div", "badges");
+  if (card.category) badges.append(text("span", "badge", card.category));
+  for (const o of card.origin || []) badges.append(text("span", "badge", o));
+  if (card.kind) badges.append(text("span", `badge kind-${card.kind}`, card.kind));
+  if (card.confidence) badges.append(text("span", `badge conf-${card.confidence}`, card.confidence));
+  if (card.status && card.status !== "pending") badges.append(text("span", "badge", card.status));
+  head.append(badges);
+  top.append(head);
+  if (card.dedupeFingerprint) top.append(text("div", "score", String(card.priorityScore ?? 0)));
+  article.append(top);
+
+  if (card.rationale || card.description) article.append(text("p", null, card.rationale || card.description));
+
+  const ev = card.evidence;
+  if (ev && (ev.facts?.length || ev.assumptions?.length || ev.critique || ev.testableOutcome)) {
+    const box = text("div", "evidence");
+    if (ev.facts?.length) {
+      box.append(text("h4", null, "Grounded facts"));
+      const ul = document.createElement("ul");
+      for (const f of ev.facts) ul.append(text("li", null, f));
+      box.append(ul);
+    }
+    if (ev.assumptions?.length) {
+      box.append(text("h4", null, "Assumptions (verify)"));
+      const ul = document.createElement("ul");
+      for (const a of ev.assumptions) ul.append(text("li", "assume", a));
+      box.append(ul);
+    }
+    if (ev.critique) {
+      box.append(text("h4", null, "Self-critique"));
+      box.append(text("div", null, ev.critique));
+    }
+    if (ev.testableOutcome) {
+      box.append(text("h4", null, "Testable outcome"));
+      box.append(text("div", null, ev.testableOutcome));
+    }
+    if (ev.dataState) {
+      box.append(text("div", "muted small", `data: ${ev.dataState}`));
+    }
+    article.append(box);
+  }
+
+  // Handoff (every actionable card, code or manual)
+  article.append(renderHandoff(card));
+  article.append(renderActions(card));
+  return article;
+}
+
+function renderHandoff(card) {
+  const wrap = text("div", "handoff");
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "Cursor model for handoff");
+  const chosen = card.agent?.model || state.handoffDefault;
+  const seen = new Set();
+  for (const m of state.cursorModels) {
+    if (seen.has(m.id)) continue;
+    seen.add(m.id);
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = m.displayName || m.id;
+    if (m.id === chosen) opt.selected = true;
+    select.append(opt);
+  }
+  wrap.append(select);
+
+  const launch = text("button", null, "Start in Cursor");
+  const running = card.status === "in-progress" && card.agent?.id;
+  if (running) launch.disabled = true;
+  launch.addEventListener("click", () => handoff(card.id, select.value, launch));
+  wrap.append(launch);
+
+  if (card.agent?.id) {
+    const status = text("span", "agent-status");
+    status.append(`agent: ${card.agent.status || "launched"}${card.agent.model ? " · " + card.agent.model : ""} `);
+    if (card.agent.url) {
+      const a = document.createElement("a");
+      a.href = card.agent.url;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.textContent = "open";
+      status.append(a);
+    }
+    const refresh = text("button", null, "Refresh status");
+    refresh.addEventListener("click", () => refreshAgent(card.id));
+    status.append(" ");
+    wrap.append(status, refresh);
+  }
+  return wrap;
+}
+
+function renderActions(card) {
+  const actions = text("div", "card-actions");
+  const mkBtn = (label, cls, fn) => {
+    const b = text("button", cls, label);
+    b.addEventListener("click", fn);
+    return b;
+  };
+  actions.append(mkBtn("Accept", null, () => setStatus(card.id, "accepted")));
+  actions.append(
+    mkBtn("Dismiss", "danger", () => {
+      const reason = window.prompt("Dismiss reason (optional):", "") ?? "";
+      setStatus(card.id, "dismissed", { dismissReason: reason });
+    }),
+  );
+  actions.append(mkBtn("Snooze 14d", null, () => {
+    const until = new Date(Date.now() + 14 * 864e5).toISOString();
+    setStatus(card.id, "snoozed", { snoozeUntil: until });
+  }));
+
+  const outcome = document.createElement("select");
+  outcome.setAttribute("aria-label", "Outcome");
+  for (const o of ["pending", "worked", "no-change", "worse", "inconclusive"]) {
+    const opt = document.createElement("option");
+    opt.value = o;
+    opt.textContent = o;
+    if (o === card.outcome) opt.selected = true;
+    outcome.append(opt);
+  }
+  outcome.addEventListener("change", () => setOutcome(card.id, outcome.value));
+  actions.append(mkBtn("Done", null, () => setStatus(card.id, "done")), outcome);
+
+  // Manual proposals (no fingerprint) can be deleted; engine cards cannot.
+  if (!card.dedupeFingerprint) {
+    actions.append(
+      mkBtn("Delete", "danger", async () => {
+        if (!window.confirm("Delete this proposal?")) return;
+        await api(`/api/proposals/${card.id}`, { method: "DELETE" });
+        await loadCards();
+      }),
+    );
+  }
+  return actions;
+}
+
+/* ---------------- Actions ---------------- */
+
+async function refreshRecommendations() {
+  const btn = el("refresh-btn");
+  const resultEl = el("refresh-result");
+  btn.disabled = true;
+  resultEl.hidden = false;
+  resultEl.textContent = "Running engines...";
+  const allowModel = el("allow-model").checked;
+  const { ok, data } = await api("/api/recommendations/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ allowModel }),
+  });
+  btn.disabled = false;
+  if (!ok) {
+    resultEl.textContent = data.error || "Refresh failed.";
+    return;
+  }
+  const r = data.result;
+  const parts = [`measured ${r.measured}`, `ecommerce ${r.ecommerce}`, `seo ${r.seo}`, `${r.tokens} tokens`];
+  if (r.skipped?.length) parts.push(`skipped: ${r.skipped.join(", ")}`);
+  if (r.errors?.length) parts.push(`errors: ${r.errors.join(", ")}`);
+  resultEl.textContent = parts.join(" · ");
+  await Promise.all([loadCards(), loadStatus()]);
+}
+
+async function setStatus(id, status, extra = {}) {
+  await api(`/api/recommendations/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status, ...extra }),
+  });
+  await loadCards();
+}
+
+async function setOutcome(id, outcome) {
+  await api(`/api/recommendations/${id}/outcome`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ outcome }),
+  });
+  await loadCards();
+}
+
+async function handoff(id, model, btn) {
+  btn.disabled = true;
+  const { ok, status, data } = await api(`/api/recommendations/${id}/handoff`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model }),
+  });
+  if (!ok) {
+    btn.disabled = false;
+    if (status === 409) window.alert("This card already has a running agent. Refresh its status first.");
+    else window.alert(data.error || "Handoff failed.");
+  }
+  await loadCards();
+}
+
+async function refreshAgent(id) {
+  await api(`/api/recommendations/${id}/agent`);
+  await loadCards();
+}
+
+async function refreshCursorModels() {
+  el("models-note").textContent = "Refreshing Cursor catalog...";
+  const { ok, data } = await api("/api/models/cursor?refresh=1");
+  if (!ok) {
+    el("models-note").textContent = data.error || "Could not refresh Cursor models.";
+    return;
+  }
+  await loadModels();
+  renderCards();
+}
+
+async function verifyOpenAIModels() {
+  el("models-note").textContent = "Verifying OpenAI models...";
+  const { ok, data } = await api("/api/models/openai?refresh=1");
+  if (!ok) {
+    el("models-note").textContent = data.error || "Could not verify OpenAI models.";
+    return;
+  }
+  const has = data.models.some((m) => m.id === state.status.recommender.model);
+  el("models-note").textContent = has
+    ? `OpenAI lists ${state.status.recommender.model} (verified, ${data.models.length} models).`
+    : `Warning: ${state.status.recommender.model} is NOT in the OpenAI list. Fix the model before any run.`;
+}
+
+/* ---------------- New proposal form ---------------- */
 
 function uniqueLabels(labels) {
   const seen = new Set();
-  const next = [];
+  const out = [];
   for (const item of labels) {
-    const label = String(item || "")
-      .trim()
-      .replace(/\s+/g, " ");
+    const label = String(item || "").trim().replace(/\s+/g, " ");
     if (!label) continue;
     const key = label.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    next.push(label.slice(0, 40));
+    out.push(label.slice(0, 40));
   }
-  return next;
-}
-
-function showError(el, message) {
-  if (!message) {
-    el.hidden = true;
-    el.textContent = "";
-    return;
-  }
-  el.hidden = false;
-  el.textContent = message;
-}
-
-function renderStarterButtons(container, selected, onToggle) {
-  container.replaceChildren();
-  for (const label of state.starterLabels) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "chip" + (selected.some((item) => item.toLowerCase() === label) ? " is-on" : "");
-    button.textContent = label;
-    button.addEventListener("click", () => onToggle(label));
-    container.append(button);
-  }
-}
-
-function renderSelectedLabels(listEl, labels, onRemove) {
-  listEl.replaceChildren();
-  for (const label of labels) {
-    const item = document.createElement("li");
-    item.className = "chip";
-    item.append(document.createTextNode(label));
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.setAttribute("aria-label", "Remove " + label);
-    remove.textContent = "x";
-    remove.addEventListener("click", () => onRemove(label));
-    item.append(remove);
-    listEl.append(item);
-  }
+  return out;
 }
 
 function renderNewFormLabels() {
-  renderStarterButtons(newStartersEl, state.newLabels, (label) => {
-    const key = label.toLowerCase();
-    if (state.newLabels.some((item) => item.toLowerCase() === key)) {
-      state.newLabels = state.newLabels.filter((item) => item.toLowerCase() !== key);
-    } else {
-      state.newLabels = uniqueLabels([...state.newLabels, label]);
-    }
-    renderNewFormLabels();
-  });
-  renderSelectedLabels(newLabelsEl, state.newLabels, (label) => {
-    state.newLabels = state.newLabels.filter((item) => item !== label);
-    renderNewFormLabels();
-  });
-}
-
-function readCardForm(form) {
-  return {
-    title: form.querySelector("[name=title]").value,
-    description: form.querySelector("[name=description]").value,
-    labels: uniqueLabels(form.dataset.labels ? JSON.parse(form.dataset.labels) : []),
-  };
-}
-
-function makeLabelEditor(initialLabels) {
-  const wrap = document.createElement("fieldset");
-  const legend = document.createElement("legend");
-  legend.textContent = "Labels";
-  wrap.append(legend);
-
-  const starters = document.createElement("div");
-  starters.className = "starters";
-  wrap.append(starters);
-
-  const row = document.createElement("div");
-  row.className = "label-row";
-  const input = document.createElement("input");
-  input.maxLength = 40;
-  input.placeholder = "copy, catalog, shipping, or your own";
-  const add = document.createElement("button");
-  add.type = "button";
-  add.textContent = "Add label";
-  row.append(input, add);
-  wrap.append(row);
-
-  const chips = document.createElement("ul");
-  chips.className = "chips";
-  wrap.append(chips);
-
-  let labels = uniqueLabels(initialLabels);
-
-  function paint(form) {
-    form.dataset.labels = JSON.stringify(labels);
-    renderStarterButtons(starters, labels, (label) => {
+  const starters = el("new-starters");
+  starters.replaceChildren();
+  for (const label of state.starterLabels) {
+    const on = state.newLabels.some((i) => i.toLowerCase() === label);
+    const b = text("button", "chip" + (on ? " is-on" : ""), label);
+    b.type = "button";
+    b.addEventListener("click", () => {
       const key = label.toLowerCase();
-      if (labels.some((item) => item.toLowerCase() === key)) {
-        labels = labels.filter((item) => item.toLowerCase() !== key);
-      } else {
-        labels = uniqueLabels([...labels, label]);
-      }
-      paint(form);
+      state.newLabels = on
+        ? state.newLabels.filter((i) => i.toLowerCase() !== key)
+        : uniqueLabels([...state.newLabels, label]);
+      renderNewFormLabels();
     });
-    renderSelectedLabels(chips, labels, (label) => {
-      labels = labels.filter((item) => item !== label);
-      paint(form);
-    });
+    starters.append(b);
   }
+  const sel = el("new-labels");
+  sel.replaceChildren();
+  for (const label of state.newLabels) {
+    const li = text("li", "chip");
+    li.append(document.createTextNode(label));
+    const x = text("button", null, "x");
+    x.type = "button";
+    x.setAttribute("aria-label", "Remove " + label);
+    x.addEventListener("click", () => {
+      state.newLabels = state.newLabels.filter((i) => i !== label);
+      renderNewFormLabels();
+    });
+    li.append(x);
+    sel.append(li);
+  }
+}
 
-  add.addEventListener("click", () => {
-    labels = uniqueLabels([...labels, input.value]);
-    input.value = "";
-    paint(wrap.closest("form"));
+function wireNewForm() {
+  el("new-label-add").addEventListener("click", () => {
+    state.newLabels = uniqueLabels([...state.newLabels, el("new-label-input").value]);
+    el("new-label-input").value = "";
+    renderNewFormLabels();
   });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      add.click();
+  el("new-label-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      el("new-label-add").click();
     }
   });
-
-  return { wrap, paint, getLabels: () => labels };
-}
-
-function renderCards() {
-  cardListEl.replaceChildren();
-  emptyStateEl.hidden = state.proposals.length > 0;
-
-  for (const proposal of state.proposals) {
-    const card = document.createElement("article");
-    card.className = "card";
-    card.dataset.id = String(proposal.id);
-
-    if (state.editingId === proposal.id) {
-      const form = document.createElement("form");
-      form.className = "card-form";
-
-      const titleLabel = document.createElement("label");
-      titleLabel.append("Title");
-      const titleInput = document.createElement("input");
-      titleInput.name = "title";
-      titleInput.maxLength = 120;
-      titleInput.required = true;
-      titleInput.value = proposal.title;
-      titleLabel.append(titleInput);
-
-      const descLabel = document.createElement("label");
-      descLabel.append("Description");
-      const descInput = document.createElement("textarea");
-      descInput.name = "description";
-      descInput.rows = 3;
-      descInput.maxLength = 4000;
-      descInput.value = proposal.description;
-      descLabel.append(descInput);
-
-      const editor = makeLabelEditor(proposal.labels);
-      const error = document.createElement("p");
-      error.className = "error";
-      error.hidden = true;
-
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-      const save = document.createElement("button");
-      save.type = "submit";
-      save.textContent = "Save changes";
-      const cancel = document.createElement("button");
-      cancel.type = "button";
-      cancel.textContent = "Cancel";
-      cancel.addEventListener("click", () => {
-        state.editingId = null;
-        renderCards();
-      });
-      actions.append(save, cancel);
-
-      form.append(titleLabel, descLabel, editor.wrap, error, actions);
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const payload = readCardForm(form);
-        payload.labels = editor.getLabels();
-        try {
-          const response = await fetch("/api/proposals/" + proposal.id, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            showError(error, data.error || "Could not save this proposal.");
-            return;
-          }
-          state.editingId = null;
-          await loadProposals();
-        } catch {
-          showError(error, "Could not save this proposal.");
-        }
-      });
-      card.append(form);
-      editor.paint(form);
-    } else {
-      const title = document.createElement("h3");
-      title.textContent = proposal.title;
-      const description = document.createElement("p");
-      description.textContent = proposal.description || "No description.";
-      const chips = document.createElement("ul");
-      chips.className = "chips";
-      chips.setAttribute("aria-label", "Labels");
-      if (proposal.labels.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "chip";
-        empty.textContent = "No labels";
-        chips.append(empty);
-      } else {
-        for (const label of proposal.labels) {
-          const item = document.createElement("li");
-          item.className = "chip";
-          item.textContent = label;
-          chips.append(item);
-        }
-      }
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.textContent = "Edit";
-      edit.addEventListener("click", () => {
-        state.editingId = proposal.id;
-        renderCards();
-      });
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "danger";
-      remove.textContent = "Delete";
-      remove.addEventListener("click", async () => {
-        if (!window.confirm("Delete this proposal?")) return;
-        try {
-          const response = await fetch("/api/proposals/" + proposal.id, { method: "DELETE" });
-          if (!response.ok) throw new Error("delete failed");
-          if (state.editingId === proposal.id) state.editingId = null;
-          await loadProposals();
-        } catch {
-          window.alert("Could not delete this proposal.");
-        }
-      });
-      actions.append(edit, remove);
-      card.append(title, description, chips, actions);
-    }
-
-    cardListEl.append(card);
-  }
-}
-
-async function loadProposals() {
-  const response = await fetch("/api/proposals", { cache: "no-store" });
-  if (!response.ok) throw new Error("Proposal list failed");
-  const data = await response.json();
-  state.proposals = Array.isArray(data.proposals) ? data.proposals : [];
-  if (Array.isArray(data.starterLabels) && data.starterLabels.length) {
-    state.starterLabels = data.starterLabels;
-  }
-  renderNewFormLabels();
-  renderCards();
-}
-
-async function loadStatus() {
-  try {
-    const response = await fetch("/api/status", { cache: "no-store" });
-    if (!response.ok) throw new Error("Status request failed");
-    const data = await response.json();
-    cursorEl.textContent = keyLabel(data.cursor);
-    openaiEl.textContent = keyLabel(data.openai);
-  } catch {
-    cursorEl.textContent = "Unavailable";
-    openaiEl.textContent = "Unavailable";
-  }
-}
-
-newLabelAddEl.addEventListener("click", () => {
-  state.newLabels = uniqueLabels([...state.newLabels, newLabelInputEl.value]);
-  newLabelInputEl.value = "";
-  renderNewFormLabels();
-});
-
-newLabelInputEl.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    newLabelAddEl.click();
-  }
-});
-
-newForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  showError(newErrorEl, "");
-  const payload = {
-    title: newTitleEl.value,
-    description: newDescriptionEl.value,
-    labels: state.newLabels,
-  };
-  try {
-    const response = await fetch("/api/proposals", {
+  el("new-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = el("new-error");
+    errEl.hidden = true;
+    const payload = {
+      title: el("new-title").value,
+      description: el("new-description").value,
+      labels: state.newLabels,
+    };
+    const { ok, data } = await api("/api/proposals", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      showError(newErrorEl, data.error || "Could not save this proposal.");
+    if (!ok) {
+      errEl.hidden = false;
+      errEl.textContent = data.error || "Could not save this proposal.";
       return;
     }
-    newForm.reset();
+    el("new-form").reset();
     state.newLabels = [];
-    await loadProposals();
-    newTitleEl.focus();
-  } catch {
-    showError(newErrorEl, "Could not save this proposal.");
-  }
-});
+    await loadCards();
+    el("new-title").focus();
+  });
+}
 
-loadStatus();
-loadProposals().catch(() => {
-  emptyStateEl.hidden = false;
-  emptyStateEl.textContent = "Could not load proposals.";
+/* ---------------- Wiring ---------------- */
+
+function wireControls() {
+  el("refresh-btn").addEventListener("click", refreshRecommendations);
+  el("refresh-cursor-models").addEventListener("click", refreshCursorModels);
+  el("refresh-openai-models").addEventListener("click", verifyOpenAIModels);
+  for (const [key, id] of [
+    ["category", "filter-category"],
+    ["origin", "filter-origin"],
+    ["status", "filter-status"],
+  ]) {
+    el(id).addEventListener("change", () => {
+      state.filters[key] = el(id).value;
+      renderCards();
+    });
+  }
+}
+
+async function init() {
+  wireControls();
+  wireNewForm();
+  await loadStatus();
+  await loadModels();
+  await loadCards();
+}
+
+init().catch(() => {
+  el("empty-state").hidden = false;
+  el("empty-state").textContent = "Could not load the board.";
 });
-renderNewFormLabels();
